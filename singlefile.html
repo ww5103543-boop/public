@@ -4633,7 +4633,12 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           if (rawSrc && !isSkippableScheme(rawSrc)) {
             fetchBlobUrl(rawSrc, "", false, "low").then((bUrl) => {
               if (el.tagName === "IMG" && native.imgSrc) native.imgSrc.set.call(el, bUrl);
-              else if (el.tagName === "SOURCE" && native.sourceSrc) native.sourceSrc.set.call(el, bUrl);
+              else if (el.tagName === "SOURCE" && native.sourceSrc) {
+                native.sourceSrc.set.call(el, bUrl);
+                if (el.parentElement && typeof el.parentElement.load === "function") {
+                  try { el.parentElement.load(); } catch { }
+                }
+              }
               else if (native.mediaSrc) native.mediaSrc.set.call(el, bUrl);
               else native.setAttribute.call(el, "src", bUrl);
             }).catch(() => { });
@@ -4781,6 +4786,120 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     patchSrcSetter(HTMLLinkElement.prototype, "href", native.linkHref);
     patchSrcSetter(HTMLScriptElement.prototype, "src", native.scriptSrc);
     patchSrcSetter(HTMLIFrameElement.prototype, "src", native.iframeSrc);
+
+    try {
+      const nativeMediaPlay = HTMLMediaElement.prototype.play;
+      if (typeof nativeMediaPlay === "function") {
+        const blockedMedia = new Set();
+        let mediaOverlay = null;
+        let mediaOverlayTimer = 0;
+
+        const removeMediaOverlay = () => {
+          if (mediaOverlayTimer) {
+            native.clearInterval(mediaOverlayTimer);
+            mediaOverlayTimer = 0;
+          }
+          if (mediaOverlay) {
+            try { mediaOverlay.remove(); } catch { }
+            mediaOverlay = null;
+          }
+        };
+
+        const syncMediaOverlay = () => {
+          for (const m of Array.from(blockedMedia)) {
+            if (!m || !m.isConnected || (!m.paused && !m.ended)) blockedMedia.delete(m);
+          }
+          if (!blockedMedia.size) {
+            removeMediaOverlay();
+            return;
+          }
+          const host = doc.body || doc.documentElement;
+          if (!host) return;
+          let targetRect = null;
+          let bestArea = 0;
+          for (const m of blockedMedia) {
+            if (m.tagName === "VIDEO" && typeof m.getBoundingClientRect === "function") {
+              const r = m.getBoundingClientRect();
+              const area = r.width * r.height;
+              if (r.width >= 60 && r.height >= 40 && r.bottom > 0 && r.right > 0 && r.top < win.innerHeight && r.left < win.innerWidth && area > bestArea) {
+                bestArea = area;
+                targetRect = r;
+              }
+            }
+          }
+          if (!mediaOverlay) {
+            const btn = doc.createElement("button");
+            btn.type = "button";
+            btn.setAttribute("data-waved-media-overlay", "1");
+            btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex:none"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg><span>Click to play</span>';
+            btn.style.cssText = "position:fixed;z-index:2147483647;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(15,17,22,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#f3f4f6;font:600 13px/1 system-ui,-apple-system,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.45);cursor:pointer;transform:translate(-50%,-50%);transition:transform .15s ease,background .15s ease;user-select:none;";
+            native.addEventListener.call(btn, "click", (ev) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              unlockBlockedMedia();
+            });
+            host.appendChild(btn);
+            mediaOverlay = btn;
+            mediaOverlayTimer = native.setInterval(syncMediaOverlay, 250);
+          }
+          if (targetRect) {
+            const cx = Math.max(80, Math.min(win.innerWidth - 80, targetRect.left + targetRect.width / 2));
+            const cy = Math.max(36, Math.min(win.innerHeight - 36, targetRect.top + targetRect.height / 2));
+            mediaOverlay.style.left = cx + "px";
+            mediaOverlay.style.top = cy + "px";
+            mediaOverlay.style.bottom = "";
+            mediaOverlay.style.transform = "translate(-50%,-50%)";
+          } else {
+            mediaOverlay.style.left = "50%";
+            mediaOverlay.style.top = "";
+            mediaOverlay.style.bottom = "20px";
+            mediaOverlay.style.transform = "translateX(-50%)";
+          }
+        };
+
+        const unlockBlockedMedia = () => {
+          if (!blockedMedia.size) return;
+          const list = Array.from(blockedMedia);
+          blockedMedia.clear();
+          removeMediaOverlay();
+          for (const m of list) {
+            if (m && m.isConnected && m.paused) {
+              try {
+                const res = nativeMediaPlay.call(m);
+                if (res && typeof res.catch === "function") res.catch(() => { });
+              } catch { }
+            }
+          }
+        };
+
+        for (const evName of ["pointerdown", "click", "keydown"]) {
+          native.addEventListener.call(win, evName, () => {
+            if (blockedMedia.size) unlockBlockedMedia();
+          }, true);
+        }
+
+        HTMLMediaElement.prototype.play = function () {
+          const mediaEl = this;
+          const p = nativeMediaPlay.call(mediaEl);
+          if (p && typeof p.then === "function") {
+            return p.catch((err) => {
+              const name = err && err.name ? String(err.name) : "";
+              const msg = err && err.message ? String(err.message) : "";
+              if (name === "NotAllowedError" || /not allowed|user didn't interact|autoplay/i.test(msg)) {
+                blockedMedia.add(mediaEl);
+                native.addEventListener.call(mediaEl, "playing", () => {
+                  blockedMedia.delete(mediaEl);
+                  syncMediaOverlay();
+                }, { once: true });
+                syncMediaOverlay();
+              }
+              throw err;
+            });
+          }
+          return p;
+        };
+      }
+    } catch { }
 
     try {
       Element.prototype.getAttribute = function (name) {
@@ -6544,7 +6663,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         </div>
       </div>
 
-      <iframe id="frame" title="Proxy Content" allow="accelerometer; autoplay; clipboard-read; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share; cross-origin-isolated"></iframe>
+      <iframe id="frame" title="Proxy Content" allow="accelerometer *; autoplay *; clipboard-read *; clipboard-write *; encrypted-media *; fullscreen *; gyroscope *; picture-in-picture *; web-share *; cross-origin-isolated"></iframe>
     </section>
 
     <div id="session-modal" hidden>
