@@ -1629,13 +1629,26 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     return p;
   }
 
+  let scramjetCodePromise = null;
+  function getScramjetSource() {
+    if (!scramjetCodePromise) {
+      scramjetCodePromise = gunzipText(window.__SCRAMJET_GZ_B64, "Scramjet").then((code) => {
+        return code.replace(/\/\/#\s*sourceMappingURL=.*$/m, "");
+      });
+      scramjetCodePromise.catch(() => {
+        scramjetCodePromise = null;
+      });
+    }
+    return scramjetCodePromise;
+  }
+
   async function loadScramjetModule() {
     if (window.$scramjet && typeof window.$scramjet.rewriteJs === "function") return window.$scramjet;
     if (scramjetPromise) return scramjetPromise;
 
     scramjetPromise = (async () => {
       debugLog("Decompressing Scramjet oxc JS rewriter...");
-      const code = await gunzipText(window.__SCRAMJET_GZ_B64, "Scramjet");
+      const code = await getScramjetSource();
       (0, eval)(code);
       if (!window.$scramjet) throw new Error("Failed to initialize Scramjet rewriter");
       const sj = window.$scramjet;
@@ -1666,6 +1679,299 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     return scramjetPromise;
   }
 
+  function scramjetWorkerMain() {
+    const sj = self.$scramjet;
+    if (!sj || typeof sj.rewriteJs !== "function") {
+      self.postMessage({ type: "init-error", error: "Scramjet rewriter unavailable in worker" });
+      return;
+    }
+
+    const flags = Object.assign({}, sj.defaultConfig.flags, {
+      rewritejs: true,
+      sourcemaps: false,
+      cleanerrors: false,
+      scramitize: false
+    });
+    const ctx = {
+      config: Object.assign({}, sj.defaultConfig, { flags }),
+      prefix: new URL("https://wisp.local/scramjet/"),
+      interface: {
+        codecEncode: (u) => encodeURIComponent(u),
+        codecDecode: (u) => decodeURIComponent(u),
+        getWorkerInjectScripts: () => ""
+      }
+    };
+    const decoder = new TextDecoder();
+
+    try {
+      sj.rewriteJs("void 0;", "https://wisp.local/", ctx, { base: new URL("https://wisp.local/") }, false);
+    } catch {}
+
+    self.onmessage = function (ev) {
+      const msg = ev && ev.data;
+      if (!msg || typeof msg.id !== "number") return;
+      try {
+        const out = sj.rewriteJs(
+          msg.code,
+          msg.targetUrl,
+          ctx,
+          { base: new URL(msg.baseUrl) },
+          Boolean(msg.isModule)
+        );
+        const text = typeof out === "string" ? out : decoder.decode(out);
+        self.postMessage({ type: "result", id: msg.id, out: text });
+      } catch (err) {
+        self.postMessage({
+          type: "result",
+          id: msg.id,
+          out: msg.code,
+          error: err && err.message ? err.message : String(err)
+        });
+      }
+    };
+
+    self.postMessage({ type: "ready" });
+  }
+
+  const SCRAMJET_POOL_SIZE = (() => {
+    const cores = (typeof navigator !== "undefined" && Number(navigator.hardwareConcurrency)) || 4;
+    return Math.max(2, Math.min(4, cores - 1));
+  })();
+  const SCRAMJET_JOB_TIMEOUT_MS = 25000;
+  const SCRAMJET_MAX_RESPAWNS = 8;
+
+  const scramjetPool = {
+    workers: [],
+    queue: [],
+    nextJobId: 1,
+    blobUrl: null,
+    initPromise: null,
+    firstReadyResolve: null,
+    firstReadyReject: null,
+    firstReadySettled: false,
+    disabled: false,
+    readyCount: 0,
+    respawns: 0,
+    totalJobs: 0,
+    completedJobs: 0
+  };
+
+  async function rewriteJsMainThread(code, targetUrl, baseUrl, isModule) {
+    try {
+      const sj = await loadScramjetModule();
+      const ctx = cachedSjCtx;
+      const out = sj.rewriteJs(code, targetUrl, ctx, { base: new URL(baseUrl) }, Boolean(isModule));
+      return typeof out === "string" ? out : new TextDecoder().decode(out);
+    } catch {
+      return code;
+    }
+  }
+
+  function flushScramjetQueueToMainThread() {
+    while (scramjetPool.queue.length > 0) {
+      const job = scramjetPool.queue.shift();
+      rewriteJsMainThread(job.code, job.targetUrl, job.baseUrl, job.isModule).then(
+        (out) => {
+          scramjetPool.completedJobs++;
+          job.resolve(out);
+        },
+        () => {
+          scramjetPool.completedJobs++;
+          job.resolve(job.code);
+        }
+      );
+    }
+  }
+
+  function pumpScramjetQueue() {
+    while (scramjetPool.queue.length > 0) {
+      const slot = scramjetPool.workers.find((w) => w.ready && !w.busy && !w.dead);
+      if (!slot) break;
+      const job = scramjetPool.queue.shift();
+      slot.busy = true;
+      slot.currentJob = job;
+      job.timer = setTimeout(() => {
+        handleScramjetWorkerFailure(slot, "timeout");
+      }, SCRAMJET_JOB_TIMEOUT_MS);
+      try {
+        slot.worker.postMessage({
+          id: job.id,
+          code: job.code,
+          targetUrl: job.targetUrl,
+          baseUrl: job.baseUrl,
+          isModule: job.isModule
+        });
+      } catch (err) {
+        handleScramjetWorkerFailure(slot, err?.message || "postMessage-error");
+      }
+    }
+  }
+
+  function handleScramjetWorkerFailure(slot, reason) {
+    if (!slot || slot.dead) return;
+    slot.dead = true;
+    clearTimeout(slot.initTimer);
+    if (slot.ready) {
+      slot.ready = false;
+      scramjetPool.readyCount = Math.max(0, scramjetPool.readyCount - 1);
+    }
+    try { slot.worker.terminate(); } catch {}
+
+    const activeJob = slot.currentJob;
+    slot.currentJob = null;
+    slot.busy = false;
+    if (activeJob) {
+      clearTimeout(activeJob.timer);
+      scramjetPool.completedJobs++;
+      activeJob.resolve(activeJob.code);
+    }
+
+    const idx = scramjetPool.workers.indexOf(slot);
+    if (idx !== -1) scramjetPool.workers.splice(idx, 1);
+
+    if (!scramjetPool.firstReadySettled) {
+      if (scramjetPool.workers.length === 0) {
+        scramjetPool.disabled = true;
+        scramjetPool.firstReadySettled = true;
+        scramjetPool.firstReadyReject?.(new Error("Scramjet worker pool failed: " + reason));
+      }
+      return;
+    }
+
+    if (!scramjetPool.disabled && scramjetPool.blobUrl && scramjetPool.respawns < SCRAMJET_MAX_RESPAWNS) {
+      scramjetPool.respawns++;
+      try {
+        spawnScramjetWorker(slot.index);
+        return;
+      } catch {}
+    }
+
+    if (scramjetPool.workers.length === 0) {
+      scramjetPool.disabled = true;
+      flushScramjetQueueToMainThread();
+    }
+  }
+
+  function spawnScramjetWorker(index) {
+    const worker = new Worker(scramjetPool.blobUrl);
+    const slot = {
+      index,
+      worker,
+      ready: false,
+      busy: false,
+      dead: false,
+      currentJob: null,
+      initTimer: null
+    };
+    scramjetPool.workers.push(slot);
+
+    slot.initTimer = setTimeout(() => {
+      if (!slot.ready && !slot.dead) {
+        handleScramjetWorkerFailure(slot, "init-timeout");
+      }
+    }, 15000);
+
+    worker.onmessage = (ev) => {
+      if (slot.dead) return;
+      const msg = ev && ev.data;
+      if (!msg) return;
+      if (msg.type === "ready") {
+        clearTimeout(slot.initTimer);
+        slot.ready = true;
+        scramjetPool.readyCount++;
+        if (!scramjetPool.firstReadySettled) {
+          scramjetPool.firstReadySettled = true;
+          debugLog(`Scramjet worker pool ready (${SCRAMJET_POOL_SIZE} workers).`);
+          scramjetPool.firstReadyResolve?.(true);
+        }
+        pumpScramjetQueue();
+      } else if (msg.type === "init-error") {
+        handleScramjetWorkerFailure(slot, msg.error || "init-error");
+      } else if (msg.type === "result") {
+        const job = slot.currentJob;
+        if (job && job.id === msg.id) {
+          clearTimeout(job.timer);
+          slot.currentJob = null;
+          slot.busy = false;
+          scramjetPool.completedJobs++;
+          job.resolve(typeof msg.out === "string" ? msg.out : job.code);
+          pumpScramjetQueue();
+        }
+      }
+    };
+
+    worker.onerror = (ev) => {
+      handleScramjetWorkerFailure(slot, ev?.message || "worker-error");
+    };
+    worker.onmessageerror = () => {
+      handleScramjetWorkerFailure(slot, "message-error");
+    };
+    return slot;
+  }
+
+  function ensureScramjetWorkerPool() {
+    if (
+      scramjetPool.disabled ||
+      typeof Worker !== "function" ||
+      typeof Blob !== "function" ||
+      typeof URL === "undefined" ||
+      typeof URL.createObjectURL !== "function"
+    ) {
+      scramjetPool.disabled = true;
+      return Promise.resolve(false);
+    }
+    if (scramjetPool.firstReadySettled) {
+      return Promise.resolve(!scramjetPool.disabled && scramjetPool.workers.length > 0);
+    }
+    if (scramjetPool.initPromise) return scramjetPool.initPromise;
+
+    scramjetPool.initPromise = (async () => {
+      debugLog(`Starting Scramjet rewriter pool (${SCRAMJET_POOL_SIZE} workers)...`);
+      const code = await getScramjetSource();
+      const workerSource = code + "\n;(" + scramjetWorkerMain.toString() + ")();\n";
+      const blob = new Blob([workerSource], { type: "text/javascript" });
+      scramjetPool.blobUrl = URL.createObjectURL(blob);
+
+      const readyWait = new Promise((resolve, reject) => {
+        scramjetPool.firstReadyResolve = resolve;
+        scramjetPool.firstReadyReject = reject;
+      });
+
+      let spawned = 0;
+      for (let i = 0; i < SCRAMJET_POOL_SIZE; i++) {
+        try {
+          spawnScramjetWorker(i);
+          spawned++;
+        } catch (err) {
+          if (spawned === 0) throw err;
+          break;
+        }
+      }
+      if (spawned === 0) throw new Error("Unable to spawn Scramjet workers");
+      await readyWait;
+      return true;
+    })().catch((err) => {
+      debugError("Scramjet worker pool unavailable, falling back to main thread: " + (err?.message || err));
+      scramjetPool.disabled = true;
+      scramjetPool.firstReadySettled = true;
+      for (const s of scramjetPool.workers.slice()) {
+        s.dead = true;
+        clearTimeout(s.initTimer);
+        try { s.worker.terminate(); } catch {}
+      }
+      scramjetPool.workers.length = 0;
+      scramjetPool.readyCount = 0;
+      if (scramjetPool.blobUrl) {
+        try { URL.revokeObjectURL(scramjetPool.blobUrl); } catch {}
+        scramjetPool.blobUrl = null;
+      }
+      flushScramjetQueueToMainThread();
+      return false;
+    });
+
+    return scramjetPool.initPromise;
+  }
+
   const prewarmPromises = { fast: null, bulk: null };
   function prewarmLane(laneKey) {
     const key = laneKey === "bulk" ? "bulk" : "fast";
@@ -1688,7 +1994,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     if (!warmupPromise) {
       warmupPromise = Promise.allSettled([
         loadEpoxyModule(),
-        loadScramjetModule(),
+        ensureScramjetWorkerPool().then((ok) => (ok ? true : loadScramjetModule())),
         ensureIdbReady(),
         resolveWorkingWispUrl(false).then(() => Promise.allSettled([
           prewarmLane("fast"),
@@ -1705,15 +2011,24 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     if (!isModule && !/\b(?:location|top|parent|eval|postMessage|domain)\b/.test(code)) {
       return code;
     }
-    try {
-      const sj = await loadScramjetModule();
-      const ctx = cachedSjCtx;
-      const targetUrl = scriptUrl || baseUrl;
-      const out = sj.rewriteJs(code, targetUrl, ctx, { base: new URL(baseUrl) }, Boolean(isModule));
-      return typeof out === "string" ? out : new TextDecoder().decode(out);
-    } catch {
-      return code;
+    const targetUrl = scriptUrl || baseUrl;
+    const poolReady = await ensureScramjetWorkerPool();
+    if (!poolReady || scramjetPool.disabled || scramjetPool.workers.length === 0) {
+      return rewriteJsMainThread(code, targetUrl, baseUrl, isModule);
     }
+    return new Promise((resolve) => {
+      scramjetPool.totalJobs++;
+      scramjetPool.queue.push({
+        id: scramjetPool.nextJobId++,
+        code,
+        targetUrl,
+        baseUrl,
+        isModule: Boolean(isModule),
+        timer: null,
+        resolve
+      });
+      pumpScramjetQueue();
+    });
   }
 
   const FORBIDDEN_REQ_HEADERS = new Set([
@@ -5355,6 +5670,14 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     getLaneState: () => ({
       fast: laneSockets.fast ? laneSockets.fast.readyState : -1,
       bulk: laneSockets.bulk ? laneSockets.bulk.readyState : -1
+    }),
+    getRewriterPoolState: () => ({
+      size: SCRAMJET_POOL_SIZE,
+      ready: scramjetPool.readyCount,
+      active: scramjetPool.workers.filter((s) => s.busy).length,
+      queued: scramjetPool.queue.length,
+      completed: scramjetPool.completedJobs,
+      disabled: scramjetPool.disabled
     }),
     history: standaloneHistory,
     getHistIdx: () => standaloneHistIdx,

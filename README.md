@@ -25,8 +25,9 @@ When hosted over HTTPS with a Service Worker available, `singlefile.html` can bo
   - **`bulk` lane:** Images, fonts, hover prefetches, and large media streams.
 - **Automatic Failover:** On startup and whenever a socket drops or fails mid-session, the runtime probes its primary Wisp endpoint first and automatically fails over across backup Wisp relays (putting failed endpoints on a 60-second cooldown before retrying).
 
-### 3. Client-Side Scramjet JavaScript Rewriting
-- An embedded gzipped build of **Scramjet** (oxc WASM JS rewriter) rewrites inline and external scripts (including ES modules) on the fly so references to `location`, `top`, `parent`, `eval`, `postMessage`, and `document.domain` stay scoped to the virtual URL instead of escaping the iframe.
+### 3. Parallel Off-Main-Thread Scramjet JS Rewriting
+- An embedded gzipped build of **Scramjet** (oxc WASM JS rewriter) is decompressed once and loaded into a pool of **2–4 Blob Web Workers** (sized to `clamp(hardwareConcurrency - 1, 2, 4)`), pre-warming WASM compilation off the main thread during startup.
+- Inline and external scripts (including ES modules) are dispatched through an idle-first work queue so scripts rewrite in parallel across CPU cores without blocking rendering or Wisp I/O, with automatic worker respawn and main-thread fallback if Blob Workers are unavailable.
 
 ### 4. Instant Frame-1 CSS Capture & Preloading
 - **Inline First-Paint CSS:** External `<link rel="stylesheet">` tags (up to 16 per page) are fetched in parallel as soon as the HTML arrives and inlined directly into `<style>` tags before the iframe is written (with a 400ms wait budget; ~0ms on cache hits). Inline `<style>` rules also remain active on Frame 1 while external `url(...)`, `@font-face`, and `@import` assets hydrate asynchronously in the background.
