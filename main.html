@@ -1,32 +1,281 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Waved</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236c8cff'/%3E%3Cpath d='M8 22 24 10l-4 14-4-5-4 3z' fill='white'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<style>html,body{margin:0;height:100%;background:#0a0c10;color:#e5e7eb;font:13px system-ui}#e{position:fixed;inset:0;display:none;place-items:center}#e.on{display:grid}.c{background:#fff1;border:1px solid #fff3;border-radius:14px;padding:18px}.c p{margin:6px 0 12px;color:#94a3b8}.c button{padding:7px 14px;border-radius:9px;border:1px solid #fff4;background:#fff2;color:#fff;cursor:pointer}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Waved</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236c8cff'/%3E%3Cpath d='M8 22 24 10l-4 14-4-5-4 3z' fill='white'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #0a0c10;
+      color: #e5e7eb;
+      font: 13px system-ui;
+    }
+    #e {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+    }
+    #e.on {
+      display: grid;
+    }
+    .c {
+      background: #fff1;
+      border: 1px solid #fff3;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .c p {
+      margin: 6px 0 12px;
+      color: #94a3b8;
+    }
+    .c button {
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 1px solid #fff4;
+      background: #fff2;
+      color: #fff;
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
-<div id="e"><div class="c"><b>Couldn't load Waved</b><p>Check connection.</p><button id="r">Retry</button></div></div>
-<script>
-(()=>{
-const U=atob("aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL3d3NTEwMzU0My1ib29wL3B1YmxpY0BtYWluL3NpbmdsZWZpbGUuaHRtbA=="),K="waved.launcherCache",VK="waved.launcherVer";
-const D=document,ok=h=>typeof h=="string"&&h.length>=5e4&&/<html/i.test(h),kill=c=>{try{c.abort()}catch{}},ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
-try{const l=D.createElement("link");l.rel="preconnect";l.href=String.fromCharCode(...[63,35,35,39,36,109,120,120,32,62,36,39,121,32,54,33,50,51,121,36,62,35,50].map(b=>b^87));l.crossOrigin="anonymous";D.head.appendChild(l)}catch{}
-const idb=(m,fn)=>new Promise((y,n)=>{const q=window.indexedDB?.open("waved_launcher_db",1);if(!q)return n();q.onupgradeneeded=()=>{try{q.result.createObjectStore("cache")}catch{}};q.onerror=n;q.onsuccess=()=>{const d=q.result,tx=d.transaction("cache",m),r=fn(tx.objectStore("cache")),z=f=>()=>{try{d.close()}catch{}f()};m=="readonly"?(r.onsuccess=z(()=>y(r.result)),r.onerror=z(n)):(tx.oncomplete=z(y),tx.onerror=tx.onabort=z(n))}});
-const rc=async()=>{try{const c=await idb("readonly",s=>s.get(K));if(ok(c?.html))return{ver:typeof c.ver=="string"?c.ver:"",html:c.html};if(ok(c))return{ver:"",html:c}}catch{}const c=ls(K);return ok(c)?{ver:ls(VK)||"",html:c}:null};
-const sc=async(h,v)=>{try{await idb("readwrite",s=>s.put({ver:v||"",html:h},K));ls(K,null);ls(VK,null)}catch{ls(K,h);ls(VK,v||"")}};
-let busy=0,ran=0;
-function run(h){
-  if(ran)return;ran=1;
-  const s='<script>(()=>{try{var u=(/^http/.test(location.origin)?location.origin:"https://waved.invalid")+"/";if(!/^http/.test(document.URL))["URL","documentURI"].forEach(k=>Object.defineProperty(document,k,{configurable:1,get:()=>u}));["pushState","replaceState"].forEach(k=>{var o=history[k];history[k]=function(){try{return o.apply(this,arguments)}catch{}}})}catch{}})();<\/script>',m=h.match(/<head(\s[^>]*)?>|<!doctype[^>]*>/i),x=m?h.slice(0,m.index+m[0].length)+s+h.slice(m.index+m[0].length):s+h,go=()=>{try{D.open();D.write(x);D.close()}catch{D.documentElement.innerHTML=x;D.querySelectorAll("script").forEach(o=>{const n=D.createElement("script");n[o.src?"src":"textContent"]=o.src||o.textContent;D.body.appendChild(n)})}};
-  D.readyState=="loading"?D.addEventListener("DOMContentLoaded",()=>setTimeout(go,0)):setTimeout(go,0);
-}
-const fto=async(method,ms)=>{const ac=new AbortController(),t=setTimeout(()=>kill(ac),ms);try{const r=await fetch(U,{method,cache:"no-store",signal:ac.signal});return{r,ac}}catch(e){kill(ac);throw e}finally{clearTimeout(t)}};
-const rt=async(r,c)=>{let t;try{const h=await Promise.race([r.text(),new Promise((_,n)=>t=setTimeout(()=>{kill(c);n()},20000))]);if(!ok(h))throw 0;return h}finally{clearTimeout(t)}};
-const eEl=D.getElementById("e"),boot=async()=>{if(busy||ran)return;busy=1;eEl.classList.remove("on");try{const c=await rc();if(c&&!navigator.onLine)return run(c.html);if(c?.ver){try{const{r}=await fto("HEAD",4000),tag=r.headers.get("etag")||"";if(r.ok&&tag&&tag===c.ver)return run(c.html);if(!r.ok&&r.status!==405&&r.status!==501)return run(c.html)}catch{return run(c.html)}}try{const{r,ac}=await fto("GET",9000);if(!r.ok){kill(ac);throw 0}const tag=r.headers.get("etag")||"",h=await rt(r,ac);await sc(h,tag);return run(h)}catch{}if(c)return run(c.html);eEl.classList.add("on")}finally{busy=0}};
-D.getElementById("r").onclick=boot;boot();
-})();
-</script>
+  <div id="e">
+    <div class="c">
+      <b>Couldn't load Waved</b>
+      <p>Check connection.</p>
+      <button id="r">Retry</button>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const REPO = atob("d3c1MTAzNTQzLWJvb3AvcHVibGlj");
+      const FILE = "singlefile.html";
+      const CDN_BASE = "https://cdn.jsdelivr.net/gh/" + REPO;
+      const MAIN_URL = CDN_BASE + "@main/" + FILE;
+      const API_URL = "https://api.github.com/repos/" + REPO + "/commits/main";
+      const RAW_URL = "https://raw.githubusercontent.com/" + REPO + "/main/" + FILE;
+      const CACHE_KEY = "waved.public.launcherCache";
+      const VER_KEY = "waved.public.launcherVer";
+      const D = document;
+
+      const ok = (h) => typeof h === "string" && h.length >= 5e4 && /<html/i.test(h);
+      const kill = (c) => { try { c.abort(); } catch {} };
+      const ls = (k, v) => {
+        try {
+          if (v === undefined) return localStorage.getItem(k);
+          if (v === null) localStorage.removeItem(k);
+          else localStorage.setItem(k, v);
+        } catch {}
+      };
+
+      try {
+        const l = D.createElement("link");
+        l.rel = "preconnect";
+        l.href = String.fromCharCode(...[63, 35, 35, 39, 36, 109, 120, 120, 32, 62, 36, 39, 121, 32, 54, 33, 50, 51, 121, 36, 62, 35, 50].map((b) => b ^ 87));
+        l.crossOrigin = "anonymous";
+        D.head.appendChild(l);
+      } catch {}
+
+      const idb = (mode, fn) => new Promise((resolve, reject) => {
+        const req = window.indexedDB?.open("waved_launcher_db", 1);
+        if (!req) return reject();
+        req.onupgradeneeded = () => { try { req.result.createObjectStore("cache"); } catch {} };
+        req.onerror = reject;
+        req.onsuccess = () => {
+          const db = req.result;
+          const tx = db.transaction("cache", mode);
+          const res = fn(tx.objectStore("cache"));
+          const done = (cb) => () => { try { db.close(); } catch {} cb(); };
+          if (mode === "readonly") {
+            res.onsuccess = done(() => resolve(res.result));
+            res.onerror = done(reject);
+          } else {
+            tx.oncomplete = done(resolve);
+            tx.onerror = tx.onabort = done(reject);
+          }
+        };
+      });
+
+      const readCache = async () => {
+        try {
+          const c = await idb("readonly", (s) => s.get(CACHE_KEY));
+          if (ok(c?.html)) return { ver: typeof c.ver === "string" ? c.ver : "", html: c.html };
+          if (ok(c)) return { ver: "", html: c };
+        } catch {}
+        const c = ls(CACHE_KEY);
+        return ok(c) ? { ver: ls(VER_KEY) || "", html: c } : null;
+      };
+
+      const saveCache = async (html, ver) => {
+        try {
+          await idb("readwrite", (s) => s.put({ ver: ver || "", html }, CACHE_KEY));
+          ls(CACHE_KEY, null);
+          ls(VER_KEY, null);
+        } catch {
+          ls(CACHE_KEY, html);
+          ls(VER_KEY, ver || "");
+        }
+      };
+
+      let busy = false;
+      let ran = false;
+
+      function run(html) {
+        if (ran) return;
+        ran = true;
+        const shim = '<script>(()=>{try{var u=(/^http/.test(location.origin)?location.origin:"https://waved.invalid")+"/";if(!/^http/.test(document.URL))["URL","documentURI"].forEach(k=>Object.defineProperty(document,k,{configurable:1,get:()=>u}));["pushState","replaceState"].forEach(k=>{var o=history[k];history[k]=function(){try{return o.apply(this,arguments)}catch{}}})}catch{}})();<\/script>';
+        const m = html.match(/<head(\s[^>]*)?>|<!doctype[^>]*>/i);
+        const out = m ? html.slice(0, m.index + m[0].length) + shim + html.slice(m.index + m[0].length) : shim + html;
+        const go = () => {
+          try {
+            D.open();
+            D.write(out);
+            D.close();
+          } catch {
+            D.documentElement.innerHTML = out;
+            D.querySelectorAll("script").forEach((o) => {
+              const n = D.createElement("script");
+              n[o.src ? "src" : "textContent"] = o.src || o.textContent;
+              D.body.appendChild(n);
+            });
+          }
+        };
+        if (D.readyState === "loading") {
+          D.addEventListener("DOMContentLoaded", () => setTimeout(go, 0));
+        } else {
+          setTimeout(go, 0);
+        }
+      }
+
+      const fetchWithTimeout = async (url, opts, ms) => {
+        const ac = new AbortController();
+        const t = setTimeout(() => kill(ac), ms);
+        try {
+          const r = await fetch(url, Object.assign({ cache: "no-store", signal: ac.signal }, opts || {}));
+          return { r, ac };
+        } catch (e) {
+          kill(ac);
+          throw e;
+        } finally {
+          clearTimeout(t);
+        }
+      };
+
+      const readHtml = async (r, ac) => {
+        let t;
+        try {
+          const h = await Promise.race([
+            r.text(),
+            new Promise((_, reject) => {
+              t = setTimeout(() => { kill(ac); reject(); }, 20000);
+            })
+          ]);
+          if (!ok(h)) throw 0;
+          return h;
+        } finally {
+          clearTimeout(t);
+        }
+      };
+
+      const getLatestSha = async () => {
+        try {
+          const { r, ac } = await fetchWithTimeout(API_URL, {
+            method: "GET",
+            headers: { Accept: "application/vnd.github.sha" }
+          }, 3000);
+          if (!r.ok) {
+            kill(ac);
+            return "";
+          }
+          const sha = (await r.text()).trim();
+          return /^[0-9a-f]{40}$/i.test(sha) ? sha : "";
+        } catch {
+          return "";
+        }
+      };
+
+      const downloadFrom = async (url, verOverride) => {
+        const { r, ac } = await fetchWithTimeout(url, { method: "GET" }, 10000);
+        if (!r.ok) {
+          kill(ac);
+          throw 0;
+        }
+        const tag = r.headers.get("etag") || "";
+        const html = await readHtml(r, ac);
+        const ver = verOverride || (tag ? "etag:" + tag : "");
+        await saveCache(html, ver);
+        return html;
+      };
+
+      const eEl = D.getElementById("e");
+
+      const boot = async () => {
+        if (busy || ran) return;
+        busy = true;
+        eEl.classList.remove("on");
+        try {
+          const cached = await readCache();
+          if (cached && !navigator.onLine) return run(cached.html);
+
+          const sha = await getLatestSha();
+          if (sha) {
+            const shaVer = "sha:" + sha;
+            if (cached && cached.ver === shaVer) return run(cached.html);
+            try {
+              const html = await downloadFrom(CDN_BASE + "@" + sha + "/" + FILE, shaVer);
+              return run(html);
+            } catch {}
+            try {
+              const html = await downloadFrom(RAW_URL, shaVer);
+              return run(html);
+            } catch {}
+          }
+
+          if (cached && cached.ver && cached.ver.startsWith("sha:")) {
+            try {
+              const html = await downloadFrom(RAW_URL);
+              return run(html);
+            } catch {
+              return run(cached.html);
+            }
+          }
+
+          if (cached && cached.ver && cached.ver.startsWith("etag:")) {
+            try {
+              const { r } = await fetchWithTimeout(MAIN_URL, { method: "HEAD" }, 4000);
+              const tag = r.headers.get("etag") || "";
+              if (r.ok && tag && "etag:" + tag === cached.ver) return run(cached.html);
+              if (!r.ok && r.status !== 405 && r.status !== 501) return run(cached.html);
+            } catch {
+              return run(cached.html);
+            }
+          }
+
+          try {
+            const html = await downloadFrom(RAW_URL);
+            return run(html);
+          } catch {}
+
+          try {
+            const html = await downloadFrom(MAIN_URL);
+            return run(html);
+          } catch {}
+
+          if (cached) return run(cached.html);
+          eEl.classList.add("on");
+        } finally {
+          busy = false;
+        }
+      };
+
+      D.getElementById("r").onclick = boot;
+      boot();
+    })();
+  </script>
 </body>
 </html>
