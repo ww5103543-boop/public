@@ -584,6 +584,7 @@ body {
         this.frame = frame;
         if (frame && frame.element) {
           frame.element.addEventListener("load", () => {
+            if (String(frame.element.getAttribute("src") || "").startsWith("blob:")) return;
             try {
               const href = frame.element.contentWindow?.location?.href;
               if (href && href !== "about:blank" && !href.startsWith("blob:")) {
@@ -3388,10 +3389,66 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         }
       } catch { }
     }
+    const EMPTY_CSS_IMG = 'url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")';
+    const EMPTY_CSS_DATA = 'url("data:,")';
+    const PASSIVE_LINK_REL_RE = /\b(?:preload|prefetch|modulepreload|preconnect|dns-prefetch|icon|shortcut|apple-touch-icon|manifest|canonical|alternate|search)\b/i;
+    const isPassiveLinkRel = (rel) => PASSIVE_LINK_REL_RE.test(String(rel || "")) && !/\bstylesheet\b/i.test(String(rel || ""));
+    const linkRelDesc = Object.getOwnPropertyDescriptor(HTMLLinkElement.prototype, "rel");
+
+    function neutralizePassiveLink(el) {
+      if (!el || el.tagName !== "LINK") return false;
+      const rawRel = native.getAttribute.call(el, "rel") || "";
+      if (!isPassiveLinkRel(rawRel)) return false;
+      if (!native.getAttribute.call(el, "data-wisp-rel")) {
+        native.setAttribute.call(el, "data-wisp-rel", rawRel);
+      }
+      native.setAttribute.call(el, "rel", "wisp-preload");
+      return true;
+    }
+
+    function warmDynamicLinkPreload(el, absUrl) {
+      if (!absUrl || !/^https?:/i.test(absUrl)) return;
+      const rel = (native.getAttribute.call(el, "data-wisp-rel") || native.getAttribute.call(el, "rel") || "").toLowerCase();
+      if (!/\b(?:preload|prefetch|modulepreload)\b/.test(rel)) return;
+      if (hydratedEls.has(el)) return;
+      hydratedEls.add(el);
+      const asAttr = (native.getAttribute.call(el, "as") || "").toLowerCase();
+      const isMod = /\bmodulepreload\b/.test(rel);
+      const rewriteJs = isMod || asAttr === "script";
+      const priority = (rewriteJs || asAttr === "style") ? "high" : "low";
+      wispRpcFetch(absUrl, { method: "GET", rewriteJs, isModule: isMod, priority }).then(() => {
+        try { el.dispatchEvent(new Event("load")); } catch { }
+      }).catch(() => { });
+    }
+
+    try {
+      if (linkRelDesc && linkRelDesc.set && linkRelDesc.get) {
+        Object.defineProperty(HTMLLinkElement.prototype, "rel", {
+          configurable: true,
+          get() {
+            return native.getAttribute.call(this, "data-wisp-rel") || linkRelDesc.get.call(this);
+          },
+          set(val) {
+            const str = String(val ?? "");
+            if (isPassiveLinkRel(str)) {
+              native.setAttribute.call(this, "data-wisp-rel", str);
+              linkRelDesc.set.call(this, "wisp-preload");
+              const wh = native.getAttribute.call(this, "data-wisp-href");
+              if (wh) warmDynamicLinkPreload(this, wh);
+              return;
+            }
+            native.removeAttribute.call(this, "data-wisp-rel");
+            linkRelDesc.set.call(this, val);
+          }
+        });
+      }
+    } catch { }
+
     try {
       const origAppendChild = Node.prototype.appendChild;
       if (typeof origAppendChild === "function") {
         Node.prototype.appendChild = function (node) {
+          if (node && node.tagName === "LINK") neutralizePassiveLink(node);
           const res = origAppendChild.call(this, node);
           if (win.length > 0) patchAllChildFrames();
           return res;
@@ -3400,6 +3457,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       const origInsertBefore = Node.prototype.insertBefore;
       if (typeof origInsertBefore === "function") {
         Node.prototype.insertBefore = function (node, ref) {
+          if (node && node.tagName === "LINK") neutralizePassiveLink(node);
           const res = origInsertBefore.call(this, node, ref);
           if (win.length > 0) patchAllChildFrames();
           return res;
@@ -3408,6 +3466,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       const origReplaceChild = Node.prototype.replaceChild;
       if (typeof origReplaceChild === "function") {
         Node.prototype.replaceChild = function (n, o) {
+          if (n && n.tagName === "LINK") neutralizePassiveLink(n);
           const res = origReplaceChild.call(this, n, o);
           if (win.length > 0) patchAllChildFrames();
           return res;
@@ -3868,14 +3927,14 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       const replaced = workingCss.replace(re, (full, q, ref) => {
         const trimmed = ref.trim();
         if (hasWoff2 && /\.(?:woff|ttf|otf)(?:[?#]|$)/i.test(trimmed) || /\.(?:eot)(?:[?#]|$)|\.svg#/i.test(trimmed)) {
-          return "url(about:invalid)";
+          return EMPTY_CSS_DATA;
         }
         const repl = replacements.get(trimmed);
-        return repl ? `url("${repl}")` : (isSkippableScheme(trimmed) ? full : "url(about:invalid)");
+        return repl ? `url("${repl}")` : (isSkippableScheme(trimmed) ? full : EMPTY_CSS_DATA);
       });
 
       return replaced.replace(/@font-face\s*\{[^}]*\}/gi, (blk) => {
-        if (blk.includes("url(about:invalid)") && !/url\(["']?(?:data:|blob:)/i.test(blk)) {
+        if (blk.includes(EMPTY_CSS_DATA) && !/url\(["']?(?:data:(?!,)|blob:)/i.test(blk)) {
           return "";
         }
         return blk;
@@ -3887,7 +3946,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         .replace(/@import\s+(?:url\(\s*)?(['"]?)([^'")\s;]+)\1\s*\)?[^;]*;/gi, "")
         .replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (full, q, ref) => {
           const t = ref.trim();
-          return isSkippableScheme(t) ? full : "url(about:invalid)";
+          return isSkippableScheme(t) ? full : EMPTY_CSS_IMG;
         });
     }
 
@@ -4113,13 +4172,17 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
               return;
             }
             if (this instanceof HTMLLinkElement) {
-              const rel = (native.getAttribute.call(this, "rel") || "").toLowerCase();
+              const abs = resolveVirtualUrl(str);
+              const rel = (native.getAttribute.call(this, "data-wisp-rel") || native.getAttribute.call(this, "rel") || "").toLowerCase();
+              native.setAttribute.call(this, "data-wisp-href", abs);
               if (rel.includes("stylesheet")) {
-                native.setAttribute.call(this, "data-wisp-href", resolveVirtualUrl(str));
                 hydrateElementAssets(this);
                 return;
               }
-              fetchBlobUrl(str).then((bUrl) => desc.set.call(this, bUrl)).catch(() => { });
+              if (isPassiveLinkRel(rel)) {
+                neutralizePassiveLink(this);
+                warmDynamicLinkPreload(this, abs);
+              }
               return;
             }
             if (this instanceof HTMLScriptElement) {
@@ -4158,19 +4221,40 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           const wh = native.getAttribute.call(this, "data-wisp-href");
           if (wh) return wh;
         }
+        if (low === "rel" && this instanceof HTMLLinkElement) {
+          const wr = native.getAttribute.call(this, "data-wisp-rel");
+          if (wr) return wr;
+        }
         return native.getAttribute.call(this, name);
       };
       Element.prototype.setAttribute = function (name, val) {
         const low = String(name).toLowerCase();
         const str = String(val ?? "");
+        if (this instanceof HTMLLinkElement && low === "rel") {
+          if (isPassiveLinkRel(str)) {
+            native.setAttribute.call(this, "data-wisp-rel", str);
+            const r = native.setAttribute.call(this, "rel", "wisp-preload");
+            const wh = native.getAttribute.call(this, "data-wisp-href");
+            if (wh) warmDynamicLinkPreload(this, wh);
+            return r;
+          }
+          native.removeAttribute.call(this, "data-wisp-rel");
+        }
         if ((low === "src" || low === "href" || low === "poster") && !isSkippableScheme(str)) {
           if (this instanceof HTMLImageElement || this instanceof HTMLMediaElement || this instanceof HTMLSourceElement) {
             fetchBlobUrl(str).then((bUrl) => native.setAttribute.call(this, low, bUrl)).catch(() => { });
             return;
           }
           if (this instanceof HTMLLinkElement && low === "href") {
-            native.setAttribute.call(this, "data-wisp-href", resolveVirtualUrl(str));
-            hydrateElementAssets(this);
+            const abs = resolveVirtualUrl(str);
+            native.setAttribute.call(this, "data-wisp-href", abs);
+            const rel = (native.getAttribute.call(this, "data-wisp-rel") || native.getAttribute.call(this, "rel") || "").toLowerCase();
+            if (rel.includes("stylesheet")) {
+              hydrateElementAssets(this);
+            } else if (isPassiveLinkRel(rel)) {
+              neutralizePassiveLink(this);
+              warmDynamicLinkPreload(this, abs);
+            }
             return;
           }
           if (this instanceof HTMLScriptElement && low === "src") {
@@ -4479,7 +4563,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         .replace(/@font-face\s*\{[^}]*\}/gi, "")
         .replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (full, q, ref) => {
           const t = ref.trim();
-          return (!t || /^(?:data:|blob:|about:|#)/i.test(t)) ? full : "url(about:invalid)";
+          return (!t || /^(?:data:|blob:|about:|#)/i.test(t)) ? full : 'url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")';
         });
     };
 
@@ -4526,7 +4610,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         lnk.remove();
         return;
       }
-      if (/\b(icon|shortcut|apple-touch-icon)\b/.test(rel) && !/\bstylesheet\b/.test(rel)) {
+      if (/\b(icon|shortcut|apple-touch-icon|manifest|preconnect|dns-prefetch|search|canonical|alternate)\b/.test(rel) && !/\bstylesheet\b/.test(rel)) {
         lnk.remove();
         return;
       }
@@ -5790,7 +5874,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         </div>
       </div>
 
-      <iframe id="frame" title="Proxy Content" allow="accelerometer; autoplay; clipboard-read; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share; cross-origin-isolated"></iframe>
+      <iframe id="frame" title="Proxy Content" sandbox="allow-scripts allow-forms allow-modals allow-pointer-lock allow-downloads allow-presentation allow-popups allow-same-origin" allow="accelerometer; autoplay; clipboard-read; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share; cross-origin-isolated"></iframe>
     </section>
 <script>
 "use strict";
@@ -5996,7 +6080,7 @@ function init() {
           finishProgress();
           document.title = "Waved";
 
-          if (url && !url.startsWith("about:") && !url.startsWith("blob:")) {
+          if (url && !url.startsWith("about:") && !url.startsWith("blob:") && (location.protocol === "http:" || location.protocol === "https:")) {
             const targetSearchUrl = "/search/" + encodeURIComponent(url);
             if (location.pathname + location.search !== targetSearchUrl) {
               history.replaceState({ url }, "", targetSearchUrl);
@@ -6039,7 +6123,7 @@ function showHome(updateHistory = true) {
   homeEl.hidden = false;
   setFullscreen(false);
   document.title = "Waved";
-  if (updateHistory && location.pathname !== "/") {
+  if (updateHistory && (location.protocol === "http:" || location.protocol === "https:") && location.pathname !== "/") {
     history.pushState(null, "", "/");
   }
 }
@@ -6080,7 +6164,7 @@ async function navigate(input, autoFullscreen = false, updateHistory = true) {
 
     addressInput.value = resolvedUrl;
 
-    if (updateHistory) {
+    if (updateHistory && (location.protocol === "http:" || location.protocol === "https:")) {
       const targetSearchUrl = "/search/" + encodeURIComponent(resolvedUrl);
       if (location.pathname + location.search !== targetSearchUrl) {
         try {
@@ -6262,6 +6346,7 @@ attachEscListeners(window);
 attachEscListeners(document);
 
 function bindIframeEsc() {
+  if (location.protocol === "file:" && frameElement && String(frameElement.getAttribute("src") || "").startsWith("blob:")) return;
   try {
     const win = frameElement.contentWindow;
     const doc = frameElement.contentDocument || win?.document;
