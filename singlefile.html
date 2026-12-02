@@ -6983,29 +6983,11 @@ function openHomeInAboutBlank() {
   try {
     const w = window.open("about:blank", "_blank");
     if (w && !w.closed) {
-      const clone = document.documentElement.cloneNode(true);
-      const h = clone.querySelector("#home");
-      const b = clone.querySelector("#browser");
-      const gv = clone.querySelector("#games-view");
-      const gp = clone.querySelector("#game-player");
-      const gfh = clone.querySelector("#game-frame-host");
-      const gg = clone.querySelector("#games-grid");
-      const f = clone.querySelector("#frame");
-      if (h) h.removeAttribute("hidden");
-      if (b) b.setAttribute("hidden", "");
-      if (gv) gv.setAttribute("hidden", "");
-      if (gp) gp.setAttribute("hidden", "");
-      if (gfh) gfh.innerHTML = "";
-      if (gg) gg.innerHTML = "";
-      if (f) {
-        f.removeAttribute("src");
-        f.removeAttribute("srcdoc");
-      }
       w.document.open();
-      w.document.write("<!doctype html>" + clone.outerHTML);
+      w.document.write("<!doctype html>" + document.documentElement.outerHTML);
       w.document.close();
     }
-  } catch {}
+  } catch (e) {}
 }
 
 function observeGameImages() {
