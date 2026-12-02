@@ -526,6 +526,96 @@ body {
   background: #000;
 }
 
+#session-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(5, 7, 10, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.session-card {
+  width: fit-content;
+  min-width: 245px;
+  max-width: min(310px, 100%);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 16px;
+  padding: 0.75rem 0.85rem;
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.35), 0 20px 44px rgba(0, 0, 0, 0.55);
+  color: var(--text-primary);
+}
+
+.session-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.3rem;
+}
+
+.session-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.session-meta {
+  font-size: 0.78rem;
+  color: rgba(248, 250, 252, 0.72);
+  margin-bottom: 0.7rem;
+  white-space: nowrap;
+}
+
+.session-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.session-btn {
+  flex: 1;
+  padding: 0.44rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition-speed), border-color var(--transition-speed), color var(--transition-speed);
+}
+
+.session-btn:hover {
+  background: rgba(138, 180, 248, 0.2);
+  border-color: rgba(138, 180, 248, 0.55);
+}
+
+.session-btn.danger:hover,
+.session-btn.danger.confirming {
+  background: rgba(239, 68, 68, 0.24);
+  border-color: rgba(239, 68, 68, 0.65);
+  color: #fecaca;
+}
+
+.session-msg {
+  margin-top: 0.5rem;
+  font-size: 0.76rem;
+  color: #8ab4f8;
+}
+
+.session-msg:empty {
+  display: none;
+}
+
 .error-panel {
   margin-top: 1.25rem;
   width: 100%;
@@ -1443,15 +1533,80 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
   const MAX_COOKIES_PER_DOMAIN = 180;
   const MAX_COOKIE_HEADER_BYTES = 12288;
 
+  const SESSION_DB_NAME = "waved_session_db_v1";
+  const SESSION_STORE_NAME = "state";
+  const STORAGE_LS_KEY = "waved.wisp.storage.v1";
+
+  function openSessionDb() {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === "undefined") return reject(new Error("no idb"));
+      const req = indexedDB.open(SESSION_DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(SESSION_STORE_NAME)) {
+          db.createObjectStore(SESSION_STORE_NAME);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function sessionDbGet(key) {
+    try {
+      const db = await openSessionDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(SESSION_STORE_NAME, "readonly");
+        const r = tx.objectStore(SESSION_STORE_NAME).get(key);
+        r.onsuccess = () => { try { db.close(); } catch {} resolve(r.result); };
+        r.onerror = () => { try { db.close(); } catch {} reject(r.error); };
+      });
+    } catch {
+      return null;
+    }
+  }
+
+  async function sessionDbPut(key, val) {
+    try {
+      const db = await openSessionDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(SESSION_STORE_NAME, "readwrite");
+        tx.objectStore(SESSION_STORE_NAME).put(val, key);
+        tx.oncomplete = () => { try { db.close(); } catch {} resolve(); };
+        tx.onerror = tx.onabort = () => { try { db.close(); } catch {} reject(tx.error); };
+      });
+    } catch {}
+  }
+
   class WispCookieJar {
     constructor() {
-
       this.store = new Map();
       this._saveTimer = 0;
       this._seq = 0;
       this._loadPersisted();
+      this._loadIdb();
       if (typeof window !== "undefined") {
         window.addEventListener("pagehide", () => this._flushPersist());
+      }
+    }
+
+    _ingestSerialized(arr) {
+      if (!Array.isArray(arr)) return;
+      const now = Date.now();
+      for (const entry of arr) {
+        if (!entry || !entry.key || !entry.val) continue;
+        const exp = entry.val.expires === null || entry.val.expires === undefined ? Infinity : Number(entry.val.expires);
+        if (exp <= now) continue;
+        if ((String(entry.val.name || "").length + String(entry.val.value || "").length) > MAX_COOKIE_BYTES) continue;
+        const val = Object.assign({}, entry.val, {
+          expires: exp,
+          httpOnly: Boolean(entry.val.httpOnly),
+          createdAt: Number(entry.val.createdAt) || now,
+          seq: ++this._seq
+        });
+        if (!this.store.has(entry.key)) {
+          this.store.set(entry.key, val);
+        }
       }
     }
 
@@ -1459,22 +1614,13 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       try {
         const raw = localStorage.getItem(COOKIE_STORAGE_KEY);
         if (!raw) return;
-        const arr = JSON.parse(raw);
-        if (!Array.isArray(arr)) return;
-        const now = Date.now();
-        for (const entry of arr) {
-          if (
-            entry && entry.key && entry.val &&
-            entry.val.expires > now &&
-            (String(entry.val.name || "").length + String(entry.val.value || "").length) <= MAX_COOKIE_BYTES
-          ) {
-            entry.val.httpOnly = Boolean(entry.val.httpOnly);
-            entry.val.createdAt = Number(entry.val.createdAt) || now;
-            entry.val.seq = ++this._seq;
-            this.store.set(entry.key, entry.val);
-          }
-        }
+        this._ingestSerialized(JSON.parse(raw));
       } catch { }
+    }
+
+    async _loadIdb() {
+      const arr = await sessionDbGet("cookies");
+      if (Array.isArray(arr)) this._ingestSerialized(arr);
     }
 
     _isEphemeralCookie(c, now = Date.now()) {
@@ -1500,22 +1646,71 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       }
     }
 
+    exportCookies() {
+      const now = Date.now();
+      const out = [];
+      for (const [key, val] of this.store.entries()) {
+        if (val.expires > now) {
+          out.push({
+            key,
+            val: Object.assign({}, val, { expires: Number.isFinite(val.expires) ? val.expires : null })
+          });
+          if (out.length >= 1600) break;
+        }
+      }
+      return out;
+    }
+
+    importCookies(arr) {
+      if (!Array.isArray(arr)) return 0;
+      const now = Date.now();
+      let count = 0;
+      for (const entry of arr) {
+        if (!entry || !entry.key || !entry.val) continue;
+        const exp = entry.val.expires === null || entry.val.expires === undefined ? Infinity : Number(entry.val.expires);
+        if (exp <= now) continue;
+        if ((String(entry.val.name || "").length + String(entry.val.value || "").length) > MAX_COOKIE_BYTES) continue;
+        this.store.set(entry.key, Object.assign({}, entry.val, {
+          expires: exp,
+          httpOnly: Boolean(entry.val.httpOnly),
+          createdAt: Number(entry.val.createdAt) || now,
+          seq: ++this._seq
+        }));
+        count++;
+      }
+      this._flushPersist();
+      return count;
+    }
+
+    clearAll() {
+      this.store.clear();
+      try { localStorage.removeItem(COOKIE_STORAGE_KEY); } catch {}
+      sessionDbPut("cookies", []);
+    }
+
+    getStats() {
+      const now = Date.now();
+      const domains = new Set();
+      let count = 0;
+      for (const val of this.store.values()) {
+        if (val.expires > now) {
+          count++;
+          if (val.domain) domains.add(val.domain);
+        }
+      }
+      return { cookies: count, domains: domains.size };
+    }
+
     _flushPersist() {
       if (this._saveTimer) {
         clearTimeout(this._saveTimer);
         this._saveTimer = 0;
       }
+      const out = this.exportCookies();
       try {
-        const now = Date.now();
-        const out = [];
-        for (const [key, val] of this.store.entries()) {
-          if (Number.isFinite(val.expires) && val.expires > now) {
-            out.push({ key, val });
-            if (out.length >= 1200) break;
-          }
-        }
         localStorage.setItem(COOKIE_STORAGE_KEY, JSON.stringify(out));
       } catch { }
+      sessionDbPut("cookies", out);
     }
 
     _schedulePersist() {
@@ -1698,6 +1893,125 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
   }
 
   const cookieJar = new WispCookieJar();
+
+  const originStorageMap = new Map();
+  let storageSaveTimer = 0;
+
+  function loadPersistedOriginStorage(obj) {
+    if (!obj || typeof obj !== "object") return;
+    for (const [orig, entries] of Object.entries(obj)) {
+      if (!orig || !entries || typeof entries !== "object") continue;
+      if (!originStorageMap.has(orig)) originStorageMap.set(orig, Object.create(null));
+      const target = originStorageMap.get(orig);
+      for (const [k, v] of Object.entries(entries)) {
+        if (typeof v === "string" && !(k in target)) target[k] = v;
+      }
+    }
+  }
+
+  try {
+    const rawSt = localStorage.getItem(STORAGE_LS_KEY);
+    if (rawSt) loadPersistedOriginStorage(JSON.parse(rawSt));
+  } catch {}
+  sessionDbGet("storage").then((data) => {
+    if (data) loadPersistedOriginStorage(data);
+  });
+
+  function exportOriginStorage() {
+    const out = {};
+    for (const [orig, entries] of originStorageMap.entries()) {
+      const keys = Object.keys(entries);
+      if (keys.length) out[orig] = Object.assign({}, entries);
+    }
+    return out;
+  }
+
+  function flushOriginStorage() {
+    if (storageSaveTimer) {
+      clearTimeout(storageSaveTimer);
+      storageSaveTimer = 0;
+    }
+    const out = exportOriginStorage();
+    try { localStorage.setItem(STORAGE_LS_KEY, JSON.stringify(out)); } catch {}
+    sessionDbPut("storage", out);
+  }
+
+  function scheduleOriginStoragePersist() {
+    if (storageSaveTimer) return;
+    storageSaveTimer = setTimeout(flushOriginStorage, 250);
+  }
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("pagehide", flushOriginStorage);
+  }
+
+  function getOriginStorageSnapshot(urlStr) {
+    try {
+      const orig = new URL(urlStr).origin;
+      const entries = originStorageMap.get(orig);
+      return entries ? Object.assign({}, entries) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function applyOriginStorageOp(origin, op, key, val) {
+    if (!origin) return;
+    if (!originStorageMap.has(origin)) originStorageMap.set(origin, Object.create(null));
+    const bucket = originStorageMap.get(origin);
+    if (op === "set" && typeof key === "string") {
+      bucket[key] = String(val ?? "");
+    } else if (op === "remove" && typeof key === "string") {
+      delete bucket[key];
+    } else if (op === "clear") {
+      originStorageMap.set(origin, Object.create(null));
+    }
+    scheduleOriginStoragePersist();
+  }
+
+  function exportFullSession() {
+    return {
+      v: 1,
+      exportedAt: Date.now(),
+      cookies: cookieJar.exportCookies(),
+      storage: exportOriginStorage()
+    };
+  }
+
+  function importFullSession(data) {
+    if (!data || typeof data !== "object") return { cookies: 0, sites: 0 };
+    const cookiesCount = Array.isArray(data.cookies) ? cookieJar.importCookies(data.cookies) : 0;
+    let sitesCount = 0;
+    if (data.storage && typeof data.storage === "object") {
+      for (const [orig, entries] of Object.entries(data.storage)) {
+        if (!orig || !entries || typeof entries !== "object") continue;
+        const bucket = originStorageMap.get(orig) || Object.create(null);
+        for (const [k, v] of Object.entries(entries)) {
+          if (typeof v === "string") bucket[k] = v;
+        }
+        originStorageMap.set(orig, bucket);
+        sitesCount++;
+      }
+      flushOriginStorage();
+    }
+    return { cookies: cookiesCount, sites: sitesCount };
+  }
+
+  function clearFullSession() {
+    cookieJar.clearAll();
+    originStorageMap.clear();
+    try { localStorage.removeItem(STORAGE_LS_KEY); } catch {}
+    sessionDbPut("storage", {});
+  }
+
+  function getSessionStats() {
+    const cs = cookieJar.getStats();
+    let storageSites = 0;
+    for (const entries of originStorageMap.values()) {
+      if (Object.keys(entries).length) storageSites++;
+    }
+    return { cookies: cs.cookies, domains: Math.max(cs.domains, storageSites) };
+  }
 
   let epoxyModulePromise = null;
   const transportPromises = { fast: null, bulk: null };
@@ -2889,13 +3203,35 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
 
     const fakeStorages = Object.create(null);
     let fakeIdbInstance = null;
-    const createMemoryStorage = () => {
+    const createMemoryStorage = (initialData, syncToHost = false) => {
       const storeMap = new Map();
+      if (initialData && typeof initialData === "object") {
+        for (const [k, v] of Object.entries(initialData)) {
+          if (typeof v === "string") storeMap.set(String(k), v);
+        }
+      }
+      const sync = (op, key, val) => {
+        if (!syncToHost) return;
+        try {
+          sendToParent({ type: "storage-sync", origin: new URL(curUrl).origin, op, key, val });
+        } catch {}
+      };
       const api = {
         getItem: (k) => (storeMap.has(String(k)) ? storeMap.get(String(k)) : null),
-        setItem: (k, v) => { storeMap.set(String(k), String(v)); },
-        removeItem: (k) => { storeMap.delete(String(k)); },
-        clear: () => { storeMap.clear(); },
+        setItem: (k, v) => {
+          const sk = String(k), sv = String(v);
+          storeMap.set(sk, sv);
+          sync("set", sk, sv);
+        },
+        removeItem: (k) => {
+          const sk = String(k);
+          storeMap.delete(sk);
+          sync("remove", sk);
+        },
+        clear: () => {
+          storeMap.clear();
+          sync("clear");
+        },
         key: (i) => Array.from(storeMap.keys())[i] ?? null,
         get length() { return storeMap.size; }
       };
@@ -2906,11 +3242,18 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           return storeMap.has(p) ? storeMap.get(p) : undefined;
         },
         set(t, p, v) {
-          if (typeof p === "string" && !Object.prototype.hasOwnProperty.call(t, p)) storeMap.set(p, String(v));
+          if (typeof p === "string" && !Object.prototype.hasOwnProperty.call(t, p)) {
+            const sv = String(v);
+            storeMap.set(p, sv);
+            sync("set", p, sv);
+          }
           return true;
         },
         deleteProperty(t, p) {
-          if (typeof p === "string") storeMap.delete(p);
+          if (typeof p === "string") {
+            storeMap.delete(p);
+            sync("remove", p);
+          }
           return true;
         },
         has(t, p) {
@@ -2926,13 +3269,16 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       });
     };
     ["localStorage", "sessionStorage"].forEach((name) => {
-      try {
-        const testKey = "__wisp_st_test__";
-        win[name].setItem(testKey, "1");
-        win[name].removeItem(testKey);
-        return;
-      } catch { }
-      const fake = createMemoryStorage();
+      const isLocal = name === "localStorage";
+      if (!isLocal) {
+        try {
+          const testKey = "__wisp_st_test__";
+          win[name].setItem(testKey, "1");
+          win[name].removeItem(testKey);
+          return;
+        } catch { }
+      }
+      const fake = createMemoryStorage(isLocal ? init.storage : null, isLocal);
       fakeStorages[name] = fake;
       try {
         Object.defineProperty(win, name, { get: () => fake, configurable: true });
@@ -4993,6 +5339,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       url: finalUrl,
       baseUrl: docBaseUrl,
       cookies: cookieJar.getCookieString(new URL(finalUrl), false),
+      storage: getOriginStorageSnapshot(finalUrl),
       userAgent: getCleanUserAgent(),
       referrer: /^https?:\/\//i.test(referrerUrl || "") ? referrerUrl : "",
       scripts,
@@ -5759,6 +6106,8 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         try {
           cookieJar.setCookie(msg.value, new URL(msg.url), true);
         } catch { }
+      } else if (msg.type === "storage-sync") {
+        applyOriginStorageOp(msg.origin, msg.op, msg.key, msg.val);
       } else if (msg.type === "navigate") {
         renderStandaloneProxyPage(frameEl, msg.url, true, {
           method: msg.method || "GET",
@@ -5991,7 +6340,11 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     }),
     history: standaloneHistory,
     getHistIdx: () => standaloneHistIdx,
-    setHistIdx: (i) => { standaloneHistIdx = i; }
+    setHistIdx: (i) => { standaloneHistIdx = i; },
+    exportSession: exportFullSession,
+    importSession: importFullSession,
+    clearSession: clearFullSession,
+    getSessionStats
   };
 })();
 </script>
@@ -6043,6 +6396,16 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
               <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
               <polyline points="15 3 21 3 21 9"></polyline>
               <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </button>
+          <button type="button" id="btn-home-session" class="home-action-btn" title="Cookies & Session" aria-label="Cookies & Session">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"></path>
+              <path d="M8.5 8.5v.01"></path>
+              <path d="M16 15.5v.01"></path>
+              <path d="M12 12v.01"></path>
+              <path d="M11 17v.01"></path>
+              <path d="M7 14v.01"></path>
             </svg>
           </button>
         </div>
@@ -6142,6 +6505,16 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         </form>
 
         <div class="window-controls">
+          <button type="button" id="btn-toolbar-session" class="nav-btn" title="Cookies & Session" aria-label="Cookies & Session">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"></path>
+              <path d="M8.5 8.5v.01"></path>
+              <path d="M16 15.5v.01"></path>
+              <path d="M12 12v.01"></path>
+              <path d="M11 17v.01"></path>
+              <path d="M7 14v.01"></path>
+            </svg>
+          </button>
           <button type="button" id="btn-cloak-window" class="nav-btn cloak-win-btn" title="Open in about:blank" aria-label="Open in about:blank">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
@@ -6173,6 +6546,28 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
 
       <iframe id="frame" title="Proxy Content" allow="accelerometer; autoplay; clipboard-read; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share; cross-origin-isolated"></iframe>
     </section>
+
+    <div id="session-modal" hidden>
+      <div class="session-card">
+        <div class="session-head">
+          <div class="session-title">Cookies &amp; Session</div>
+          <button type="button" id="btn-session-close" class="nav-btn" title="Close" aria-label="Close">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div id="session-meta" class="session-meta">Auto-save on</div>
+        <div class="session-actions">
+          <button type="button" id="btn-session-export" class="session-btn">Export</button>
+          <button type="button" id="btn-session-import" class="session-btn">Import</button>
+          <button type="button" id="btn-session-clear" class="session-btn danger">Clear</button>
+        </div>
+        <input type="file" id="session-file-input" accept=".json,application/json" hidden />
+        <div id="session-msg" class="session-msg"></div>
+      </div>
+    </div>
 <script>
 "use strict";
 
@@ -6796,6 +7191,116 @@ if (btnGameNewTab) {
       w.document.write(html);
       w.document.close();
     } catch {}
+  });
+}
+
+const sessionModalEl = $("session-modal");
+const sessionMetaEl = $("session-meta");
+const sessionMsgEl = $("session-msg");
+const sessionFileInput = $("session-file-input");
+const btnHomeSession = $("btn-home-session");
+const btnToolbarSession = $("btn-toolbar-session");
+const btnSessionClose = $("btn-session-close");
+const btnSessionExport = $("btn-session-export");
+const btnSessionImport = $("btn-session-import");
+const btnSessionClear = $("btn-session-clear");
+
+function refreshSessionMeta() {
+  const st = window.__wavedStandalone?.getSessionStats?.() || { cookies: 0, domains: 0 };
+  if (sessionMetaEl) {
+    sessionMetaEl.textContent = `${st.cookies} cookies · ${st.domains} sites · Auto-save on`;
+  }
+}
+
+let clearArmed = false;
+let clearArmTimer = 0;
+
+function resetClearConfirm() {
+  clearArmed = false;
+  if (clearArmTimer) {
+    clearTimeout(clearArmTimer);
+    clearArmTimer = 0;
+  }
+  if (btnSessionClear) {
+    btnSessionClear.textContent = "Clear";
+    btnSessionClear.classList.remove("confirming");
+  }
+}
+
+function openSessionModal() {
+  resetClearConfirm();
+  if (sessionMsgEl) sessionMsgEl.textContent = "";
+  refreshSessionMeta();
+  if (sessionModalEl) sessionModalEl.hidden = false;
+}
+
+function closeSessionModal() {
+  resetClearConfirm();
+  if (sessionModalEl) sessionModalEl.hidden = true;
+}
+
+if (btnHomeSession) btnHomeSession.addEventListener("click", openSessionModal);
+if (btnToolbarSession) btnToolbarSession.addEventListener("click", openSessionModal);
+if (btnSessionClose) btnSessionClose.addEventListener("click", closeSessionModal);
+if (sessionModalEl) {
+  sessionModalEl.addEventListener("click", (e) => {
+    if (e.target === sessionModalEl) closeSessionModal();
+  });
+}
+
+if (btnSessionExport) {
+  btnSessionExport.addEventListener("click", () => {
+    const data = window.__wavedStandalone?.exportSession?.();
+    if (!data) return;
+    const blob = new Blob([JSON.stringify(data)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "waved-session.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    if (sessionMsgEl) sessionMsgEl.textContent = `Exported ${data.cookies.length} cookies.`;
+  });
+}
+
+if (btnSessionImport && sessionFileInput) {
+  btnSessionImport.addEventListener("click", () => {
+    sessionFileInput.value = "";
+    sessionFileInput.click();
+  });
+  sessionFileInput.addEventListener("change", () => {
+    const file = sessionFileInput.files && sessionFileInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        const res = window.__wavedStandalone?.importSession?.(parsed) || { cookies: 0, sites: 0 };
+        refreshSessionMeta();
+        if (sessionMsgEl) sessionMsgEl.textContent = `Imported ${res.cookies} cookies (${res.sites} storage sites).`;
+      } catch {
+        if (sessionMsgEl) sessionMsgEl.textContent = "Invalid session file.";
+      }
+    };
+    reader.readAsText(file);
+  });
+}
+
+if (btnSessionClear) {
+  btnSessionClear.addEventListener("click", () => {
+    if (!clearArmed) {
+      clearArmed = true;
+      btnSessionClear.textContent = "Are you sure?";
+      btnSessionClear.classList.add("confirming");
+      clearArmTimer = setTimeout(resetClearConfirm, 3500);
+      return;
+    }
+    resetClearConfirm();
+    window.__wavedStandalone?.clearSession?.();
+    refreshSessionMeta();
+    if (sessionMsgEl) sessionMsgEl.textContent = "Cleared all saved cookies and site storage.";
   });
 }
 
