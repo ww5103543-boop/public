@@ -7085,6 +7085,14 @@ const btnGameClose = $("btn-game-close");
 
 const GAMES_COVER_BASE = "https://cdn.jsdelivr.net/gh/freebuisness/covers@main";
 const GAMES_HTML_BASE = "https://cdn.jsdelivr.net/gh/freebuisness/html@main";
+const CUSTOM_GAMES = [
+  {
+    id: "custom-balatro",
+    name: "Balatro",
+    embedUrl: "https://truffled.lol/games/balatro/index.html",
+    cover: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231b1124'/%3E%3Cstop offset='100%25' stop-color='%233d1020'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='240' height='240' fill='url(%23g)'/%3E%3Crect x='58' y='28' width='124' height='166' rx='14' fill='%23f8f4ec' stroke='%23e11d48' stroke-width='4'/%3E%3Ctext x='74' y='58' font-family='system-ui,sans-serif' font-weight='800' font-size='24' fill='%23e11d48'%3EA%3C/text%3E%3Ctext x='120' y='126' text-anchor='middle' font-size='64' fill='%23e11d48'%3E%E2%99%A5%3C/text%3E%3Ctext x='120' y='220' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='22' fill='%23fbbf24' letter-spacing='2'%3EBALATRO%3C/text%3E%3C/svg%3E"
+  }
+];
 
 function resolveGameAssetUrl(u) {
   return String(u || "")
@@ -7195,7 +7203,8 @@ async function fetchAllGames(force = false) {
     } catch {}
     const res = await fetch(zonesUrl + "?t=" + Date.now());
     const raw = await res.json();
-    gamesList = (Array.isArray(raw) ? raw : []).filter((z) => z && z.id !== -1 && z.url);
+    const fetched = (Array.isArray(raw) ? raw : []).filter((z) => z && z.id !== -1 && z.url);
+    gamesList = [...CUSTOM_GAMES, ...fetched];
     gamesLoaded = true;
     renderGamesGrid();
   } catch (err) {
@@ -7210,8 +7219,8 @@ async function fetchAllGames(force = false) {
 }
 
 async function launchGame(game) {
-  if (!game || !game.url) return;
-  if (/^https?:/i.test(game.url)) {
+  if (!game || (!game.url && !game.embedUrl)) return;
+  if (!game.embedUrl && /^https?:/i.test(game.url)) {
     window.open(game.url, "_blank", "noopener");
     return;
   }
@@ -7220,6 +7229,16 @@ async function launchGame(game) {
   if (gamePlayerTitleEl) gamePlayerTitleEl.textContent = game.name || "Game";
   if (gameFrameHostEl) gameFrameHostEl.innerHTML = "";
   if (gamePlayerEl) gamePlayerEl.hidden = false;
+
+  if (game.embedUrl) {
+    currentGameHtml = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + (game.name || "Game") + '</title><style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;overflow:hidden;background:#000}</style></head><body><iframe src="' + game.embedUrl + '" allow="autoplay *; fullscreen *; gamepad *; clipboard-read *; clipboard-write *" allowfullscreen></iframe></body></html>';
+    const gf = document.createElement("iframe");
+    gf.allow = "autoplay *; fullscreen *; gamepad *; clipboard-read *; clipboard-write *";
+    gf.src = game.embedUrl;
+    gameFrameHostEl.appendChild(gf);
+    try { gf.focus(); } catch {}
+    return;
+  }
 
   try {
     const res = await fetch(resolveGameAssetUrl(game.url) + "?t=" + Date.now());
