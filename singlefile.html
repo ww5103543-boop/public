@@ -512,9 +512,10 @@ body {
 
 #game-frame-host {
   flex: 1;
+  min-height: 0;
+  overflow: hidden;
   position: relative;
   width: 100%;
-  height: 100%;
 }
 
 #game-frame-host iframe {
@@ -6170,7 +6171,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         </div>
       </div>
 
-      <iframe id="frame" title="Proxy Content" sandbox="allow-scripts allow-forms allow-modals allow-pointer-lock allow-downloads allow-presentation allow-popups allow-same-origin" allow="accelerometer; autoplay; clipboard-read; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share; cross-origin-isolated"></iframe>
+      <iframe id="frame" title="Proxy Content" allow="accelerometer; autoplay; clipboard-read; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share; cross-origin-isolated"></iframe>
     </section>
 <script>
 "use strict";
@@ -6577,7 +6578,7 @@ function prepareGameHtml(rawHtml) {
     ""
   );
   const shim = '<script>(function(){try{if(!window.isSecureContext){Object.defineProperty(window,"isSecureContext",{get:function(){return true;},configurable:true});}}catch(e){}["localStorage","sessionStorage"].forEach(function(n){try{var k="__g__";window[n].setItem(k,k);window[n].removeItem(k);return;}catch(e){}var m=new Map(),f={getItem:function(k){return m.has(String(k))?m.get(String(k)):null;},setItem:function(k,v){m.set(String(k),String(v));},removeItem:function(k){m.delete(String(k));},clear:function(){m.clear();},key:function(i){return Array.from(m.keys())[i]||null;},get length(){return m.size;}};try{Object.defineProperty(window,n,{get:function(){return f;},configurable:true});}catch(e){}});})();<\/script>';
-  const m = cleaned.match(/<head(\s[^>]*)?>|<!doctype[^>]*>/i);
+  const m = cleaned.match(/<base\b[^>]*>/i) || cleaned.match(/<head(\s[^>]*)?>/i);
   return m
     ? cleaned.slice(0, m.index + m[0].length) + shim + cleaned.slice(m.index + m[0].length)
     : shim + cleaned;
@@ -6726,8 +6727,7 @@ async function launchGame(game) {
     currentGameHtml = html;
 
     const gf = document.createElement("iframe");
-    gf.allow = "autoplay; fullscreen; gamepad; pointer-lock; clipboard-read; clipboard-write; cross-origin-isolated";
-    gf.allowFullscreen = true;
+    gf.allow = "autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; cross-origin-isolated";
     gameFrameHostEl.appendChild(gf);
 
     const doc = gf.contentDocument;
@@ -6738,6 +6738,7 @@ async function launchGame(game) {
     } else {
       gf.srcdoc = html;
     }
+    try { gf.focus(); gf.contentWindow?.focus(); } catch {}
   } catch (err) {
     if (currentGame !== game) return;
     if (gameFrameHostEl) {
