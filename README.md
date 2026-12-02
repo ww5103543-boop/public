@@ -5,6 +5,7 @@ A self-contained, single-file client-side web proxy packaged into a single HTML 
 ## Files
 
 - `singlefile.html` — The complete standalone application (UI, embedded compressed transports, JS rewriter, and runtime).
+- `main.html` — Lightweight cached launcher that fetches and caches `singlefile.html` via jsDelivr with ETag update checks.
 - `README.md` — Documentation explaining how it works.
 
 ## How It Works
