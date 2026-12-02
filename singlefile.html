@@ -2092,7 +2092,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     }
     window.addEventListener("unhandledrejection", (ev) => {
       const msg = String(ev.reason?.message || ev.reason || "");
-      if (/Wisp server closed|Multiplexor.*closed|Invalid websocket response status code/i.test(msg)) {
+      if (/Wisp server closed|Multiplexor.*closed|Invalid websocket response status code|Hyper:\s*hyper::Error|IncompleteMessage|connection closed before message completed/i.test(msg)) {
         ev.preventDefault();
         debugLog("Recovered from Wisp background close: " + msg.slice(0, 80));
         if (!isLaneSocketHealthy("fast")) invalidateWispTransport("fast");
@@ -2744,10 +2744,9 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             invalidateWispTransport(lane, usedTransport);
             usedTransport = await getWispTransport(lane);
           }
-          res = await Promise.race([
-            usedTransport.request(urlObj, method, body, headerTuples, ac.signal),
-            raceAbort()
-          ]);
+          const reqPromise = usedTransport.request(urlObj, method, body, headerTuples, ac.signal);
+          reqPromise.catch(() => { });
+          res = await Promise.race([reqPromise, raceAbort()]);
 
           resHeaders = (Array.isArray(res.headers) ? res.headers : Object.entries(res.headers || {}))
             .filter((entry) => {
@@ -2760,12 +2759,19 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           isRedirect = Boolean(followRedirects && loc && status >= 300 && status < 400 && hop < MAX_REDIRECTS);
           if (!isRedirect) {
             const noBody = method === "HEAD" || status === 204 || status === 205 || status === 304;
-            bodyBytes = noBody
-              ? new Uint8Array(0)
-              : await Promise.race([readTransportBodyBytes(res.body, true), raceAbort()]);
+            if (noBody) {
+              bodyBytes = new Uint8Array(0);
+            } else {
+              const bodyPromise = readTransportBodyBytes(res.body, true);
+              bodyPromise.catch(() => { });
+              bodyBytes = await Promise.race([bodyPromise, raceAbort()]);
+            }
           }
           break;
         } catch (err) {
+          if (res && res.body && typeof res.body.cancel === "function") {
+            res.body.cancel().catch(() => { });
+          }
           if (opts.signal && opts.signal.aborted) throw err;
           const msgStr = String(err?.message || err || "");
           const socketOk = isLaneSocketHealthy(lane);
@@ -2775,7 +2781,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           const failedWispUrl = usedTransport?.__wispUrl || usedTransport?.wisp || getWispUrl();
           invalidateWispTransport(lane, usedTransport);
           const isWispLayerErr = !socketOk ||
-            /Wisp|WebSocket|Multiplexor|ChannelClosed|Invalid websocket|timeout|timed out|SendRequest|Reset/i.test(msgStr);
+            /Wisp|WebSocket|Multiplexor|ChannelClosed|Invalid websocket|timeout|timed out|SendRequest|Reset|Hyper:|IncompleteMessage|connection closed before message completed/i.test(msgStr);
           if (isWispLayerErr && (!socketOk || attempt >= 1)) {
             markWispFailed(failedWispUrl);
           }
@@ -4831,7 +4837,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             const btn = doc.createElement("button");
             btn.type = "button";
             btn.setAttribute("data-waved-media-overlay", "1");
-            btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex:none"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg><span>Click to play</span>';
+            btn.textContent = "\u25B6 Click to play";
             btn.style.cssText = "position:fixed;z-index:2147483647;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(15,17,22,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#f3f4f6;font:600 13px/1 system-ui,-apple-system,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.45);cursor:pointer;transform:translate(-50%,-50%);transition:transform .15s ease,background .15s ease;user-select:none;";
             native.addEventListener.call(btn, "click", (ev) => {
               ev.preventDefault();
@@ -4872,27 +4878,27 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           }
         };
 
-        for (const evName of ["pointerdown", "click", "keydown"]) {
-          native.addEventListener.call(win, evName, () => {
-            if (blockedMedia.size) unlockBlockedMedia();
-          }, true);
-        }
+        native.addEventListener.call(win, "keydown", (ev) => {
+          if (blockedMedia.size && (ev.key === " " || ev.key === "Enter")) unlockBlockedMedia();
+        }, true);
 
         HTMLMediaElement.prototype.play = function () {
           const mediaEl = this;
           const p = nativeMediaPlay.call(mediaEl);
           if (p && typeof p.then === "function") {
             return p.catch((err) => {
-              const name = err && err.name ? String(err.name) : "";
-              const msg = err && err.message ? String(err.message) : "";
-              if (name === "NotAllowedError" || /not allowed|user didn't interact|autoplay/i.test(msg)) {
-                blockedMedia.add(mediaEl);
-                native.addEventListener.call(mediaEl, "playing", () => {
-                  blockedMedia.delete(mediaEl);
+              try {
+                const name = err && err.name ? String(err.name) : "";
+                const msg = err && err.message ? String(err.message) : "";
+                if (name === "NotAllowedError" || /not allowed|user didn't interact|autoplay/i.test(msg)) {
+                  blockedMedia.add(mediaEl);
+                  native.addEventListener.call(mediaEl, "playing", () => {
+                    blockedMedia.delete(mediaEl);
+                    try { syncMediaOverlay(); } catch { }
+                  }, { once: true });
                   syncMediaOverlay();
-                }, { once: true });
-                syncMediaOverlay();
-              }
+                }
+              } catch { }
               throw err;
             });
           }
@@ -5934,7 +5940,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           try {
             const u = new URL(opts.url);
             if (isIdempotent && /^rr\d+---sn-[a-z0-9-]+\.googlevideo\.com$/i.test(u.hostname) &&
-              /error code (?:6|7|35|51|52|56|60)\b|hyper_util::|Hyper client:|Connect,|tls handshake|UnexpectedEof|resolve|connect|dns/i.test(errText) &&
+              /error code (?:6|7|35|51|52|56|60)\b|hyper_util::|Hyper client:|Hyper:|IncompleteMessage|connection closed before message completed|Connect,|tls handshake|UnexpectedEof|resolve|connect|dns/i.test(errText) &&
               (!sessToken || (activeSession && activeSession.token === sessToken))) {
               u.hostname = "redirector.googlevideo.com";
               debugLog(`googlevideo node unreachable (${errText.slice(0, 60)}); retrying via ${u.hostname}`);
@@ -5954,8 +5960,8 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             throw fallbackErr;
           }
           const isSafeApiPost = reqMethod === "POST" && /\/youtubei\/v1\/(?:browse|next|search|guide|player|reel\/reel_item_watch|reel\/reel_watch_sequence|updated_metadata|get_watch)|\/api\//i.test(String(opts.url || ""));
-          const isTransientErr = /timed out|timeout|abort|Reset|SendRequest|ChannelClosed|Wisp|WebSocket|UnexpectedEof|Body read/i.test(errText);
-          const canRetryDrop = isIdempotent || (isSafeApiPost && (!isLaneSocketHealthy(lane) || /Reset|SendRequest|ChannelClosed|Wisp|WebSocket|UnexpectedEof|Body read/i.test(errText)));
+          const isTransientErr = /timed out|timeout|abort|Reset|SendRequest|ChannelClosed|Wisp|WebSocket|UnexpectedEof|Body read|Hyper:|IncompleteMessage|connection closed before message completed/i.test(errText);
+          const canRetryDrop = isIdempotent || (isSafeApiPost && (!isLaneSocketHealthy(lane) || /Reset|SendRequest|ChannelClosed|Wisp|WebSocket|UnexpectedEof|Body read|Hyper:|IncompleteMessage|connection closed before message completed/i.test(errText)));
           if (canRetryDrop && isTransientErr && (!opts.signal || !opts.signal.aborted) && (!sessToken || (activeSession && activeSession.token === sessToken))) {
             debugLog(`Retrying ${reqMethod} ${opts.url} after ${errText.slice(0, 60)}`);
             if (!isLaneSocketHealthy(lane)) await getWispTransport(lane).catch(() => { });
