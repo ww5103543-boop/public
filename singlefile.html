@@ -556,7 +556,8 @@ body {
   background: #000;
 }
 
-#session-modal {
+#session-modal,
+#settings-modal {
   position: fixed;
   inset: 0;
   z-index: 60;
@@ -567,6 +568,324 @@ body {
   background: rgba(5, 7, 10, 0.45);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+}
+
+#browser-workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+#tab-sidebar {
+  width: 205px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: rgba(15, 19, 28, 0.78);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  transition: width 0.18s ease, opacity 0.18s ease, border-color 0.18s ease;
+  overflow: hidden;
+  z-index: 15;
+}
+
+#tab-sidebar.collapsed,
+#browser.is-fullscreen #tab-sidebar {
+  width: 0;
+  opacity: 0;
+  border-right-color: transparent;
+  pointer-events: none;
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.65rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.sidebar-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.tab-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.tab-item {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  min-width: 0;
+}
+
+.tab-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+}
+
+.tab-item.active {
+  background: rgba(138, 180, 248, 0.16);
+  border-color: rgba(138, 180, 248, 0.38);
+  color: var(--text-primary);
+}
+
+.tab-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-close {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.65;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 0;
+}
+
+.tab-close:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+#frame-stage {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  position: relative;
+}
+
+#frame-stage #frame {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.settings-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.settings-row-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.settings-row-sub {
+  font-size: 0.72rem;
+  color: rgba(248, 250, 252, 0.62);
+}
+
+.waved-switch {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+  padding: 0;
+}
+
+.waved-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #f8fafc;
+  transition: transform 0.18s ease;
+}
+
+.waved-switch[aria-checked="true"] {
+  background: rgba(96, 165, 250, 0.65);
+  border-color: rgba(147, 197, 253, 0.85);
+}
+
+.waved-switch[aria-checked="true"]::after {
+  transform: translateX(16px);
+}
+
+#btn-wisp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.26rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#btn-wisp-pill:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.wisp-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 6px rgba(74, 222, 128, 0.65);
+  flex-shrink: 0;
+}
+
+.wisp-dot.slow {
+  background: #fbbf24;
+  box-shadow: 0 0 6px rgba(251, 191, 36, 0.6);
+}
+
+.wisp-dot.down {
+  background: #f87171;
+  box-shadow: 0 0 6px rgba(248, 113, 113, 0.6);
+}
+
+#wisp-popover {
+  position: fixed;
+  top: 56px;
+  right: 14px;
+  z-index: 65;
+  width: min(310px, calc(100vw - 28px));
+  background: rgba(18, 22, 32, 0.84);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  padding: 0.8rem 0.85rem;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 18px 40px rgba(0, 0, 0, 0.55);
+  color: var(--text-primary);
+}
+
+.wisp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  margin: 0.5rem 0 0.65rem;
+}
+
+.wisp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.42rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+  font-size: 0.76rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.wisp-row:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.wisp-row.active {
+  border-color: rgba(96, 165, 250, 0.55);
+  background: rgba(96, 165, 250, 0.16);
+}
+
+.wisp-row-host {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wisp-row-ms {
+  font-size: 0.72rem;
+  color: rgba(248, 250, 252, 0.72);
+  flex-shrink: 0;
+}
+
+.wisp-custom-row {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.wisp-custom-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font-size: 0.76rem;
+  outline: none;
+}
+
+.wisp-custom-row button {
+  padding: 0.4rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .session-card {
@@ -1241,7 +1560,9 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
   const standaloneHistory = [];
   let standaloneHistIdx = -1;
   let activeWispUrl = null;
+  let customWispUrl = "";
   const wispFailedUntil = new Map();
+  const wispLatencies = new Map();
   let wispProbePromise = null;
   let NativeParentWebSocketRef = typeof window !== "undefined" && typeof window.WebSocket === "function" ? window.WebSocket : null;
 
@@ -1264,6 +1585,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         out.push(n);
       }
     };
+    if (customWispUrl) add(customWispUrl);
     if (typeof window !== "undefined" && Array.isArray(window.__WAVED_WISP_URLS)) {
       for (const u of window.__WAVED_WISP_URLS) add(u);
     }
@@ -1306,6 +1628,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     const WSCtor = NativeParentWebSocketRef || (typeof window !== "undefined" ? window.WebSocket : null);
     if (typeof WSCtor !== "function") return Promise.resolve(true);
     return new Promise((resolve) => {
+      const t0 = performance.now();
       let settled = false;
       let ws = null;
       let openGraceTimer = 0;
@@ -1314,6 +1637,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         settled = true;
         clearTimeout(timer);
         clearTimeout(openGraceTimer);
+        wispLatencies.set(url.toLowerCase(), ok ? Math.max(1, Math.round(performance.now() - t0)) : -1);
         if (ws) {
           try { ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null; } catch { }
           try { if (ws.readyState === 0 || ws.readyState === 1) ws.close(1000); } catch { }
@@ -1357,24 +1681,52 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       const cooled = pool.filter((u) => isWispInCooldown(u));
       const candidates = fresh.length ? fresh.concat(cooled) : pool;
 
-      for (let i = 0; i < candidates.length; i++) {
+      const acceptCandidate = (candidate) => {
+        const prev = activeWispUrl;
+        activeWispUrl = candidate;
+        wispFailedUntil.delete(candidate.toLowerCase());
+        try { window.__WAVED_WISP_URL = candidate; } catch { }
+        if (prev && prev !== candidate) {
+          debugLog(`Switched Wisp server -> ${candidate}`);
+        } else if (candidate !== primary) {
+          debugLog(`Primary Wisp unavailable; using fallback -> ${candidate}`);
+        } else {
+          debugLog(`Primary Wisp verified -> ${candidate}`);
+        }
+        return candidate;
+      };
+
+      let startIdx = 0;
+      if (candidates.length >= 2) {
+        const racePair = candidates.slice(0, 2);
+        const racedWinner = await new Promise((resolve) => {
+          let pending = racePair.length;
+          let won = false;
+          racePair.forEach((cand) => {
+            probeWispEndpoint(cand, 4000).then((ok) => {
+              if (ok && !won) {
+                won = true;
+                resolve(cand);
+              } else {
+                if (!ok) {
+                  wispFailedUntil.set(cand.toLowerCase(), Date.now() + WISP_COOLDOWN_MS);
+                  debugLog(`Wisp server failed probe: ${cand}`);
+                }
+                pending--;
+                if (pending === 0 && !won) resolve(null);
+              }
+            });
+          });
+        });
+        if (racedWinner) return acceptCandidate(racedWinner);
+        startIdx = 2;
+      }
+
+      for (let i = startIdx; i < candidates.length; i++) {
         const candidate = candidates[i];
         const timeoutMs = candidate === primary ? 4500 : 3500;
         const ok = await probeWispEndpoint(candidate, timeoutMs);
-        if (ok) {
-          const prev = activeWispUrl;
-          activeWispUrl = candidate;
-          wispFailedUntil.delete(candidate.toLowerCase());
-          try { window.__WAVED_WISP_URL = candidate; } catch { }
-          if (prev && prev !== candidate) {
-            debugLog(`Switched Wisp server -> ${candidate}`);
-          } else if (candidate !== primary) {
-            debugLog(`Primary Wisp unavailable; using fallback -> ${candidate}`);
-          } else {
-            debugLog(`Primary Wisp verified -> ${candidate}`);
-          }
-          return candidate;
-        }
+        if (ok) return acceptCandidate(candidate);
         wispFailedUntil.set(candidate.toLowerCase(), Date.now() + WISP_COOLDOWN_MS);
         debugLog(`Wisp server failed probe: ${candidate}`);
       }
@@ -6481,6 +6833,34 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     getWispPool,
     resolveWispUrl: resolveWorkingWispUrl,
     failoverWisp: markWispFailed,
+    setWispUrl: (u) => {
+      const norm = normalizeWispUrl(u);
+      if (!norm) return false;
+      if (!getWispPool().some((x) => x.toLowerCase() === norm.toLowerCase())) {
+        customWispUrl = norm;
+      }
+      wispFailedUntil.delete(norm.toLowerCase());
+      activeWispUrl = norm;
+      try { window.__WAVED_WISP_URL = norm; } catch { }
+      invalidateWispTransport("fast");
+      invalidateWispTransport("bulk");
+      getWispTransport("fast").catch(() => { });
+      return true;
+    },
+    getWispStats: () => ({
+      active: activeWispUrl || getWispUrl(),
+      pool: getWispPool(),
+      latencies: Object.fromEntries(wispLatencies)
+    }),
+    probeAllWisp: async () => {
+      const pool = getWispPool();
+      await Promise.allSettled(pool.map((u) => probeWispEndpoint(u, 3500)));
+      return {
+        active: activeWispUrl || getWispUrl(),
+        pool,
+        latencies: Object.fromEntries(wispLatencies)
+      };
+    },
     getLaneState: () => ({
       fast: laneSockets.fast ? laneSockets.fast.readyState : -1,
       bulk: laneSockets.bulk ? laneSockets.bulk.readyState : -1
@@ -6563,6 +6943,12 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
               <path d="M7 14v.01"></path>
             </svg>
           </button>
+          <button type="button" id="btn-home-settings" class="home-action-btn" title="Settings" aria-label="Settings">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
         </div>
 
         <pre id="error" class="error-panel" hidden></pre>
@@ -6626,6 +7012,12 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
 
       <header id="toolbar">
         <div class="nav-controls">
+          <button type="button" id="btn-toggle-sidebar" class="nav-btn" title="Toggle Sidebar" aria-label="Toggle Sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <line x1="9" y1="3" x2="9" y2="21"></line>
+            </svg>
+          </button>
           <button type="button" id="btn-home" class="nav-btn" title="Home">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
@@ -6660,6 +7052,16 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         </form>
 
         <div class="window-controls">
+          <button type="button" id="btn-wisp-pill" title="Wisp Server" aria-label="Wisp Server" hidden>
+            <span id="wisp-pill-dot" class="wisp-dot"></span>
+            <span id="wisp-pill-text">Wisp</span>
+          </button>
+          <button type="button" id="btn-toolbar-settings" class="nav-btn" title="Settings" aria-label="Settings">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
           <button type="button" id="btn-toolbar-session" class="nav-btn" title="Cookies & Session" aria-label="Cookies & Session">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"></path>
@@ -6699,8 +7101,57 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         </div>
       </div>
 
-      <iframe id="frame" title="Proxy Content" allow="accelerometer *; autoplay *; clipboard-read *; clipboard-write *; encrypted-media *; fullscreen *; gyroscope *; picture-in-picture *; web-share *; cross-origin-isolated"></iframe>
+      <div id="browser-workspace">
+        <aside id="tab-sidebar">
+          <div class="sidebar-head">
+            <span class="sidebar-label">Tabs</span>
+            <button type="button" id="btn-new-tab" class="nav-btn" title="New Tab" aria-label="New Tab">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>
+          </div>
+          <div id="tab-list" class="tab-list"></div>
+        </aside>
+        <div id="frame-stage">
+          <iframe id="frame" title="Proxy Content" allow="accelerometer *; autoplay *; clipboard-read *; clipboard-write *; encrypted-media *; fullscreen *; gyroscope *; picture-in-picture *; web-share *; cross-origin-isolated"></iframe>
+        </div>
+      </div>
     </section>
+
+    <div id="wisp-popover" hidden>
+      <div class="session-head">
+        <div class="session-title">Wisp Server</div>
+        <button type="button" id="btn-wisp-reping" class="session-btn" style="flex:none;padding:0.28rem 0.55rem;font-size:0.74rem;">Re-ping</button>
+      </div>
+      <div id="wisp-list" class="wisp-list"></div>
+      <div class="wisp-custom-row">
+        <input type="text" id="wisp-custom-input" placeholder="wss://custom-wisp/" spellcheck="false" autocomplete="off" />
+        <button type="button" id="btn-wisp-custom">Use</button>
+      </div>
+    </div>
+
+    <div id="settings-modal" hidden>
+      <div class="session-card">
+        <div class="session-head">
+          <div class="session-title">Settings</div>
+          <button type="button" id="btn-settings-close" class="nav-btn" title="Close" aria-label="Close">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-text">
+            <span class="settings-row-title">Wisp Popup</span>
+            <span class="settings-row-sub">Show Wisp server switcher &amp; ping</span>
+          </div>
+          <button type="button" id="toggle-wisp-popup" class="waved-switch" role="switch" aria-checked="false" aria-label="Toggle Wisp Popup"></button>
+        </div>
+      </div>
+    </div>
 
     <div id="session-modal" hidden>
       <div class="session-card">
@@ -7023,12 +7474,14 @@ async function navigate(input, autoFullscreen = false, updateHistory = true) {
     }
 
     showBrowser();
+    if (typeof syncActiveTab === "function") syncActiveTab(resolvedUrl);
     if (autoFullscreen) {
       setFullscreen(true);
     }
 
     await init();
     await frame.go(resolvedUrl);
+    if (typeof refreshWispPill === "function") refreshWispPill();
   } catch (err) {
     showError(err);
   }
@@ -7763,6 +8216,276 @@ function handleInitialRoute() {
     window.__wavedStandalone.warmup();
   }
   init().catch(() => {});
+}
+
+const tabSidebarEl = $("tab-sidebar");
+const tabListEl = $("tab-list");
+const btnToggleSidebar = $("btn-toggle-sidebar");
+const btnNewTab = $("btn-new-tab");
+const browserTabs = [];
+let activeTabId = null;
+let tabSeq = 1;
+
+function formatTabTitle(u) {
+  try {
+    const parsed = new URL(u);
+    return parsed.hostname.replace(/^www\./, "") || u;
+  } catch {
+    return u || "New Tab";
+  }
+}
+
+function renderTabs() {
+  if (!tabListEl) return;
+  tabListEl.innerHTML = "";
+  for (const t of browserTabs) {
+    const row = document.createElement("div");
+    row.className = "tab-item" + (t.id === activeTabId ? " active" : "");
+    row.title = t.url || "New Tab";
+
+    const titleSpan = document.createElement("span");
+    titleSpan.className = "tab-title";
+    titleSpan.textContent = t.title || formatTabTitle(t.url);
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "tab-close";
+    closeBtn.textContent = "\u00D7";
+    closeBtn.title = "Close tab";
+    closeBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      closeTab(t.id);
+    });
+
+    row.addEventListener("click", () => switchTab(t.id));
+    row.append(titleSpan, closeBtn);
+    tabListEl.appendChild(row);
+  }
+}
+
+function syncActiveTab(url) {
+  let tab = browserTabs.find((t) => t.id === activeTabId);
+  if (!tab) {
+    tab = { id: tabSeq++, url, title: formatTabTitle(url) };
+    browserTabs.push(tab);
+    activeTabId = tab.id;
+  } else {
+    tab.url = url;
+    tab.title = formatTabTitle(url);
+  }
+  renderTabs();
+}
+
+function switchTab(id) {
+  const tab = browserTabs.find((t) => t.id === id);
+  if (!tab) return;
+  activeTabId = tab.id;
+  renderTabs();
+  if (tab.url) {
+    navigate(tab.url, isFullscreen, false);
+  } else {
+    window.__wavedStandalone?.cleanup?.();
+    frameElement.src = "about:blank";
+    addressInput.value = "";
+    addressInput.focus();
+  }
+}
+
+function closeTab(id) {
+  const idx = browserTabs.findIndex((t) => t.id === id);
+  if (idx === -1) return;
+  browserTabs.splice(idx, 1);
+  if (activeTabId === id) {
+    const next = browserTabs[idx] || browserTabs[idx - 1] || null;
+    if (next) {
+      activeTabId = next.id;
+      renderTabs();
+      if (next.url) navigate(next.url, isFullscreen, false);
+      else {
+        window.__wavedStandalone?.cleanup?.();
+        frameElement.src = "about:blank";
+        addressInput.value = "";
+      }
+      return;
+    }
+    activeTabId = null;
+    renderTabs();
+    window.__wavedStandalone?.cleanup?.();
+    frameElement.src = "about:blank";
+    showHome(true);
+    return;
+  }
+  renderTabs();
+}
+
+if (btnToggleSidebar && tabSidebarEl) {
+  btnToggleSidebar.addEventListener("click", () => {
+    tabSidebarEl.classList.toggle("collapsed");
+  });
+}
+
+if (btnNewTab) {
+  btnNewTab.addEventListener("click", () => {
+    const tab = { id: tabSeq++, url: "", title: "New Tab" };
+    browserTabs.push(tab);
+    activeTabId = tab.id;
+    renderTabs();
+    window.__wavedStandalone?.cleanup?.();
+    frameElement.src = "about:blank";
+    addressInput.value = "";
+    addressInput.focus();
+  });
+}
+
+const WISP_POPUP_KEY = "waved_wisp_popup_on";
+const settingsModalEl = $("settings-modal");
+const btnHomeSettings = $("btn-home-settings");
+const btnToolbarSettings = $("btn-toolbar-settings");
+const btnSettingsClose = $("btn-settings-close");
+const toggleWispPopupBtn = $("toggle-wisp-popup");
+const btnWispPill = $("btn-wisp-pill");
+const wispPillDot = $("wisp-pill-dot");
+const wispPillText = $("wisp-pill-text");
+const wispPopoverEl = $("wisp-popover");
+const wispListEl = $("wisp-list");
+const btnWispReping = $("btn-wisp-reping");
+const wispCustomInput = $("wisp-custom-input");
+const btnWispCustom = $("btn-wisp-custom");
+
+let wispPopupEnabled = false;
+try {
+  wispPopupEnabled = localStorage.getItem(WISP_POPUP_KEY) === "1";
+} catch {}
+
+function formatWispHost(u) {
+  try { return new URL(u).hostname; } catch { return u; }
+}
+
+function refreshWispPill() {
+  if (!btnWispPill) return;
+  btnWispPill.hidden = !wispPopupEnabled;
+  if (!wispPopupEnabled) {
+    if (wispPopoverEl) wispPopoverEl.hidden = true;
+    return;
+  }
+  const st = window.__wavedStandalone?.getWispStats?.();
+  if (!st) return;
+  const activeKey = String(st.active || "").toLowerCase();
+  const ms = st.latencies ? st.latencies[activeKey] : undefined;
+  if (wispPillText) {
+    wispPillText.textContent = typeof ms === "number" && ms > 0 ? `${ms}ms` : "Wisp";
+  }
+  if (wispPillDot) {
+    wispPillDot.className = "wisp-dot" + (ms === -1 ? " down" : (ms > 500 ? " slow" : ""));
+  }
+}
+
+function renderWispList() {
+  if (!wispListEl) return;
+  const st = window.__wavedStandalone?.getWispStats?.();
+  if (!st) return;
+  const activeLow = String(st.active || "").toLowerCase();
+  wispListEl.innerHTML = "";
+  for (const url of st.pool || []) {
+    const row = document.createElement("button");
+    row.type = "button";
+    const isAct = url.toLowerCase() === activeLow;
+    row.className = "wisp-row" + (isAct ? " active" : "");
+
+    const ms = st.latencies ? st.latencies[url.toLowerCase()] : undefined;
+    const dot = document.createElement("span");
+    dot.className = "wisp-dot" + (ms === -1 ? " down" : (ms > 500 ? " slow" : ""));
+
+    const host = document.createElement("span");
+    host.className = "wisp-row-host";
+    host.textContent = formatWispHost(url);
+
+    const ping = document.createElement("span");
+    ping.className = "wisp-row-ms";
+    ping.textContent = typeof ms === "number" ? (ms > 0 ? `${ms}ms` : "offline") : "...";
+
+    row.append(dot, host, ping);
+    row.addEventListener("click", () => {
+      window.__wavedStandalone?.setWispUrl?.(url);
+      refreshWispPill();
+      renderWispList();
+    });
+    wispListEl.appendChild(row);
+  }
+}
+
+function applyWispPopupSetting(on) {
+  wispPopupEnabled = Boolean(on);
+  try { localStorage.setItem(WISP_POPUP_KEY, wispPopupEnabled ? "1" : "0"); } catch {}
+  if (toggleWispPopupBtn) toggleWispPopupBtn.setAttribute("aria-checked", wispPopupEnabled ? "true" : "false");
+  refreshWispPill();
+}
+
+function openSettingsModal() {
+  if (toggleWispPopupBtn) toggleWispPopupBtn.setAttribute("aria-checked", wispPopupEnabled ? "true" : "false");
+  if (settingsModalEl) settingsModalEl.hidden = false;
+}
+
+function closeSettingsModal() {
+  if (settingsModalEl) settingsModalEl.hidden = true;
+}
+
+applyWispPopupSetting(wispPopupEnabled);
+
+if (btnHomeSettings) btnHomeSettings.addEventListener("click", openSettingsModal);
+if (btnToolbarSettings) btnToolbarSettings.addEventListener("click", openSettingsModal);
+if (btnSettingsClose) btnSettingsClose.addEventListener("click", closeSettingsModal);
+if (settingsModalEl) {
+  settingsModalEl.addEventListener("click", (e) => {
+    if (e.target === settingsModalEl) closeSettingsModal();
+  });
+}
+if (toggleWispPopupBtn) {
+  toggleWispPopupBtn.addEventListener("click", () => {
+    applyWispPopupSetting(!wispPopupEnabled);
+  });
+}
+if (btnWispPill && wispPopoverEl) {
+  btnWispPill.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!wispPopupEnabled) return;
+    wispPopoverEl.hidden = !wispPopoverEl.hidden;
+    if (!wispPopoverEl.hidden) {
+      renderWispList();
+      window.__wavedStandalone?.probeAllWisp?.().then(() => {
+        refreshWispPill();
+        renderWispList();
+      }).catch(() => {});
+    }
+  });
+  document.addEventListener("click", (e) => {
+    if (!wispPopoverEl.hidden && !wispPopoverEl.contains(e.target) && e.target !== btnWispPill && !btnWispPill.contains(e.target)) {
+      wispPopoverEl.hidden = true;
+    }
+  });
+}
+if (btnWispReping) {
+  btnWispReping.addEventListener("click", async () => {
+    btnWispReping.textContent = "...";
+    try {
+      await window.__wavedStandalone?.probeAllWisp?.();
+      refreshWispPill();
+      renderWispList();
+    } finally {
+      btnWispReping.textContent = "Re-ping";
+    }
+  });
+}
+if (btnWispCustom && wispCustomInput) {
+  btnWispCustom.addEventListener("click", () => {
+    const val = wispCustomInput.value.trim();
+    if (!/^wss?:\/\//i.test(val)) return;
+    if (window.__wavedStandalone?.setWispUrl?.(val)) {
+      wispCustomInput.value = "";
+      refreshWispPill();
+      renderWispList();
+    }
+  });
 }
 
 if (document.readyState === "loading") {
