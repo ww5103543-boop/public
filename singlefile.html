@@ -7159,6 +7159,31 @@ function observeGameImages() {
   gamesGridEl.querySelectorAll("img[data-src]").forEach((img) => gamesImgObserver.observe(img));
 }
 
+const GAMES_CACHE_KEY = "waved_games_zones_v1";
+const gameHtmlCache = new Map();
+
+function fetchGameHtmlFast(game) {
+  const targetUrl = resolveGameAssetUrl(game.url);
+  const existing = gameHtmlCache.get(targetUrl);
+  if (existing) return existing;
+  const baseHref = /^https?:/i.test(targetUrl) ? targetUrl.replace(/[^/]*$/, "") : "";
+  const p = fetch(targetUrl, { cache: "force-cache" })
+    .then((res) => {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.text();
+    })
+    .then((txt) => prepareGameHtml(txt, baseHref))
+    .catch((err) => {
+      gameHtmlCache.delete(targetUrl);
+      throw err;
+    });
+  if (gameHtmlCache.size >= 24) {
+    gameHtmlCache.delete(gameHtmlCache.keys().next().value);
+  }
+  gameHtmlCache.set(targetUrl, p);
+  return p;
+}
+
 function renderGamesGrid() {
   if (!gamesGridEl) return;
   const query = (gamesSearchEl ? gamesSearchEl.value : "").trim().toLowerCase();
@@ -7182,6 +7207,11 @@ function renderGamesGrid() {
     const card = document.createElement("div");
     card.className = "game-card";
     card.addEventListener("click", () => launchGame(game));
+    if (!game.inPlayer && !/^https?:/i.test(game.url || "")) {
+      card.addEventListener("pointerenter", () => {
+        fetchGameHtmlFast(game).catch(() => {});
+      }, { once: true });
+    }
 
     const img = document.createElement("img");
     img.dataset.src = resolveGameAssetUrl(game.cover);
@@ -7204,28 +7234,34 @@ async function fetchAllGames(force = false) {
     renderGamesGrid();
     return;
   }
-  if (gamesGridEl) {
+  let showedCache = false;
+  if (!force) {
+    try {
+      const cached = JSON.parse(localStorage.getItem(GAMES_CACHE_KEY) || "null");
+      if (Array.isArray(cached) && cached.length) {
+        gamesList = [...CUSTOM_GAMES, ...cached];
+        gamesLoaded = true;
+        showedCache = true;
+        renderGamesGrid();
+      }
+    } catch {}
+  }
+  if (!showedCache && gamesGridEl) {
     gamesGridEl.innerHTML = '<div class="games-status">Loading games...</div>';
   }
   try {
-    let zonesUrl = "https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json";
-    try {
-      const sr = await fetch("https://api.github.com/repos/freebuisness/assets/commits?per_page=1&t=" + Date.now());
-      if (sr.ok) {
-        const sj = await sr.json();
-        if (sj && sj[0] && sj[0].sha) {
-          zonesUrl = "https://cdn.jsdelivr.net/gh/freebuisness/assets@" + sj[0].sha + "/zones.json";
-        }
-      }
-    } catch {}
-    const res = await fetch(zonesUrl + "?t=" + Date.now());
+    const zonesUrl = "https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json" + (force ? "?t=" + Date.now() : "");
+    const res = await fetch(zonesUrl, { cache: force ? "reload" : "default" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
     const raw = await res.json();
     const fetched = (Array.isArray(raw) ? raw : []).filter((z) => z && z.id !== -1 && z.id !== 195 && z.url);
+    try { localStorage.setItem(GAMES_CACHE_KEY, JSON.stringify(fetched)); } catch {}
+    const changed = !showedCache || fetched.length + CUSTOM_GAMES.length !== gamesList.length;
     gamesList = [...CUSTOM_GAMES, ...fetched];
     gamesLoaded = true;
-    renderGamesGrid();
+    if (changed || force) renderGamesGrid();
   } catch (err) {
-    if (gamesGridEl) {
+    if (!showedCache && gamesGridEl) {
       gamesGridEl.innerHTML = "";
       const errDiv = document.createElement("div");
       errDiv.className = "games-status";
@@ -7248,14 +7284,26 @@ async function launchGame(game) {
   if (gamePlayerEl) gamePlayerEl.hidden = false;
 
   const targetUrl = resolveGameAssetUrl(game.url);
-  const baseHref = /^https?:/i.test(targetUrl) ? targetUrl.replace(/[^/]*$/, "") : "";
+
+  if (game.inPlayer) {
+    currentGameHtml = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + (game.name || "Game") + '</title><style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000}iframe{position:fixed;inset:0;width:100vw;height:100vh;border:0;display:block;background:#000}</style></head><body><iframe src="' + targetUrl + '" allow="autoplay *; fullscreen *; gamepad *; clipboard-read *; clipboard-write *" allowfullscreen></iframe></body></html>';
+    const gf = document.createElement("iframe");
+    gf.allow = "autoplay *; fullscreen *; gamepad *; clipboard-read *; clipboard-write *";
+    gf.src = targetUrl;
+    gameFrameHostEl.appendChild(gf);
+    try { gf.focus(); } catch {}
+    return;
+  }
+
+  if (!gameHtmlCache.has(targetUrl) && gameFrameHostEl) {
+    gameFrameHostEl.innerHTML = '<div class="games-status">Loading ' + (game.name || "game") + '...</div>';
+  }
 
   try {
-    const res = await fetch(targetUrl + (targetUrl.includes("?") ? "&" : "?") + "t=" + Date.now());
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const html = prepareGameHtml(await res.text(), baseHref);
+    const html = await fetchGameHtmlFast(game);
     if (currentGame !== game) return;
     currentGameHtml = html;
+    if (gameFrameHostEl) gameFrameHostEl.innerHTML = "";
 
     const gf = document.createElement("iframe");
     gf.allow = "autoplay *; fullscreen *; gamepad *; clipboard-read *; clipboard-write *";
@@ -7272,15 +7320,6 @@ async function launchGame(game) {
     try { gf.focus(); gf.contentWindow?.focus(); } catch {}
   } catch (err) {
     if (currentGame !== game) return;
-    if (game.inPlayer) {
-      currentGameHtml = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + (game.name || "Game") + '</title><style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000}iframe{position:fixed;inset:0;width:100vw;height:100vh;border:0;display:block;background:#000}</style></head><body><iframe src="' + targetUrl + '" allow="autoplay *; fullscreen *; gamepad *; clipboard-read *; clipboard-write *" allowfullscreen></iframe></body></html>';
-      const gf = document.createElement("iframe");
-      gf.allow = "autoplay *; fullscreen *; gamepad *; clipboard-read *; clipboard-write *";
-      gf.src = targetUrl;
-      gameFrameHostEl.appendChild(gf);
-      try { gf.focus(); } catch {}
-      return;
-    }
     if (gameFrameHostEl) {
       gameFrameHostEl.innerHTML = "";
       const msg = document.createElement("div");
