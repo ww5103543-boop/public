@@ -1189,6 +1189,57 @@ body {
   z-index: 100;
 }
 
+#fs-top-zone {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 12px;
+  z-index: 600;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  pointer-events: auto;
+}
+
+#fs-top-zone[hidden] {
+  display: none;
+}
+
+.fs-exit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.95rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(18, 22, 32, 0.72);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28), 0 12px 32px rgba(0, 0, 0, 0.5);
+  color: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transform: translateY(-130%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+#fs-top-zone.visible .fs-exit-btn,
+#fs-top-zone:hover .fs-exit-btn {
+  transform: translateY(14px);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.fs-exit-btn:hover {
+  background: rgba(30, 37, 54, 0.86);
+  border-color: rgba(147, 197, 253, 0.55);
+}
+
 .esc-hold-hud {
   position: fixed;
   top: 24px;
@@ -7338,6 +7389,15 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         </div>
       </div>
 
+      <div id="fs-top-zone" hidden>
+        <button type="button" id="btn-exit-fs" class="fs-exit-btn" title="Exit Fullscreen" aria-label="Exit Fullscreen">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"></path>
+          </svg>
+          <span>Exit Fullscreen</span>
+        </button>
+      </div>
+
       <div id="browser-workspace">
         <aside id="tab-sidebar">
           <div class="sidebar-head">
@@ -7596,6 +7656,9 @@ const btnHomeCloak = $("btn-home-cloak");
 const escHoldHud = $("esc-hold-hud");
 const escCircleFill = $("esc-circle-fill");
 const escHoldCountdown = $("esc-hold-countdown");
+const fsTopZone = $("fs-top-zone");
+const btnExitFs = $("btn-exit-fs");
+let fsHideTimer = 0;
 
 function setWavedLoader() {}
 window.setWavedLoader = setWavedLoader;
@@ -7730,16 +7793,50 @@ function showBrowser() {
 
 function setFullscreen(enable) {
   isFullscreen = enable;
+  if (fsHideTimer) {
+    clearTimeout(fsHideTimer);
+    fsHideTimer = 0;
+  }
   if (enable) {
     browserEl.classList.add("is-fullscreen");
+    if (fsTopZone) {
+      fsTopZone.hidden = false;
+      fsTopZone.classList.remove("visible");
+    }
   } else {
     browserEl.classList.remove("is-fullscreen");
+    if (fsTopZone) {
+      fsTopZone.hidden = true;
+      fsTopZone.classList.remove("visible");
+    }
     cancelEscHold();
     document.activeElement?.blur();
     if (document.fullscreenElement) {
       document.exitFullscreen().catch(() => {});
     }
   }
+}
+
+if (fsTopZone && btnExitFs) {
+  const showFsBar = () => {
+    if (!isFullscreen) return;
+    if (fsHideTimer) {
+      clearTimeout(fsHideTimer);
+      fsHideTimer = 0;
+    }
+    fsTopZone.classList.add("visible");
+  };
+  const scheduleHideFsBar = () => {
+    if (fsHideTimer) clearTimeout(fsHideTimer);
+    fsHideTimer = setTimeout(() => {
+      fsTopZone.classList.remove("visible");
+    }, 450);
+  };
+  fsTopZone.addEventListener("mouseenter", showFsBar);
+  fsTopZone.addEventListener("mouseleave", scheduleHideFsBar);
+  btnExitFs.addEventListener("mouseenter", showFsBar);
+  btnExitFs.addEventListener("mouseleave", scheduleHideFsBar);
+  btnExitFs.addEventListener("click", () => setFullscreen(false));
 }
 
 function toggleFullscreen() {
