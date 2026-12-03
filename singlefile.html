@@ -2072,8 +2072,19 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
   const wispFailedUntil = new Map();
   const wispLatencies = new Map();
   const wispLatencyHistory = new Map();
+  const wispInFlightProbes = new Map();
   let wispProbePromise = null;
+  let probeAllWispPromise = null;
+  let wispUiNotifyTimer = 0;
   let NativeParentWebSocketRef = typeof window !== "undefined" && typeof window.WebSocket === "function" ? window.WebSocket : null;
+
+  function scheduleWispUiNotify() {
+    if (wispUiNotifyTimer) return;
+    wispUiNotifyTimer = setTimeout(() => {
+      wispUiNotifyTimer = 0;
+      try { window.dispatchEvent(new CustomEvent("waved-wisp-change")); } catch { }
+    }, 40);
+  }
 
   function normalizeWispUrl(u) {
     if (typeof u !== "string") return "";
@@ -2133,10 +2144,15 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     return pool[0] || DEFAULT_WISP_URL;
   }
 
-  function probeWispEndpoint(url, timeoutMs = 4500) {
+  function probeWispEndpoint(url, timeoutMs = 4500, opts = {}) {
     const WSCtor = NativeParentWebSocketRef || (typeof window !== "undefined" ? window.WebSocket : null);
     if (typeof WSCtor !== "function") return Promise.resolve(true);
-    return new Promise((resolve) => {
+    const normUrl = normalizeWispUrl(url) || String(url || "");
+    const lkey = normUrl.toLowerCase();
+    if (wispInFlightProbes.has(lkey)) {
+      return wispInFlightProbes.get(lkey);
+    }
+    const p = new Promise((resolve) => {
       const t0 = performance.now();
       let settled = false;
       let ws = null;
@@ -2146,7 +2162,6 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         settled = true;
         clearTimeout(timer);
         clearTimeout(openGraceTimer);
-        const lkey = url.toLowerCase();
         if (ok) {
           const sample = Math.max(1, Math.round(performance.now() - t0));
           const hist = wispLatencyHistory.get(lkey) || [];
@@ -2155,19 +2170,24 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           wispLatencyHistory.set(lkey, hist);
           const avg = Math.round(hist.reduce((a, b) => a + b, 0) / hist.length);
           wispLatencies.set(lkey, avg);
+          wispFailedUntil.delete(lkey);
         } else {
-          wispLatencyHistory.delete(lkey);
-          wispLatencies.set(lkey, -1);
+          const prev = wispLatencies.get(lkey);
+          if (!(opts && opts.keepOnFail && typeof prev === "number" && prev > 0)) {
+            wispLatencyHistory.delete(lkey);
+            wispLatencies.set(lkey, -1);
+          }
         }
         if (ws) {
           try { ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null; } catch { }
           try { if (ws.readyState === 0 || ws.readyState === 1) ws.close(1000); } catch { }
         }
+        scheduleWispUiNotify();
         resolve(ok);
       };
       const timer = setTimeout(() => done(false), timeoutMs);
       try {
-        ws = new WSCtor(url);
+        ws = new WSCtor(normUrl);
         ws.binaryType = "arraybuffer";
         ws.onopen = () => {
           openGraceTimer = setTimeout(() => done(true), 250);
@@ -2187,7 +2207,26 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       } catch {
         done(false);
       }
+    }).finally(() => {
+      if (wispInFlightProbes.get(lkey) === p) {
+        wispInFlightProbes.delete(lkey);
+      }
     });
+    wispInFlightProbes.set(lkey, p);
+    return p;
+  }
+
+  async function probeWispPoolAll(pool, timeoutMs = 4500, concurrency = 5, opts = {}) {
+    const list = Array.isArray(pool) ? pool.slice() : [];
+    if (!list.length) return;
+    let idx = 0;
+    const workers = Array.from({ length: Math.min(concurrency, list.length) }, async () => {
+      while (idx < list.length) {
+        const u = list[idx++];
+        await probeWispEndpoint(u, timeoutMs, opts).catch(() => false);
+      }
+    });
+    await Promise.allSettled(workers);
   }
 
   function selectLowestAvgWisp(ignorePin = false) {
@@ -2225,12 +2264,14 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     setTimeout(async () => {
       try {
         const pool = getWispPool();
-        await Promise.allSettled(pool.map((u) => probeWispEndpoint(u, 3000)));
-        await Promise.allSettled(pool.map((u) => {
+        await probeWispPoolAll(pool, 4500, 5);
+        const healthy = pool.filter((u) => {
           const avg = wispLatencies.get(u.toLowerCase());
-          return (typeof avg === "number" && avg > 0) ? probeWispEndpoint(u, 3000) : Promise.resolve(false);
-        }));
+          return typeof avg === "number" && avg > 0;
+        });
+        await probeWispPoolAll(healthy, 4500, 5, { keepOnFail: true });
         selectLowestAvgWisp(false);
+        scheduleWispUiNotify();
       } catch { }
     }, 350);
   }
@@ -2241,8 +2282,9 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     wispConsecSlow = 0;
     const pool = getWispPool().filter((u) => !isWispInCooldown(u));
     if (!pool.length) return;
-    Promise.allSettled(pool.map((u) => probeWispEndpoint(u, 2800))).then(() => {
+    probeWispPoolAll(pool, 3500, 5).then(() => {
       selectLowestAvgWisp(false);
+      scheduleWispUiNotify();
     }).catch(() => { });
   }
 
@@ -2280,7 +2322,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         let pending = candidates.length;
         let won = false;
         candidates.forEach((cand) => {
-          probeWispEndpoint(cand, 3000).then((ok) => {
+          probeWispEndpoint(cand, 4000).then((ok) => {
             if (ok && !won) {
               won = true;
               resolve(cand);
@@ -7243,7 +7285,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         });
       } else if (msg.type === "history" && msg.url) {
         sess.currentUrl = msg.url;
-        if (!frameEl.hidden) {
+        if (!frameEl.hidden && !(frameEl.dataset && frameEl.dataset.wavedGame)) {
           const addrEl = document.getElementById("address");
           if (addrEl) addrEl.value = msg.url;
         }
@@ -7346,7 +7388,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       standaloneHistIdx = standaloneHistory.length - 1;
     }
 
-    if (!frameEl.hidden) {
+    if (!frameEl.hidden && !(frameEl.dataset && frameEl.dataset.wavedGame)) {
       const addrEl = document.getElementById("address");
       if (addrEl) addrEl.value = cleanTarget;
     }
@@ -7398,8 +7440,8 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
 
       if (res.finalUrl && res.finalUrl !== cleanTarget) {
         sess.currentUrl = res.finalUrl;
-        standaloneHistory[standaloneHistIdx] = res.finalUrl;
-        if (!frameEl.hidden) {
+        if (pushHist && standaloneHistIdx >= 0) standaloneHistory[standaloneHistIdx] = res.finalUrl;
+        if (!frameEl.hidden && !(frameEl.dataset && frameEl.dataset.wavedGame)) {
           const addrEl2 = document.getElementById("address");
           if (addrEl2) addrEl2.value = res.finalUrl;
         }
@@ -7487,21 +7529,29 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       latencies: Object.fromEntries(wispLatencies)
     }),
     probeAllWisp: async (autoSwitch = true) => {
-      const pool = getWispPool();
-      await Promise.allSettled(pool.map((u) => probeWispEndpoint(u, 3000)));
-      await Promise.allSettled(pool.map((u) => {
-        const avg = wispLatencies.get(u.toLowerCase());
-        return (typeof avg === "number" && avg > 0) ? probeWispEndpoint(u, 3000) : Promise.resolve(false);
-      }));
-      if (autoSwitch) {
-        userPinnedWisp = false;
-        selectLowestAvgWisp(true);
-      }
-      return {
-        active: activeWispUrl || getWispUrl(),
-        pool,
-        latencies: Object.fromEntries(wispLatencies)
-      };
+      if (probeAllWispPromise) return probeAllWispPromise;
+      probeAllWispPromise = (async () => {
+        const pool = getWispPool();
+        await probeWispPoolAll(pool, 4500, 5);
+        const healthy = pool.filter((u) => {
+          const avg = wispLatencies.get(u.toLowerCase());
+          return typeof avg === "number" && avg > 0;
+        });
+        await probeWispPoolAll(healthy, 4500, 5, { keepOnFail: true });
+        if (autoSwitch) {
+          userPinnedWisp = false;
+          selectLowestAvgWisp(true);
+        }
+        scheduleWispUiNotify();
+        return {
+          active: activeWispUrl || getWispUrl(),
+          pool,
+          latencies: Object.fromEntries(wispLatencies)
+        };
+      })().finally(() => {
+        probeAllWispPromise = null;
+      });
+      return probeAllWispPromise;
     },
     getLaneState: () => ({
       fast: laneSockets.fast ? laneSockets.fast.readyState : -1,
@@ -8342,7 +8392,14 @@ btnReload.addEventListener("click", () => {
   if (activeTab && activeTab.isGame && activeTab.frameEl) {
     startProgress();
     if (activeTab.inPlayer || !activeTab.gameHtml) {
-      activeTab.frameEl.src = activeTab.gameUrl;
+      if (activeTab.inPlayer && window.__wavedStandalone && typeof window.__wavedStandalone.render === "function") {
+        activeTab.frameEl.dataset.wavedGame = "1";
+        init()
+          .then(() => window.__wavedStandalone.render(activeTab.frameEl, activeTab.gameUrl, false))
+          .catch(() => finishProgress());
+      } else {
+        activeTab.frameEl.src = activeTab.gameUrl;
+      }
     } else {
       let wrote = false;
       try {
@@ -8684,8 +8741,23 @@ async function launchGame(game) {
   startProgress();
 
   if (game.inPlayer) {
-    gf.src = targetUrl;
-    try { gf.focus(); } catch {}
+    gf.dataset.wavedGame = "1";
+    if (window.__wavedStandalone && typeof window.__wavedStandalone.render === "function") {
+      try {
+        await init();
+        if (!browserTabs.includes(tab)) return;
+        await window.__wavedStandalone.render(gf, targetUrl, false);
+        if (typeof refreshWispPill === "function") refreshWispPill();
+      } catch {
+        finishProgress();
+      }
+    } else {
+      gf.src = targetUrl;
+    }
+    if (activeTabId === tab.id) {
+      addressInput.value = wavedUrl;
+      try { gf.focus(); gf.contentWindow?.focus(); } catch {}
+    }
     return;
   }
 
@@ -8841,7 +8913,14 @@ if (btnGameToTab) {
     addressInput.value = wavedUrl;
 
     if (game.inPlayer) {
-      gf.src = targetUrl;
+      gf.dataset.wavedGame = "1";
+      if (window.__wavedStandalone && typeof window.__wavedStandalone.render === "function") {
+        init()
+          .then(() => window.__wavedStandalone.render(gf, targetUrl, false))
+          .catch(() => finishProgress());
+      } else {
+        gf.src = targetUrl;
+      }
     } else if (html) {
       const doc = gf.contentDocument;
       if (doc) {
@@ -9252,7 +9331,7 @@ window.addEventListener("waved-frame-url", (ev) => {
   const d = ev && ev.detail;
   if (!d || !d.frameEl || !d.url) return;
   const tab = browserTabs.find((t) => t.frameEl === d.frameEl);
-  if (!tab) return;
+  if (!tab || tab.isGame) return;
   const prevHost = formatTabTitle(tab.url);
   tab.url = d.url;
   tab.title = formatTabTitle(d.url);
@@ -9414,7 +9493,7 @@ function closeTab(id) {
   if (idx === -1) return;
   const [closed] = browserTabs.splice(idx, 1);
   if (closed && closed.frameEl) {
-    if (!closed.isGame) window.__wavedStandalone?.cleanup?.(closed.frameEl);
+    if (!closed.isGame || closed.inPlayer) window.__wavedStandalone?.cleanup?.(closed.frameEl);
     if (closed.frameEl !== frameElement) {
       closed.frameEl.remove();
     } else {
