@@ -615,6 +615,16 @@ body {
   flex-shrink: 0;
 }
 
+.sidebar-foot {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
 .tab-list {
   flex: 1;
   width: 100%;
@@ -7339,6 +7349,17 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             </button>
           </div>
           <div id="tab-list" class="tab-list"></div>
+          <div class="sidebar-foot">
+            <button type="button" id="btn-sidebar-games" class="nav-btn" title="Games" aria-label="Games">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="6" y1="12" x2="10" y2="12"></line>
+                <line x1="8" y1="10" x2="8" y2="14"></line>
+                <circle cx="15" cy="13" r="0.9" fill="currentColor"></circle>
+                <circle cx="17.5" cy="10.5" r="0.9" fill="currentColor"></circle>
+                <path d="M17.3 5H6.7A4.7 4.7 0 0 0 2 9.7v5.2a3.1 3.1 0 0 0 5.3 2.2l1.8-1.8a2 2 0 0 1 1.4-.6h3a2 2 0 0 1 1.4.6l1.8 1.8a3.1 3.1 0 0 0 5.3-2.2V9.7A4.7 4.7 0 0 0 17.3 5Z"></path>
+              </svg>
+            </button>
+          </div>
         </aside>
         <div id="frame-stage">
           <iframe id="frame" title="Proxy Content" allow="accelerometer *; autoplay *; clipboard-read *; clipboard-write *; encrypted-media *; fullscreen *; gyroscope *; picture-in-picture *; web-share *; cross-origin-isolated"></iframe>
@@ -8138,9 +8159,17 @@ function closeGamePlayer() {
   if (gamePlayerEl) gamePlayerEl.hidden = true;
 }
 
-function openGamesView() {
+let gamesReturnToBrowser = false;
+
+function formatGameWavedUrl(name) {
+  const slug = String(name || "game").toLowerCase().replace(/[^a-z0-9]/g, "") || "game";
+  return "waved://" + slug;
+}
+
+function openGamesView(fromBrowser = false) {
+  gamesReturnToBrowser = Boolean(fromBrowser);
   if (errorEl) errorEl.hidden = true;
-  window.__wavedStandalone?.cleanup?.();
+  if (!fromBrowser) window.__wavedStandalone?.cleanup?.();
   if (homeEl) homeEl.hidden = true;
   if (browserEl) browserEl.hidden = true;
   if (gamesViewEl) gamesViewEl.hidden = false;
@@ -8150,10 +8179,16 @@ function openGamesView() {
 function closeGamesView() {
   closeGamePlayer();
   if (gamesViewEl) gamesViewEl.hidden = true;
+  if (gamesReturnToBrowser && browserTabs.length > 0) {
+    gamesReturnToBrowser = false;
+    showBrowser();
+    return;
+  }
+  gamesReturnToBrowser = false;
   showHome(false);
 }
 
-if (btnOpenGames) btnOpenGames.addEventListener("click", openGamesView);
+if (btnOpenGames) btnOpenGames.addEventListener("click", () => openGamesView(false));
 if (btnHomeCloak) btnHomeCloak.addEventListener("click", openHomeInAboutBlank);
 if (btnGamesHome) btnGamesHome.addEventListener("click", closeGamesView);
 if (btnGamesRefresh) btnGamesRefresh.addEventListener("click", () => fetchAllGames(true));
@@ -8173,13 +8208,16 @@ if (btnGameToTab) {
     if (frameStageEl) frameStageEl.insertBefore(gf, newtabPanelEl || null);
 
     closeGamePlayer();
+    gamesReturnToBrowser = false;
     if (gamesViewEl) gamesViewEl.hidden = true;
     showBrowser();
 
+    const wavedUrl = formatGameWavedUrl(game.name);
     const tab = {
       id: tabSeq++,
       isGame: true,
       url: "",
+      displayUrl: wavedUrl,
       title: game.name || "Game",
       icon: iconUrl,
       gameUrl: targetUrl,
@@ -8193,7 +8231,7 @@ if (btnGameToTab) {
     hideNewTabPanel();
     showOnlyTabFrame(gf);
     renderTabs();
-    addressInput.value = tab.title;
+    addressInput.value = wavedUrl;
 
     if (game.inPlayer) {
       gf.src = targetUrl;
@@ -8555,6 +8593,7 @@ const tabListEl = $("tab-list");
 const frameStageEl = $("frame-stage");
 const btnToggleSidebar = $("btn-toggle-sidebar");
 const btnNewTab = $("btn-new-tab");
+const btnSidebarGames = $("btn-sidebar-games");
 const newtabPanelEl = $("newtab-panel");
 const newtabFormEl = $("newtab-form");
 const newtabAddressEl = $("newtab-address");
@@ -8740,7 +8779,7 @@ function switchTab(id) {
   renderTabs();
   if (tab.isGame) {
     hideNewTabPanel();
-    addressInput.value = tab.title || "Game";
+    addressInput.value = tab.displayUrl || formatGameWavedUrl(tab.title);
     try { tab.frameEl?.focus(); tab.frameEl?.contentWindow?.focus(); } catch {}
   } else if (tab.url && tab.loaded) {
     hideNewTabPanel();
@@ -8775,7 +8814,7 @@ function closeTab(id) {
       renderTabs();
       if (next.isGame) {
         hideNewTabPanel();
-        addressInput.value = next.title || "Game";
+        addressInput.value = next.displayUrl || formatGameWavedUrl(next.title);
         try { next.frameEl?.focus(); next.frameEl?.contentWindow?.focus(); } catch {}
       } else if (next.url && next.loaded) {
         hideNewTabPanel();
@@ -8815,6 +8854,10 @@ if (btnNewTab) {
     addressInput.value = "";
     showNewTabPanel();
   });
+}
+
+if (btnSidebarGames) {
+  btnSidebarGames.addEventListener("click", () => openGamesView(true));
 }
 
 const WISP_POPUP_KEY = "waved_wisp_popup_on";
