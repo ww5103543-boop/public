@@ -519,6 +519,8 @@ body {
 }
 
 #game-frame-host iframe {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   border: 0;
@@ -7271,7 +7273,7 @@ async function launchGame(game) {
   } catch (err) {
     if (currentGame !== game) return;
     if (game.inPlayer) {
-      currentGameHtml = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + (game.name || "Game") + '</title><style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;overflow:hidden;background:#000}</style></head><body><iframe src="' + targetUrl + '" allow="autoplay *; fullscreen *; gamepad *; clipboard-read *; clipboard-write *" allowfullscreen></iframe></body></html>';
+      currentGameHtml = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + (game.name || "Game") + '</title><style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000}iframe{position:fixed;inset:0;width:100vw;height:100vh;border:0;display:block;background:#000}</style></head><body><iframe src="' + targetUrl + '" allow="autoplay *; fullscreen *; gamepad *; clipboard-read *; clipboard-write *" allowfullscreen></iframe></body></html>';
       const gf = document.createElement("iframe");
       gf.allow = "autoplay *; fullscreen *; gamepad *; clipboard-read *; clipboard-write *";
       gf.src = targetUrl;
@@ -7329,10 +7331,34 @@ if (btnGameNewTab) {
     const w = window.open("about:blank", "_blank");
     if (!w) return;
     try {
-      const html = currentGameHtml || prepareGameHtml(await (await fetch(resolveGameAssetUrl(currentGame.url) + "?t=" + Date.now())).text());
+      const targetUrl = resolveGameAssetUrl(currentGame.url);
+      const baseHref = /^https?:/i.test(targetUrl) ? targetUrl.replace(/[^/]*$/, "") : "";
+      let html = currentGameHtml;
+      if (!html) {
+        try {
+          const r = await fetch(targetUrl + (targetUrl.includes("?") ? "&" : "?") + "t=" + Date.now());
+          if (r.ok) html = prepareGameHtml(await r.text(), baseHref);
+        } catch {}
+      }
       w.document.open();
-      w.document.write(html);
+      w.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + (currentGame.name || "Game") + '</title><style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000}iframe{position:fixed;inset:0;width:100vw;height:100vh;border:0;display:block;background:#000}</style></head><body></body></html>');
       w.document.close();
+      const f = w.document.createElement("iframe");
+      f.allow = "autoplay *; fullscreen *; gamepad *; clipboard-read *; clipboard-write *";
+      w.document.body.appendChild(f);
+      if (html) {
+        const d = f.contentDocument;
+        if (d) {
+          d.open();
+          d.write(html);
+          d.close();
+        } else {
+          f.srcdoc = html;
+        }
+      } else {
+        f.src = targetUrl;
+      }
+      try { f.focus(); f.contentWindow?.focus(); } catch {}
     } catch {}
   });
 }
