@@ -9585,8 +9585,8 @@ try {
 window.__WAVED_ADBLOCK_ON = adblockEnabled;
 window.__WAVED_SEARCH_ENGINE = searchEngineChoice;
 
-function formatWispHost(u) {
-  try { return new URL(u).hostname; } catch { return u; }
+function formatWispLabel(index) {
+  return `Wisp ${index + 1}`;
 }
 
 function refreshWispPill() {
@@ -9611,7 +9611,9 @@ function renderWispList() {
   if (!st) return;
   const activeLow = String(st.active || "").toLowerCase();
   wispListEl.innerHTML = "";
-  for (const url of st.pool || []) {
+  const pool = st.pool || [];
+  for (let i = 0; i < pool.length; i++) {
+    const url = pool[i];
     const row = document.createElement("button");
     row.type = "button";
     const isAct = url.toLowerCase() === activeLow;
@@ -9621,7 +9623,7 @@ function renderWispList() {
 
     const host = document.createElement("span");
     host.className = "wisp-row-host";
-    host.textContent = formatWispHost(url);
+    host.textContent = formatWispLabel(i);
 
     const ping = document.createElement("span");
     ping.className = "wisp-row-ms";
