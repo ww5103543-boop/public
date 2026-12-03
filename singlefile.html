@@ -1608,8 +1608,11 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
   let standaloneHistIdx = -1;
   let activeWispUrl = null;
   let customWispUrl = "";
+  let userPinnedWisp = false;
+  let wispBgOptimizeDone = false;
   const wispFailedUntil = new Map();
   const wispLatencies = new Map();
+  const wispLatencyHistory = new Map();
   let wispProbePromise = null;
   let NativeParentWebSocketRef = typeof window !== "undefined" && typeof window.WebSocket === "function" ? window.WebSocket : null;
 
@@ -1684,7 +1687,19 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         settled = true;
         clearTimeout(timer);
         clearTimeout(openGraceTimer);
-        wispLatencies.set(url.toLowerCase(), ok ? Math.max(1, Math.round(performance.now() - t0)) : -1);
+        const lkey = url.toLowerCase();
+        if (ok) {
+          const sample = Math.max(1, Math.round(performance.now() - t0));
+          const hist = wispLatencyHistory.get(lkey) || [];
+          hist.push(sample);
+          if (hist.length > 5) hist.shift();
+          wispLatencyHistory.set(lkey, hist);
+          const avg = Math.round(hist.reduce((a, b) => a + b, 0) / hist.length);
+          wispLatencies.set(lkey, avg);
+        } else {
+          wispLatencyHistory.delete(lkey);
+          wispLatencies.set(lkey, -1);
+        }
         if (ws) {
           try { ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null; } catch { }
           try { if (ws.readyState === 0 || ws.readyState === 1) ws.close(1000); } catch { }
@@ -1716,6 +1731,51 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     });
   }
 
+  function selectLowestAvgWisp(ignorePin = false) {
+    if (userPinnedWisp && !ignorePin) return null;
+    const pool = getWispPool();
+    let bestUrl = null;
+    let bestAvg = Infinity;
+    for (const u of pool) {
+      if (isWispInCooldown(u)) continue;
+      const avg = wispLatencies.get(u.toLowerCase());
+      if (typeof avg === "number" && avg > 0 && avg < bestAvg) {
+        bestAvg = avg;
+        bestUrl = u;
+      }
+    }
+    if (!bestUrl) return null;
+    const cur = activeWispUrl || getWispUrl();
+    const curAvg = cur ? wispLatencies.get(cur.toLowerCase()) : -1;
+    if (cur && bestUrl.toLowerCase() === cur.toLowerCase()) return bestUrl;
+    if (typeof curAvg === "number" && curAvg > 0 && bestAvg >= curAvg) return cur;
+    activeWispUrl = bestUrl;
+    wispFailedUntil.delete(bestUrl.toLowerCase());
+    try { window.__WAVED_WISP_URL = bestUrl; } catch { }
+    invalidateWispTransport("fast");
+    invalidateWispTransport("bulk");
+    getWispTransport("fast").catch(() => { });
+    debugLog(`Auto-switched to lowest avg Wisp -> ${bestUrl} (${bestAvg}ms avg)`);
+    try { window.dispatchEvent(new CustomEvent("waved-wisp-change")); } catch { }
+    return bestUrl;
+  }
+
+  function runBgWispAvgOptimize() {
+    if (wispBgOptimizeDone || userPinnedWisp) return;
+    wispBgOptimizeDone = true;
+    setTimeout(async () => {
+      try {
+        const pool = getWispPool();
+        await Promise.allSettled(pool.map((u) => probeWispEndpoint(u, 3000)));
+        await Promise.allSettled(pool.map((u) => {
+          const avg = wispLatencies.get(u.toLowerCase());
+          return (typeof avg === "number" && avg > 0) ? probeWispEndpoint(u, 3000) : Promise.resolve(false);
+        }));
+        selectLowestAvgWisp(false);
+      } catch { }
+    }, 350);
+  }
+
   async function resolveWorkingWispUrl(forceProbe = false) {
     if (!forceProbe && activeWispUrl && !isWispInCooldown(activeWispUrl)) {
       return activeWispUrl;
@@ -1740,6 +1800,8 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         } else {
           debugLog(`Primary Wisp verified -> ${candidate}`);
         }
+        try { window.dispatchEvent(new CustomEvent("waved-wisp-change")); } catch { }
+        runBgWispAvgOptimize();
         return candidate;
       };
 
@@ -6883,6 +6945,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     setWispUrl: (u) => {
       const norm = normalizeWispUrl(u);
       if (!norm) return false;
+      userPinnedWisp = true;
       if (!getWispPool().some((x) => x.toLowerCase() === norm.toLowerCase())) {
         customWispUrl = norm;
       }
@@ -6892,6 +6955,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       invalidateWispTransport("fast");
       invalidateWispTransport("bulk");
       getWispTransport("fast").catch(() => { });
+      try { window.dispatchEvent(new CustomEvent("waved-wisp-change")); } catch { }
       return true;
     },
     getWispStats: () => ({
@@ -6899,9 +6963,17 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       pool: getWispPool(),
       latencies: Object.fromEntries(wispLatencies)
     }),
-    probeAllWisp: async () => {
+    probeAllWisp: async (autoSwitch = true) => {
       const pool = getWispPool();
-      await Promise.allSettled(pool.map((u) => probeWispEndpoint(u, 3500)));
+      await Promise.allSettled(pool.map((u) => probeWispEndpoint(u, 3000)));
+      await Promise.allSettled(pool.map((u) => {
+        const avg = wispLatencies.get(u.toLowerCase());
+        return (typeof avg === "number" && avg > 0) ? probeWispEndpoint(u, 3000) : Promise.resolve(false);
+      }));
+      if (autoSwitch) {
+        userPinnedWisp = false;
+        selectLowestAvgWisp(true);
+      }
       return {
         active: activeWispUrl || getWispUrl(),
         pool,
@@ -8569,6 +8641,10 @@ function closeSettingsModal() {
 }
 
 applyWispPopupSetting(wispPopupEnabled);
+window.addEventListener("waved-wisp-change", () => {
+  refreshWispPill();
+  if (wispPopoverEl && !wispPopoverEl.hidden) renderWispList();
+});
 
 if (btnHomeSettings) btnHomeSettings.addEventListener("click", openSettingsModal);
 if (btnToolbarSettings) btnToolbarSettings.addEventListener("click", openSettingsModal);
