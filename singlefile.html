@@ -749,6 +749,12 @@ body {
   text-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
 }
 
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
 .settings-row {
   display: flex;
   align-items: center;
@@ -758,6 +764,23 @@ body {
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.settings-select {
+  background: rgba(15, 19, 28, 0.9);
+  color: var(--text-primary);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  padding: 0.34rem 0.55rem;
+  font-size: 0.78rem;
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.settings-select:focus {
+  border-color: rgba(147, 197, 253, 0.85);
 }
 
 .settings-row-text {
@@ -1616,6 +1639,8 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
   let customWispUrl = "";
   let userPinnedWisp = false;
   let wispBgOptimizeDone = false;
+  let wispConsecSlow = 0;
+  let lastMidHealAt = 0;
   const wispFailedUntil = new Map();
   const wispLatencies = new Map();
   const wispLatencyHistory = new Map();
@@ -1780,6 +1805,17 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         selectLowestAvgWisp(false);
       } catch { }
     }, 350);
+  }
+
+  function triggerMidSessionWispHeal() {
+    if (userPinnedWisp || Date.now() - lastMidHealAt < 20000) return;
+    lastMidHealAt = Date.now();
+    wispConsecSlow = 0;
+    const pool = getWispPool().filter((u) => !isWispInCooldown(u)).slice(0, 4);
+    if (!pool.length) return;
+    Promise.allSettled(pool.map((u) => probeWispEndpoint(u, 3000))).then(() => {
+      selectLowestAvgWisp(false);
+    }).catch(() => { });
   }
 
   async function resolveWorkingWispUrl(forceProbe = false) {
@@ -3241,9 +3277,17 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             invalidateWispTransport(lane, usedTransport);
             usedTransport = await getWispTransport(lane);
           }
+          const reqT0 = performance.now();
           const reqPromise = usedTransport.request(urlObj, method, body, headerTuples, ac.signal);
           reqPromise.catch(() => { });
           res = await Promise.race([reqPromise, raceAbort()]);
+          const reqElapsed = performance.now() - reqT0;
+          if (reqElapsed >= 3500) {
+            wispConsecSlow++;
+            if (wispConsecSlow >= 2) triggerMidSessionWispHeal();
+          } else {
+            wispConsecSlow = 0;
+          }
 
           resHeaders = (Array.isArray(res.headers) ? res.headers : Object.entries(res.headers || {}))
             .filter((entry) => {
@@ -3281,6 +3325,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             /Wisp|WebSocket|Multiplexor|ChannelClosed|Invalid websocket|timeout|timed out|SendRequest|Reset|Hyper:|IncompleteMessage|connection closed before message completed/i.test(msgStr);
           if (isWispLayerErr && (!socketOk || attempt >= 1)) {
             markWispFailed(failedWispUrl);
+            triggerMidSessionWispHeal();
           }
           debugLog(`Retrying ${method} ${curUrl} (${msgStr})`);
           await new Promise((r) => setTimeout(r, 150));
@@ -4942,6 +4987,18 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         return URL.createObjectURL(new Blob([u8], { type: ctype || "application/octet-stream" }));
       })();
       p.catch(() => cache.delete(abs));
+      if (cache === blobUrlCache && cache.size >= 90) {
+        const oldKey = cache.keys().next().value;
+        const oldProm = cache.get(oldKey);
+        cache.delete(oldKey);
+        if (oldProm && typeof oldProm.then === "function") {
+          oldProm.then((u) => {
+            if (typeof u === "string" && u.startsWith("blob:")) {
+              try { URL.revokeObjectURL(u); } catch { }
+            }
+          }).catch(() => { });
+        }
+      }
       cache.set(abs, p);
       return p;
     }
@@ -6003,6 +6060,11 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     sessionsByToken.delete(sess.token);
     if (sess.frameEl && sessionsByFrame.get(sess.frameEl) === sess) {
       sessionsByFrame.delete(sess.frameEl);
+      if (sess.frameEl.__wavedBlobUrl) {
+        const b = sess.frameEl.__wavedBlobUrl;
+        sess.frameEl.__wavedBlobUrl = null;
+        setTimeout(() => { try { URL.revokeObjectURL(b); } catch { } }, 1500);
+      }
     }
     if (activeSession === sess) activeSession = null;
   }
@@ -6092,7 +6154,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     }
   }
 
-  const MAX_STATIC_CACHE_BYTES = 96 * 1024 * 1024;
+  const MAX_STATIC_CACHE_BYTES = 48 * 1024 * 1024;
   const MAX_STATIC_ENTRY_BYTES = 32 * 1024 * 1024;
   const MAX_IDB_CACHE_BYTES = 240 * 1024 * 1024;
   const IDB_DB_NAME = "waved_proxy_cache_v1";
@@ -6358,6 +6420,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
   }
 
   function isBlockedNoiseUrl(urlStr) {
+    if (window.__WAVED_ADBLOCK_ON === false) return false;
     const u = String(urlStr || "");
     if (isGooglevideoBaitUrl(u)) return true;
     if (/\/generate_204(?:[?#]|$)/i.test(u)) return true;
@@ -7141,6 +7204,13 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         <div class="game-player-bar">
           <div id="game-player-title" class="game-player-title">Game</div>
           <div class="game-player-actions">
+            <button type="button" id="btn-game-totab" class="nav-btn" title="Open as Sidebar Tab" aria-label="Open as Sidebar Tab">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                <line x1="9" y1="3" x2="9" y2="21"></line>
+                <polyline points="13 9 16 12 13 15"></polyline>
+              </svg>
+            </button>
             <button type="button" id="btn-game-fullscreen" class="nav-btn" title="Fullscreen" aria-label="Fullscreen">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
@@ -7318,12 +7388,32 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             </svg>
           </button>
         </div>
-        <div class="settings-row">
-          <div class="settings-row-text">
-            <span class="settings-row-title">Wisp Popup</span>
-            <span class="settings-row-sub">Show Wisp server switcher &amp; ping</span>
+        <div class="settings-list">
+          <div class="settings-row">
+            <div class="settings-row-text">
+              <span class="settings-row-title">Wisp Popup</span>
+              <span class="settings-row-sub">Show Wisp server switcher &amp; ping</span>
+            </div>
+            <button type="button" id="toggle-wisp-popup" class="waved-switch" role="switch" aria-checked="false" aria-label="Toggle Wisp Popup"></button>
           </div>
-          <button type="button" id="toggle-wisp-popup" class="waved-switch" role="switch" aria-checked="false" aria-label="Toggle Wisp Popup"></button>
+          <div class="settings-row">
+            <div class="settings-row-text">
+              <span class="settings-row-title">Ad &amp; Tracker Blocker</span>
+              <span class="settings-row-sub">Block ads &amp; telemetry scripts</span>
+            </div>
+            <button type="button" id="toggle-adblock" class="waved-switch" role="switch" aria-checked="true" aria-label="Toggle Ad &amp; Tracker Blocker"></button>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-text">
+              <span class="settings-row-title">Search Engine</span>
+              <span class="settings-row-sub">Default search bar provider</span>
+            </div>
+            <select id="select-search-engine" class="settings-select" aria-label="Search Engine">
+              <option value="duckduckgo">DuckDuckGo</option>
+              <option value="google">Google</option>
+              <option value="brave">Brave</option>
+            </select>
+          </div>
         </div>
       </div>
     </div>
@@ -7430,9 +7520,16 @@ function createHistoryFixPlugin(ManagedPlugin) {
     <script>
 "use strict";
 
-function search(input, template = "https://duckduckgo.com/?q=%s") {
+const SEARCH_ENGINES = {
+  duckduckgo: "https://duckduckgo.com/?q=%s",
+  google: "https://www.google.com/search?q=%s",
+  brave: "https://search.brave.com/search?q=%s"
+};
+
+function search(input, template) {
   if (!input) return "";
   input = input.trim();
+  const tpl = template || SEARCH_ENGINES[window.__WAVED_SEARCH_ENGINE] || SEARCH_ENGINES.duckduckgo;
 
   try {
     const parsed = new URL(input);
@@ -7449,7 +7546,7 @@ function search(input, template = "https://duckduckgo.com/?q=%s") {
     }
   } catch {}
 
-  return template.replace("%s", encodeURIComponent(input));
+  return tpl.replace("%s", encodeURIComponent(input));
 }
     </script>
 
@@ -7743,6 +7840,7 @@ const btnGamesRefresh = $("btn-games-refresh");
 const gamePlayerEl = $("game-player");
 const gamePlayerTitleEl = $("game-player-title");
 const gameFrameHostEl = $("game-frame-host");
+const btnGameToTab = $("btn-game-totab");
 const btnGameFullscreen = $("btn-game-fullscreen");
 const btnGameNewTab = $("btn-game-newtab");
 const btnGameClose = $("btn-game-close");
@@ -8061,6 +8159,59 @@ if (btnGamesHome) btnGamesHome.addEventListener("click", closeGamesView);
 if (btnGamesRefresh) btnGamesRefresh.addEventListener("click", () => fetchAllGames(true));
 if (gamesSearchEl) gamesSearchEl.addEventListener("input", renderGamesGrid);
 if (btnGameClose) btnGameClose.addEventListener("click", closeGamePlayer);
+if (btnGameToTab) {
+  btnGameToTab.addEventListener("click", () => {
+    if (!currentGame) return;
+    const game = currentGame;
+    const html = currentGameHtml;
+    const targetUrl = resolveGameAssetUrl(game.url);
+    const iconUrl = resolveGameAssetUrl(game.cover);
+    const gf = document.createElement("iframe");
+    gf.title = game.name || "Game";
+    gf.allow = "autoplay *; fullscreen *; gamepad *; clipboard-read *; clipboard-write *";
+    gf.hidden = true;
+    if (frameStageEl) frameStageEl.insertBefore(gf, newtabPanelEl || null);
+
+    closeGamePlayer();
+    if (gamesViewEl) gamesViewEl.hidden = true;
+    showBrowser();
+
+    const tab = {
+      id: tabSeq++,
+      isGame: true,
+      url: "",
+      title: game.name || "Game",
+      icon: iconUrl,
+      gameUrl: targetUrl,
+      gameHtml: html,
+      inPlayer: Boolean(game.inPlayer),
+      frameEl: gf,
+      loaded: true
+    };
+    browserTabs.push(tab);
+    activeTabId = tab.id;
+    hideNewTabPanel();
+    showOnlyTabFrame(gf);
+    renderTabs();
+    addressInput.value = tab.title;
+
+    if (game.inPlayer) {
+      gf.src = targetUrl;
+    } else if (html) {
+      const doc = gf.contentDocument;
+      if (doc) {
+        doc.open();
+        doc.write(html);
+        doc.close();
+      } else {
+        gf.srcdoc = html;
+      }
+    } else {
+      gf.src = targetUrl;
+    }
+    try { gf.focus(); gf.contentWindow?.focus(); } catch {}
+  });
+}
 if (btnGameFullscreen) {
   btnGameFullscreen.addEventListener("click", () => {
     const gf = gameFrameHostEl ? gameFrameHostEl.querySelector("iframe") : null;
@@ -8518,7 +8669,7 @@ function renderTabs() {
     row.className = "tab-item" + (t.id === activeTabId ? " active" : "");
     row.title = t.title || formatTabTitle(t.url);
 
-    const favUrl = getTabFaviconUrl(t.url);
+    const favUrl = t.icon || getTabFaviconUrl(t.url);
     if (favUrl) {
       const img = document.createElement("img");
       img.className = "tab-icon";
@@ -8563,6 +8714,15 @@ function syncActiveTab(url) {
     browserTabs.push(tab);
     activeTabId = tab.id;
   } else {
+    if (tab.isGame) {
+      tab.isGame = false;
+      tab.icon = "";
+      tab.gameUrl = "";
+      tab.gameHtml = "";
+      if (tab.frameEl) {
+        try { tab.frameEl.removeAttribute("srcdoc"); } catch {}
+      }
+    }
     tab.url = url;
     tab.title = formatTabTitle(url);
     tab.loaded = true;
@@ -8578,7 +8738,11 @@ function switchTab(id) {
   activeTabId = tab.id;
   showOnlyTabFrame(tab.frameEl);
   renderTabs();
-  if (tab.url && tab.loaded) {
+  if (tab.isGame) {
+    hideNewTabPanel();
+    addressInput.value = tab.title || "Game";
+    try { tab.frameEl?.focus(); tab.frameEl?.contentWindow?.focus(); } catch {}
+  } else if (tab.url && tab.loaded) {
     hideNewTabPanel();
     addressInput.value = tab.url;
   } else if (tab.url) {
@@ -8595,7 +8759,7 @@ function closeTab(id) {
   if (idx === -1) return;
   const [closed] = browserTabs.splice(idx, 1);
   if (closed && closed.frameEl) {
-    window.__wavedStandalone?.cleanup?.(closed.frameEl);
+    if (!closed.isGame) window.__wavedStandalone?.cleanup?.(closed.frameEl);
     if (closed.frameEl !== frameElement) {
       closed.frameEl.remove();
     } else {
@@ -8609,7 +8773,11 @@ function closeTab(id) {
       activeTabId = next.id;
       showOnlyTabFrame(next.frameEl);
       renderTabs();
-      if (next.url && next.loaded) {
+      if (next.isGame) {
+        hideNewTabPanel();
+        addressInput.value = next.title || "Game";
+        try { next.frameEl?.focus(); next.frameEl?.contentWindow?.focus(); } catch {}
+      } else if (next.url && next.loaded) {
         hideNewTabPanel();
         addressInput.value = next.url;
       } else if (next.url) {
@@ -8650,11 +8818,15 @@ if (btnNewTab) {
 }
 
 const WISP_POPUP_KEY = "waved_wisp_popup_on";
+const ADBLOCK_KEY = "waved_adblock_on";
+const SEARCH_ENGINE_KEY = "waved_search_engine";
 const settingsModalEl = $("settings-modal");
 const btnHomeSettings = $("btn-home-settings");
 const btnToolbarSettings = $("btn-toolbar-settings");
 const btnSettingsClose = $("btn-settings-close");
 const toggleWispPopupBtn = $("toggle-wisp-popup");
+const toggleAdblockBtn = $("toggle-adblock");
+const selectSearchEngineEl = $("select-search-engine");
 const btnWispPill = $("btn-wisp-pill");
 const wispPillText = $("wisp-pill-text");
 const wispPopoverEl = $("wisp-popover");
@@ -8664,9 +8836,16 @@ const wispCustomInput = $("wisp-custom-input");
 const btnWispCustom = $("btn-wisp-custom");
 
 let wispPopupEnabled = false;
+let adblockEnabled = true;
+let searchEngineChoice = "duckduckgo";
 try {
   wispPopupEnabled = localStorage.getItem(WISP_POPUP_KEY) === "1";
+  adblockEnabled = localStorage.getItem(ADBLOCK_KEY) !== "0";
+  const savedEngine = localStorage.getItem(SEARCH_ENGINE_KEY);
+  if (savedEngine && SEARCH_ENGINES[savedEngine]) searchEngineChoice = savedEngine;
 } catch {}
+window.__WAVED_ADBLOCK_ON = adblockEnabled;
+window.__WAVED_SEARCH_ENGINE = searchEngineChoice;
 
 function formatWispHost(u) {
   try { return new URL(u).hostname; } catch { return u; }
@@ -8727,8 +8906,25 @@ function applyWispPopupSetting(on) {
   refreshWispPill();
 }
 
+function applyAdblockSetting(on) {
+  adblockEnabled = Boolean(on);
+  window.__WAVED_ADBLOCK_ON = adblockEnabled;
+  try { localStorage.setItem(ADBLOCK_KEY, adblockEnabled ? "1" : "0"); } catch {}
+  if (toggleAdblockBtn) toggleAdblockBtn.setAttribute("aria-checked", adblockEnabled ? "true" : "false");
+}
+
+function applySearchEngineSetting(engine) {
+  if (!SEARCH_ENGINES[engine]) return;
+  searchEngineChoice = engine;
+  window.__WAVED_SEARCH_ENGINE = engine;
+  try { localStorage.setItem(SEARCH_ENGINE_KEY, engine); } catch {}
+  if (selectSearchEngineEl) selectSearchEngineEl.value = engine;
+}
+
 function openSettingsModal() {
   if (toggleWispPopupBtn) toggleWispPopupBtn.setAttribute("aria-checked", wispPopupEnabled ? "true" : "false");
+  if (toggleAdblockBtn) toggleAdblockBtn.setAttribute("aria-checked", adblockEnabled ? "true" : "false");
+  if (selectSearchEngineEl) selectSearchEngineEl.value = searchEngineChoice;
   if (settingsModalEl) settingsModalEl.hidden = false;
 }
 
@@ -8737,6 +8933,8 @@ function closeSettingsModal() {
 }
 
 applyWispPopupSetting(wispPopupEnabled);
+applyAdblockSetting(adblockEnabled);
+applySearchEngineSetting(searchEngineChoice);
 window.addEventListener("waved-wisp-change", () => {
   refreshWispPill();
   if (wispPopoverEl && !wispPopoverEl.hidden) renderWispList();
@@ -8753,6 +8951,16 @@ if (settingsModalEl) {
 if (toggleWispPopupBtn) {
   toggleWispPopupBtn.addEventListener("click", () => {
     applyWispPopupSetting(!wispPopupEnabled);
+  });
+}
+if (toggleAdblockBtn) {
+  toggleAdblockBtn.addEventListener("click", () => {
+    applyAdblockSetting(!adblockEnabled);
+  });
+}
+if (selectSearchEngineEl) {
+  selectSearchEngineEl.addEventListener("change", () => {
+    applySearchEngineSetting(selectSearchEngineEl.value);
   });
 }
 if (btnWispPill && wispPopoverEl) {
