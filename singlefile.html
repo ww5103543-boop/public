@@ -2239,9 +2239,9 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     if (userPinnedWisp || Date.now() - lastMidHealAt < 20000) return;
     lastMidHealAt = Date.now();
     wispConsecSlow = 0;
-    const pool = getWispPool().filter((u) => !isWispInCooldown(u)).slice(0, 4);
+    const pool = getWispPool().filter((u) => !isWispInCooldown(u));
     if (!pool.length) return;
-    Promise.allSettled(pool.map((u) => probeWispEndpoint(u, 3000))).then(() => {
+    Promise.allSettled(pool.map((u) => probeWispEndpoint(u, 2800))).then(() => {
       selectLowestAvgWisp(false);
     }).catch(() => { });
   }
@@ -2275,40 +2275,27 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         return candidate;
       };
 
-      let startIdx = 0;
-      if (candidates.length >= 2) {
-        const racePair = candidates.slice(0, 2);
-        const racedWinner = await new Promise((resolve) => {
-          let pending = racePair.length;
-          let won = false;
-          racePair.forEach((cand) => {
-            probeWispEndpoint(cand, 4000).then((ok) => {
-              if (ok && !won) {
-                won = true;
-                resolve(cand);
-              } else {
-                if (!ok) {
-                  wispFailedUntil.set(cand.toLowerCase(), Date.now() + WISP_COOLDOWN_MS);
-                  debugLog(`Wisp server failed probe: ${cand}`);
-                }
-                pending--;
-                if (pending === 0 && !won) resolve(null);
+      const racedWinner = await new Promise((resolve) => {
+        if (!candidates.length) { resolve(null); return; }
+        let pending = candidates.length;
+        let won = false;
+        candidates.forEach((cand) => {
+          probeWispEndpoint(cand, 3000).then((ok) => {
+            if (ok && !won) {
+              won = true;
+              resolve(cand);
+            } else {
+              if (!ok) {
+                wispFailedUntil.set(cand.toLowerCase(), Date.now() + WISP_COOLDOWN_MS);
+                debugLog(`Wisp server failed probe: ${cand}`);
               }
-            });
+              pending--;
+              if (pending === 0 && !won) resolve(null);
+            }
           });
         });
-        if (racedWinner) return acceptCandidate(racedWinner);
-        startIdx = 2;
-      }
-
-      for (let i = startIdx; i < candidates.length; i++) {
-        const candidate = candidates[i];
-        const timeoutMs = candidate === primary ? 4500 : 3500;
-        const ok = await probeWispEndpoint(candidate, timeoutMs);
-        if (ok) return acceptCandidate(candidate);
-        wispFailedUntil.set(candidate.toLowerCase(), Date.now() + WISP_COOLDOWN_MS);
-        debugLog(`Wisp server failed probe: ${candidate}`);
-      }
+      });
+      if (racedWinner) return acceptCandidate(racedWinner);
 
       wispFailedUntil.clear();
       activeWispUrl = primary || DEFAULT_WISP_URL;
