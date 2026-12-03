@@ -841,6 +841,131 @@ body {
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 4px 12px rgba(59, 130, 246, 0.2);
 }
 
+.settings-action-btn {
+  padding: 0.38rem 0.78rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.settings-action-btn:hover {
+  background: rgba(239, 68, 68, 0.24);
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
+.ac-dropdown {
+  position: fixed;
+  z-index: 420;
+  background: rgba(18, 22, 34, 0.78);
+  backdrop-filter: blur(28px) saturate(195%);
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  padding: 0.35rem;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.26), 0 18px 44px rgba(0, 0, 0, 0.58);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.ac-dropdown[hidden] {
+  display: none;
+}
+
+.ac-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font-family: inherit;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.ac-item:hover,
+.ac-item.selected {
+  background: rgba(138, 180, 248, 0.18);
+  border-color: rgba(147, 197, 253, 0.34);
+}
+
+.ac-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ac-icon-fallback {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(248, 250, 252, 0.72);
+}
+
+.ac-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ac-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #f8fafc;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ac-url {
+  font-size: 0.72rem;
+  color: rgba(248, 250, 252, 0.58);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ac-tag {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.14rem 0.42rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.09);
+  color: rgba(248, 250, 252, 0.72);
+  flex-shrink: 0;
+}
+
+.ac-tag.game {
+  background: rgba(138, 180, 248, 0.22);
+  color: #93c5fd;
+}
+
 .settings-row-text {
   display: flex;
   flex-direction: column;
@@ -7497,6 +7622,8 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       </div>
     </section>
 
+    <div id="ac-dropdown" class="ac-dropdown" hidden></div>
+
     <div id="wisp-popover" hidden>
       <div class="session-head">
         <div class="session-title">Wisp Server</div>
@@ -7545,6 +7672,13 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
               <button type="button" class="settings-seg-btn" data-engine="google">Google</button>
               <button type="button" class="settings-seg-btn" data-engine="brave">Brave</button>
             </div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-text">
+              <span class="settings-row-title">Browsing History</span>
+              <span id="history-count-sub" class="settings-row-sub">0 saved sites</span>
+            </div>
+            <button type="button" id="btn-clear-history" class="settings-action-btn">Clear</button>
           </div>
         </div>
       </div>
@@ -7928,6 +8062,7 @@ async function navigate(input, autoFullscreen = false, updateHistory = true) {
     }
 
     addressInput.value = resolvedUrl;
+    if (typeof recordHistory === "function") recordHistory(resolvedUrl);
 
     if (updateHistory && (location.protocol === "http:" || location.protocol === "https:")) {
       const targetSearchUrl = "/search/" + encodeURIComponent(resolvedUrl);
@@ -8887,6 +9022,7 @@ window.addEventListener("waved-frame-url", (ev) => {
   tab.url = d.url;
   tab.title = formatTabTitle(d.url);
   tab.loaded = true;
+  if (typeof recordHistory === "function") recordHistory(d.url, tab.title);
   if (tab.title !== prevHost) renderTabs();
 });
 
@@ -9220,6 +9356,7 @@ function openSettingsModal() {
   if (toggleWispPopupBtn) toggleWispPopupBtn.setAttribute("aria-checked", wispPopupEnabled ? "true" : "false");
   if (toggleAdblockBtn) toggleAdblockBtn.setAttribute("aria-checked", adblockEnabled ? "true" : "false");
   applySearchEngineSetting(searchEngineChoice);
+  if (typeof refreshHistoryMeta === "function") refreshHistoryMeta();
   if (settingsModalEl) settingsModalEl.hidden = false;
 }
 
@@ -9302,6 +9439,270 @@ if (btnWispCustom && wispCustomInput) {
     }
   });
 }
+
+const HISTORY_KEY = "waved_history_v1";
+const acDropdownEl = $("ac-dropdown");
+const historyCountSubEl = $("history-count-sub");
+const btnClearHistory = $("btn-clear-history");
+let wavedHistory = [];
+let acActiveInput = null;
+let acActiveFromHome = false;
+let acItems = [];
+let acSelectedIdx = -1;
+
+try {
+  const savedHist = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+  if (Array.isArray(savedHist)) wavedHistory = savedHist.slice(0, 120);
+} catch {}
+
+function saveHistory() {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(wavedHistory.slice(0, 120))); } catch {}
+}
+
+function refreshHistoryMeta() {
+  if (historyCountSubEl) {
+    const n = wavedHistory.length;
+    historyCountSubEl.textContent = n === 1 ? "1 saved site" : `${n} saved sites`;
+  }
+}
+
+function recordHistory(url, title) {
+  if (!url || !/^https?:\/\//i.test(url)) return;
+  const cleanTitle = title || formatTabTitle(url);
+  wavedHistory = wavedHistory.filter((h) => h && h.url !== url);
+  wavedHistory.unshift({ url, title: cleanTitle, ts: Date.now() });
+  if (wavedHistory.length > 120) wavedHistory.length = 120;
+  saveHistory();
+}
+
+function getAllAutocompleteGames() {
+  if (gamesList && gamesList.length) return gamesList;
+  try {
+    const cached = JSON.parse(localStorage.getItem(GAMES_CACHE_KEY) || "null");
+    if (Array.isArray(cached) && cached.length) return [...CUSTOM_GAMES, ...cached];
+  } catch {}
+  return CUSTOM_GAMES;
+}
+
+function buildAutocompleteItems(query) {
+  const q = String(query || "").trim().toLowerCase();
+  const out = [];
+  const seen = new Set();
+
+  if (!q) {
+    for (const h of wavedHistory) {
+      if (out.length >= 6) break;
+      out.push({
+        type: "history",
+        title: h.title || formatTabTitle(h.url),
+        url: h.url,
+        icon: getTabFaviconUrl(h.url)
+      });
+    }
+    return out;
+  }
+
+  const isWavedScheme = q.startsWith("waved:");
+  const slugQuery = q.replace(/^waved:\/?\/?/, "").replace(/[^a-z0-9]/g, "");
+
+  if (isWavedScheme) {
+    if (!slugQuery || "games".includes(slugQuery)) {
+      out.push({ type: "game", title: "Games", url: "waved://games", icon: "" });
+      seen.add("waved://games");
+    }
+    for (const g of getAllAutocompleteGames()) {
+      if (out.length >= 7) break;
+      if (!g || !g.name || !g.url) continue;
+      const wu = formatGameWavedUrl(g.name);
+      if (seen.has(wu)) continue;
+      const gSlug = wu.slice(8);
+      if (!slugQuery || gSlug.includes(slugQuery) || g.name.toLowerCase().includes(slugQuery)) {
+        seen.add(wu);
+        out.push({ type: "game", title: g.name, url: wu, icon: resolveGameAssetUrl(g.cover) });
+      }
+    }
+    return out;
+  }
+
+  const histPrefix = [];
+  const histSub = [];
+  for (const h of wavedHistory) {
+    const tLow = String(h.title || "").toLowerCase();
+    const uLow = String(h.url || "").toLowerCase().replace(/^https?:\/\/(www\.)?/, "");
+    if (tLow.startsWith(q) || uLow.startsWith(q)) {
+      histPrefix.push(h);
+    } else if (tLow.includes(q) || uLow.includes(q)) {
+      histSub.push(h);
+    }
+  }
+
+  for (const h of [...histPrefix, ...histSub]) {
+    if (out.length >= 5) break;
+    if (seen.has(h.url)) continue;
+    seen.add(h.url);
+    out.push({
+      type: "history",
+      title: h.title || formatTabTitle(h.url),
+      url: h.url,
+      icon: getTabFaviconUrl(h.url)
+    });
+  }
+
+  if (slugQuery.length >= 2) {
+    for (const g of getAllAutocompleteGames()) {
+      if (out.length >= 7) break;
+      if (!g || !g.name || !g.url) continue;
+      const wu = formatGameWavedUrl(g.name);
+      if (seen.has(wu)) continue;
+      const gName = g.name.toLowerCase();
+      if (gName.includes(q) || wu.slice(8).includes(slugQuery)) {
+        seen.add(wu);
+        out.push({ type: "game", title: g.name, url: wu, icon: resolveGameAssetUrl(g.cover) });
+      }
+    }
+  }
+
+  return out;
+}
+
+function hideAutocomplete() {
+  if (acDropdownEl) acDropdownEl.hidden = true;
+  acItems = [];
+  acSelectedIdx = -1;
+}
+
+function positionAutocomplete(inputEl) {
+  if (!acDropdownEl || !inputEl) return;
+  const anchor = inputEl.closest(".input-wrapper, .toolbar-input-wrapper") || inputEl;
+  const rect = anchor.getBoundingClientRect();
+  acDropdownEl.style.left = Math.max(8, Math.round(rect.left)) + "px";
+  acDropdownEl.style.top = Math.round(rect.bottom + 8) + "px";
+  acDropdownEl.style.width = Math.min(Math.round(rect.width), window.innerWidth - 16) + "px";
+}
+
+function selectAutocompleteItem(item) {
+  if (!item) return;
+  const fromHome = acActiveFromHome;
+  hideAutocomplete();
+  if (acActiveInput) acActiveInput.blur();
+  if (fromHome && !/^waved:\/\//i.test(item.url)) {
+    activeTabId = null;
+  }
+  navigate(item.url, isFullscreen, true);
+}
+
+function renderAutocomplete(inputEl, fromHome) {
+  if (!acDropdownEl || !inputEl) return;
+  acActiveInput = inputEl;
+  acActiveFromHome = Boolean(fromHome);
+  acItems = buildAutocompleteItems(inputEl.value);
+  acSelectedIdx = -1;
+  if (!acItems.length) {
+    hideAutocomplete();
+    return;
+  }
+  positionAutocomplete(inputEl);
+  acDropdownEl.innerHTML = "";
+  acItems.forEach((item, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ac-item";
+    btn.dataset.idx = String(idx);
+
+    if (item.icon) {
+      const img = document.createElement("img");
+      img.className = "ac-icon";
+      img.src = item.icon;
+      img.alt = "";
+      img.onerror = () => {
+        const fb = document.createElement("span");
+        fb.className = "ac-icon-fallback";
+        fb.textContent = item.type === "game" ? "G" : "\u25CF";
+        img.replaceWith(fb);
+      };
+      btn.appendChild(img);
+    } else {
+      const fb = document.createElement("span");
+      fb.className = "ac-icon-fallback";
+      fb.textContent = item.type === "game" ? "G" : "\u25CF";
+      btn.appendChild(fb);
+    }
+
+    const body = document.createElement("div");
+    body.className = "ac-body";
+    const tEl = document.createElement("div");
+    tEl.className = "ac-title";
+    tEl.textContent = item.title;
+    const uEl = document.createElement("div");
+    uEl.className = "ac-url";
+    uEl.textContent = item.url;
+    body.append(tEl, uEl);
+
+    const tag = document.createElement("span");
+    tag.className = "ac-tag" + (item.type === "game" ? " game" : "");
+    tag.textContent = item.type === "game" ? "Game" : "Recent";
+
+    btn.append(body, tag);
+    btn.addEventListener("mousedown", (ev) => {
+      ev.preventDefault();
+      selectAutocompleteItem(item);
+    });
+    acDropdownEl.appendChild(btn);
+  });
+  acDropdownEl.hidden = false;
+}
+
+function updateAutocompleteHighlight() {
+  if (!acDropdownEl) return;
+  acDropdownEl.querySelectorAll(".ac-item").forEach((el, idx) => {
+    el.classList.toggle("selected", idx === acSelectedIdx);
+  });
+}
+
+function attachAutocomplete(inputEl, fromHome) {
+  if (!inputEl) return;
+  inputEl.addEventListener("focus", () => renderAutocomplete(inputEl, fromHome));
+  inputEl.addEventListener("input", () => renderAutocomplete(inputEl, fromHome));
+  inputEl.addEventListener("blur", () => {
+    setTimeout(hideAutocomplete, 120);
+  });
+  inputEl.addEventListener("keydown", (e) => {
+    if (!acDropdownEl || acDropdownEl.hidden || !acItems.length) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      acSelectedIdx = (acSelectedIdx + 1) % acItems.length;
+      updateAutocompleteHighlight();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      acSelectedIdx = acSelectedIdx <= 0 ? acItems.length - 1 : acSelectedIdx - 1;
+      updateAutocompleteHighlight();
+    } else if (e.key === "Escape") {
+      hideAutocomplete();
+    } else if (e.key === "Enter" && acSelectedIdx >= 0 && acItems[acSelectedIdx]) {
+      e.preventDefault();
+      e.stopPropagation();
+      selectAutocompleteItem(acItems[acSelectedIdx]);
+    }
+  });
+}
+
+attachAutocomplete(homeAddress, true);
+attachAutocomplete(addressInput, false);
+attachAutocomplete(newtabAddressEl, false);
+window.addEventListener("resize", () => {
+  if (acDropdownEl && !acDropdownEl.hidden && acActiveInput) positionAutocomplete(acActiveInput);
+});
+
+if (btnClearHistory) {
+  btnClearHistory.addEventListener("click", () => {
+    wavedHistory = [];
+    saveHistory();
+    refreshHistoryMeta();
+    btnClearHistory.textContent = "Cleared!";
+    setTimeout(() => { btnClearHistory.textContent = "Clear"; }, 1400);
+  });
+}
+refreshHistoryMeta();
 
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", handleInitialRoute);
