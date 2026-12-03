@@ -362,14 +362,18 @@ body {
 
 .games-heading {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  font-size: 1.05rem;
-  font-weight: 700;
+  align-items: center;
+  gap: 0.55rem;
   line-height: 1;
-  letter-spacing: -0.02em;
   color: var(--text-primary);
   margin-right: 0.25rem;
+}
+
+.games-title {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-primary);
+  line-height: 1;
 }
 
 .games-count {
@@ -383,9 +387,10 @@ body {
   filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.45));
 }
 
+.games-title svg,
 .games-count svg {
   display: block;
-  height: 0.72em;
+  height: 0.85rem;
   width: auto;
   shape-rendering: crispEdges;
 }
@@ -6559,7 +6564,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           </svg>
         </button>
         <div class="games-heading">
-          <span>Games</span>
+          <span id="games-title" class="games-title" aria-label="Games"></span>
           <span id="games-count" class="games-count"></span>
         </div>
         <div class="games-search-wrap">
@@ -7193,7 +7198,7 @@ function fetchGameHtmlFast(game) {
   return p;
 }
 
-const PIXEL_DIGITS = {
+const PIXEL_GLYPHS = {
   "0": ["111", "101", "101", "101", "111"],
   "1": ["010", "110", "010", "010", "111"],
   "2": ["111", "001", "111", "100", "111"],
@@ -7203,27 +7208,36 @@ const PIXEL_DIGITS = {
   "6": ["111", "100", "111", "101", "111"],
   "7": ["111", "001", "001", "010", "010"],
   "8": ["111", "101", "111", "101", "111"],
-  "9": ["111", "101", "111", "001", "111"]
+  "9": ["111", "101", "111", "001", "111"],
+  "G": ["0111", "1000", "1011", "1001", "0111"],
+  "A": ["0110", "1001", "1111", "1001", "1001"],
+  "M": ["10001", "11011", "10101", "10001", "10001"],
+  "E": ["1111", "1000", "1110", "1000", "1111"],
+  "S": ["0111", "1000", "0110", "0001", "1110"]
 };
 
-function renderPixelCount(el, num) {
+function renderPixelText(el, text) {
   if (!el) return;
-  const s = String(num);
-  el.setAttribute("aria-label", s);
-  const w = Math.max(3, s.length * 4 - 1);
+  const s = String(text).toUpperCase();
+  el.setAttribute("aria-label", String(text));
+  let ox = 0;
   let rects = "";
   for (let i = 0; i < s.length; i++) {
-    const g = PIXEL_DIGITS[s[i]];
-    if (!g) continue;
-    const ox = i * 4;
+    const g = PIXEL_GLYPHS[s[i]];
+    if (!g) { ox += 2; continue; }
+    const gw = g[0].length;
     for (let y = 0; y < 5; y++) {
-      for (let x = 0; x < 3; x++) {
+      for (let x = 0; x < gw; x++) {
         if (g[y][x] === "1") rects += `<rect x="${ox + x}" y="${y}" width="1" height="1" fill="currentColor"/>`;
       }
     }
+    ox += gw + 1;
   }
+  const w = Math.max(3, ox - 1);
   el.innerHTML = `<svg viewBox="0 0 ${w} 5" aria-hidden="true">${rects}</svg>`;
 }
+
+renderPixelText($("games-title"), "GAMES");
 
 function renderGamesGrid() {
   if (!gamesGridEl) return;
@@ -7232,7 +7246,7 @@ function renderGamesGrid() {
     ? gamesList.filter((g) => String(g.name || "").toLowerCase().includes(query))
     : gamesList;
 
-  renderPixelCount(gamesCountEl, filtered.length);
+  renderPixelText(gamesCountEl, filtered.length);
   gamesGridEl.innerHTML = "";
 
   if (!filtered.length) {
