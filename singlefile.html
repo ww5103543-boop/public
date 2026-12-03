@@ -9585,8 +9585,8 @@ try {
 window.__WAVED_ADBLOCK_ON = adblockEnabled;
 window.__WAVED_SEARCH_ENGINE = searchEngineChoice;
 
-function formatWispLabel(index) {
-  return `Wisp ${index + 1}`;
+function formatWispHost(u) {
+  try { return new URL(u).hostname; } catch { return u; }
 }
 
 function refreshWispPill() {
@@ -9610,20 +9610,26 @@ function renderWispList() {
   const st = window.__wavedStandalone?.getWispStats?.();
   if (!st) return;
   const activeLow = String(st.active || "").toLowerCase();
+  const latencies = st.latencies || {};
+  const rank = (u) => {
+    const ms = latencies[u.toLowerCase()];
+    if (typeof ms === "number" && ms > 0) return ms;
+    if (typeof ms === "number") return 1e9;
+    return 5e8;
+  };
+  const sortedPool = (st.pool || []).slice().sort((a, b) => rank(a) - rank(b));
   wispListEl.innerHTML = "";
-  const pool = st.pool || [];
-  for (let i = 0; i < pool.length; i++) {
-    const url = pool[i];
+  for (const url of sortedPool) {
     const row = document.createElement("button");
     row.type = "button";
     const isAct = url.toLowerCase() === activeLow;
     row.className = "wisp-row" + (isAct ? " active" : "");
 
-    const ms = st.latencies ? st.latencies[url.toLowerCase()] : undefined;
+    const ms = latencies[url.toLowerCase()];
 
     const host = document.createElement("span");
     host.className = "wisp-row-host";
-    host.textContent = formatWispLabel(i);
+    host.textContent = formatWispHost(url);
 
     const ping = document.createElement("span");
     ping.className = "wisp-row-ms";
