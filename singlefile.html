@@ -580,10 +580,11 @@ body {
 }
 
 #tab-sidebar {
-  width: 205px;
+  width: 54px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
+  align-items: center;
   background: rgba(15, 19, 28, 0.78);
   backdrop-filter: blur(22px) saturate(160%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
@@ -602,86 +603,98 @@ body {
 }
 
 .sidebar-head {
+  width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0.5rem 0.65rem;
+  justify-content: center;
+  padding: 0.45rem 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   flex-shrink: 0;
 }
 
-.sidebar-label {
-  font-size: 0.76rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-secondary);
-}
-
 .tab-list {
   flex: 1;
+  width: 100%;
   overflow-y: auto;
-  padding: 0.45rem;
+  overflow-x: hidden;
+  padding: 0.45rem 0;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 .tab-item {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.55rem;
-  border-radius: 8px;
+  justify-content: center;
+  border-radius: 10px;
   border: 1px solid transparent;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.04);
   color: var(--text-secondary);
-  font-size: 0.8rem;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-  min-width: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
 .tab-item:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.1);
   color: var(--text-primary);
 }
 
 .tab-item.active {
-  background: rgba(138, 180, 248, 0.16);
-  border-color: rgba(138, 180, 248, 0.38);
+  background: rgba(138, 180, 248, 0.18);
+  border-color: rgba(138, 180, 248, 0.45);
   color: var(--text-primary);
 }
 
-.tab-title {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.tab-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  object-fit: contain;
+  display: block;
+}
+
+.tab-fallback {
+  width: 18px;
+  height: 18px;
+  display: block;
+  opacity: 0.85;
 }
 
 .tab-close {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
-  color: inherit;
-  opacity: 0.65;
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 16px;
+  height: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  background: rgba(15, 19, 28, 0.92);
+  color: #f8fafc;
+  opacity: 0;
+  pointer-events: none;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.9rem;
+  font-size: 0.72rem;
   line-height: 1;
   padding: 0;
+  transition: opacity 0.12s ease, background-color 0.12s ease;
+}
+
+.tab-item:hover .tab-close {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .tab-close:hover {
-  opacity: 1;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(239, 68, 68, 0.85);
 }
 
 #frame-stage {
@@ -7104,7 +7117,6 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       <div id="browser-workspace">
         <aside id="tab-sidebar">
           <div class="sidebar-head">
-            <span class="sidebar-label">Tabs</span>
             <button type="button" id="btn-new-tab" class="nav-btn" title="New Tab" aria-label="New Tab">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -8235,17 +8247,62 @@ function formatTabTitle(u) {
   }
 }
 
+function getTabFaviconUrl(u) {
+  try {
+    const host = new URL(u).hostname;
+    if (!host) return "";
+    return "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(host) + "&sz=64";
+  } catch {
+    return "";
+  }
+}
+
+function makeTabFallbackIcon() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("class", "tab-fallback");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.9");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  const c = document.createElementNS(ns, "circle");
+  c.setAttribute("cx", "12");
+  c.setAttribute("cy", "12");
+  c.setAttribute("r", "9");
+  const l = document.createElementNS(ns, "line");
+  l.setAttribute("x1", "3");
+  l.setAttribute("y1", "12");
+  l.setAttribute("x2", "21");
+  l.setAttribute("y2", "12");
+  const p = document.createElementNS(ns, "path");
+  p.setAttribute("d", "M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18");
+  svg.append(c, l, p);
+  return svg;
+}
+
 function renderTabs() {
   if (!tabListEl) return;
   tabListEl.innerHTML = "";
   for (const t of browserTabs) {
     const row = document.createElement("div");
     row.className = "tab-item" + (t.id === activeTabId ? " active" : "");
-    row.title = t.url || "New Tab";
+    row.title = t.title || formatTabTitle(t.url);
 
-    const titleSpan = document.createElement("span");
-    titleSpan.className = "tab-title";
-    titleSpan.textContent = t.title || formatTabTitle(t.url);
+    const favUrl = getTabFaviconUrl(t.url);
+    if (favUrl) {
+      const img = document.createElement("img");
+      img.className = "tab-icon";
+      img.src = favUrl;
+      img.alt = "";
+      img.onerror = () => {
+        img.replaceWith(makeTabFallbackIcon());
+      };
+      row.appendChild(img);
+    } else {
+      row.appendChild(makeTabFallbackIcon());
+    }
 
     const closeBtn = document.createElement("button");
     closeBtn.type = "button";
@@ -8258,7 +8315,13 @@ function renderTabs() {
     });
 
     row.addEventListener("click", () => switchTab(t.id));
-    row.append(titleSpan, closeBtn);
+    row.addEventListener("auxclick", (ev) => {
+      if (ev.button === 1) {
+        ev.preventDefault();
+        closeTab(t.id);
+      }
+    });
+    row.appendChild(closeBtn);
     tabListEl.appendChild(row);
   }
 }
