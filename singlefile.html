@@ -652,10 +652,10 @@ body {
 }
 
 .tab-icon {
-  width: 20px;
-  height: 20px;
-  border-radius: 4px;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  object-fit: cover;
   display: block;
 }
 
@@ -821,25 +821,6 @@ body {
   background: rgba(255, 255, 255, 0.15);
 }
 
-.wisp-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #4ade80;
-  box-shadow: 0 0 6px rgba(74, 222, 128, 0.65);
-  flex-shrink: 0;
-}
-
-.wisp-dot.slow {
-  background: #fbbf24;
-  box-shadow: 0 0 6px rgba(251, 191, 36, 0.6);
-}
-
-.wisp-dot.down {
-  background: #f87171;
-  box-shadow: 0 0 6px rgba(248, 113, 113, 0.6);
-}
-
 #wisp-popover {
   position: fixed;
   top: 56px;
@@ -861,6 +842,8 @@ body {
   flex-direction: column;
   gap: 0.32rem;
   margin: 0.5rem 0 0.65rem;
+  max-height: 240px;
+  overflow-y: auto;
 }
 
 .wisp-row {
@@ -1335,18 +1318,28 @@ function loadScriptAsync(src, fallbackUrl) {
 
 const __wavedXorDec = (arr) => String.fromCharCode(...arr.map((b) => b ^ 87));
 window.__WAVED_WISP_URLS = [
-  __wavedXorDec([32,36,36,109,120,120,54,57,34,37,54,121,39,37,56,120]),
+  __wavedXorDec([32,36,36,109,120,120,32,62,36,39,121,54,57,61,56,58,56,34,36,121,32,56,37,60,50,37,36,121,51,50,33,120]),
+  __wavedXorDec([32,36,36,109,120,120,59,34,57,54,54,37,121,56,37,48,120,32,62,36,39,120]),
+  __wavedXorDec([32,36,36,109,120,120,33,50,59,54,122,32,62,36,39,121,56,57,37,50,57,51,50,37,121,52,56,58,120]),
   __wavedXorDec([32,36,36,109,120,120,32,62,36,39,121,58,50,37,52,34,37,46,32,56,37,60,121,36,63,56,39,120]),
+  __wavedXorDec([32,36,36,109,120,120,54,57,34,37,54,121,39,37,56,120]),
+  __wavedXorDec([32,36,36,109,120,120,59,62,57,34,47,56,57,35,54,53,122,57,50,35,121,49,59,46,121,51,50,33,120,32,62,36,39,120]),
+  __wavedXorDec([32,36,36,109,120,120,98,98,48,58,36,121,52,56,58,120,32,62,36,39,120]),
+  __wavedXorDec([32,36,36,109,120,120,52,62,33,62,59,121,38,34,54,37,35,62,57,54,59,121,58,50,120,32,62,36,39,120]),
+  __wavedXorDec([32,36,36,109,120,120,32,62,36,39,121,49,37,50,50,32,62,36,39,121,56,37,48,120]),
+  __wavedXorDec([32,36,36,109,120,120,32,62,36,39,121,32,50,53,58,52,121,47,46,45,120]),
+  __wavedXorDec([32,36,36,109,120,120,34,36,122,50,54,36,35,121,32,62,36,39,121,38,102,100,47,121,52,56,58,120]),
+  __wavedXorDec([32,36,36,109,120,120,36,35,34,51,46,32,56,37,60,54,57,51,58,56,37,50,121,34,60,120,32,62,36,39,120]),
+  __wavedXorDec([32,36,36,109,120,120,63,56,59,46,32,62,36,39,121,49,37,54,52,62,35,121,54,59,120]),
   __wavedXorDec([32,36,36,109,120,120,32,62,36,39,121,35,50,37,53,62,34,58,56,57,121,35,56,39,120,32,62,36,39,120]),
   __wavedXorDec([32,36,36,109,120,120,48,56,62,57,35,56,36,39,54,52,50,121,54,39,39,120,32,62,36,39,120]),
-  __wavedXorDec([32,36,36,109,120,120,32,62,36,39,121,32,54,33,50,51,121,36,62,35,50,120]),
 ];
 window.__WAVED_WISP_URL = window.__WAVED_WISP_URLS[0];
 try {
   if (document.head) {
     const pc = document.createElement("link");
     pc.rel = "preconnect";
-    pc.href = __wavedXorDec([63,35,35,39,36,109,120,120,54,57,34,37,54,121,39,37,56]);
+    pc.href = __wavedXorDec([63,35,35,39,36,109,120,120,32,62,36,39,121,54,57,61,56,58,56,34,36,121,32,56,37,60,50,37,36,121,51,50,33]);
     pc.crossOrigin = "anonymous";
     document.head.appendChild(pc);
   }
@@ -1589,11 +1582,21 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
 
   const _wdec = (arr) => String.fromCharCode(...arr.map((b) => b ^ 87));
   const DEFAULT_WISP_URLS = [
-    _wdec([32,36,36,109,120,120,54,57,34,37,54,121,39,37,56,120]),
+    _wdec([32,36,36,109,120,120,32,62,36,39,121,54,57,61,56,58,56,34,36,121,32,56,37,60,50,37,36,121,51,50,33,120]),
+    _wdec([32,36,36,109,120,120,59,34,57,54,54,37,121,56,37,48,120,32,62,36,39,120]),
+    _wdec([32,36,36,109,120,120,33,50,59,54,122,32,62,36,39,121,56,57,37,50,57,51,50,37,121,52,56,58,120]),
     _wdec([32,36,36,109,120,120,32,62,36,39,121,58,50,37,52,34,37,46,32,56,37,60,121,36,63,56,39,120]),
+    _wdec([32,36,36,109,120,120,54,57,34,37,54,121,39,37,56,120]),
+    _wdec([32,36,36,109,120,120,59,62,57,34,47,56,57,35,54,53,122,57,50,35,121,49,59,46,121,51,50,33,120,32,62,36,39,120]),
+    _wdec([32,36,36,109,120,120,98,98,48,58,36,121,52,56,58,120,32,62,36,39,120]),
+    _wdec([32,36,36,109,120,120,52,62,33,62,59,121,38,34,54,37,35,62,57,54,59,121,58,50,120,32,62,36,39,120]),
+    _wdec([32,36,36,109,120,120,32,62,36,39,121,49,37,50,50,32,62,36,39,121,56,37,48,120]),
+    _wdec([32,36,36,109,120,120,32,62,36,39,121,32,50,53,58,52,121,47,46,45,120]),
+    _wdec([32,36,36,109,120,120,34,36,122,50,54,36,35,121,32,62,36,39,121,38,102,100,47,121,52,56,58,120]),
+    _wdec([32,36,36,109,120,120,36,35,34,51,46,32,56,37,60,54,57,51,58,56,37,50,121,34,60,120,32,62,36,39,120]),
+    _wdec([32,36,36,109,120,120,63,56,59,46,32,62,36,39,121,49,37,54,52,62,35,121,54,59,120]),
     _wdec([32,36,36,109,120,120,32,62,36,39,121,35,50,37,53,62,34,58,56,57,121,35,56,39,120,32,62,36,39,120]),
     _wdec([32,36,36,109,120,120,48,56,62,57,35,56,36,39,54,52,50,121,54,39,39,120,32,62,36,39,120]),
-    _wdec([32,36,36,109,120,120,32,62,36,39,121,32,54,33,50,51,121,36,62,35,50,120]),
   ];
   const DEFAULT_WISP_URL = DEFAULT_WISP_URLS[0];
   const WISP_COOLDOWN_MS = 60000;
@@ -7094,7 +7097,6 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
 
         <div class="window-controls">
           <button type="button" id="btn-wisp-pill" title="Wisp Server" aria-label="Wisp Server" hidden>
-            <span id="wisp-pill-dot" class="wisp-dot"></span>
             <span id="wisp-pill-text">Wisp</span>
           </button>
           <button type="button" id="btn-toolbar-settings" class="nav-btn" title="Settings" aria-label="Settings">
@@ -8483,7 +8485,6 @@ const btnToolbarSettings = $("btn-toolbar-settings");
 const btnSettingsClose = $("btn-settings-close");
 const toggleWispPopupBtn = $("toggle-wisp-popup");
 const btnWispPill = $("btn-wisp-pill");
-const wispPillDot = $("wisp-pill-dot");
 const wispPillText = $("wisp-pill-text");
 const wispPopoverEl = $("wisp-popover");
 const wispListEl = $("wisp-list");
@@ -8514,9 +8515,6 @@ function refreshWispPill() {
   if (wispPillText) {
     wispPillText.textContent = typeof ms === "number" && ms > 0 ? `${ms}ms` : "Wisp";
   }
-  if (wispPillDot) {
-    wispPillDot.className = "wisp-dot" + (ms === -1 ? " down" : (ms > 500 ? " slow" : ""));
-  }
 }
 
 function renderWispList() {
@@ -8532,8 +8530,6 @@ function renderWispList() {
     row.className = "wisp-row" + (isAct ? " active" : "");
 
     const ms = st.latencies ? st.latencies[url.toLowerCase()] : undefined;
-    const dot = document.createElement("span");
-    dot.className = "wisp-dot" + (ms === -1 ? " down" : (ms > 500 ? " slow" : ""));
 
     const host = document.createElement("span");
     host.className = "wisp-row-host";
@@ -8543,7 +8539,7 @@ function renderWispList() {
     ping.className = "wisp-row-ms";
     ping.textContent = typeof ms === "number" ? (ms > 0 ? `${ms}ms` : "offline") : "...";
 
-    row.append(dot, host, ping);
+    row.append(host, ping);
     row.addEventListener("click", () => {
       window.__wavedStandalone?.setWispUrl?.(url);
       refreshWispPill();
