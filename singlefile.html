@@ -560,7 +560,8 @@ body {
 }
 
 #session-modal,
-#settings-modal {
+#settings-modal,
+#shortcut-modal {
   position: fixed;
   inset: 0;
   z-index: 60;
@@ -759,7 +760,141 @@ body {
   text-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
 }
 
-#settings-modal .session-card {
+.newtab-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.shortcut-tile {
+  position: relative;
+  width: 82px;
+  padding: 0.65rem 0.45rem 0.55rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(18, 22, 34, 0.52);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 8px 22px rgba(0, 0, 0, 0.35);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.42rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.shortcut-tile:hover {
+  transform: translateY(-2px);
+  background: rgba(28, 35, 52, 0.68);
+  border-color: rgba(147, 197, 253, 0.45);
+}
+
+.shortcut-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  object-fit: cover;
+  display: block;
+}
+
+.shortcut-icon-fallback {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.shortcut-label {
+  width: 100%;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(248, 250, 252, 0.9);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shortcut-del {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(15, 19, 28, 0.92);
+  color: #f8fafc;
+  font-size: 0.74rem;
+  line-height: 1;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease, background-color 0.12s ease;
+}
+
+.shortcut-tile:hover .shortcut-del {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.shortcut-del:hover {
+  background: rgba(239, 68, 68, 0.88);
+}
+
+.shortcut-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.35rem;
+}
+
+.shortcut-input {
+  width: 100%;
+  padding: 0.58rem 0.78rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 13, 22, 0.45);
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.shortcut-input:focus {
+  border-color: rgba(147, 197, 253, 0.75);
+  background: rgba(10, 13, 22, 0.65);
+}
+
+.shortcut-input::placeholder {
+  color: rgba(248, 250, 252, 0.45);
+}
+
+.shortcut-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.15rem;
+}
+
+#settings-modal .session-card,
+#shortcut-modal .session-card {
   width: min(390px, calc(100vw - 28px));
   min-width: 0;
   max-width: 390px;
@@ -7622,6 +7757,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                   </button>
                 </div>
               </form>
+              <div id="newtab-shortcuts" class="newtab-shortcuts"></div>
             </div>
           </div>
         </div>
@@ -7680,6 +7816,28 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             </div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <div id="shortcut-modal" hidden>
+      <div class="session-card">
+        <div class="session-head">
+          <div class="session-title">Add Quick Go-To</div>
+          <button type="button" id="btn-shortcut-close" class="nav-btn" title="Close" aria-label="Close">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <form id="shortcut-form" class="shortcut-form" autocomplete="off">
+          <input id="shortcut-url-input" class="shortcut-input" type="text" placeholder="URL (e.g. youtube.com or waved://balatro)" spellcheck="false" required />
+          <input id="shortcut-name-input" class="shortcut-input" type="text" placeholder="Name (optional)" spellcheck="false" />
+          <div class="shortcut-actions">
+            <button type="button" id="btn-shortcut-cancel" class="session-btn">Cancel</button>
+            <button type="submit" class="session-btn" style="background:rgba(138,180,248,0.28);border-color:rgba(147,197,253,0.55);">Add</button>
+          </div>
+        </form>
       </div>
     </div>
 
@@ -9634,6 +9792,151 @@ attachAutocomplete(newtabAddressEl);
 window.addEventListener("resize", () => {
   if (acDropdownEl && !acDropdownEl.hidden && acActiveInput) positionAutocomplete(acActiveInput);
 }, { passive: true });
+
+const SHORTCUTS_KEY = "waved_shortcuts_v1";
+const newtabShortcutsEl = $("newtab-shortcuts");
+const shortcutModalEl = $("shortcut-modal");
+const shortcutFormEl = $("shortcut-form");
+const shortcutUrlInput = $("shortcut-url-input");
+const shortcutNameInput = $("shortcut-name-input");
+const btnShortcutClose = $("btn-shortcut-close");
+const btnShortcutCancel = $("btn-shortcut-cancel");
+
+let wavedShortcuts = [];
+try {
+  const savedSc = JSON.parse(localStorage.getItem(SHORTCUTS_KEY) || "[]");
+  if (Array.isArray(savedSc)) wavedShortcuts = savedSc.filter((s) => s && s.url);
+} catch {}
+
+function saveShortcuts() {
+  try { localStorage.setItem(SHORTCUTS_KEY, JSON.stringify(wavedShortcuts)); } catch {}
+}
+
+function normalizeShortcutUrl(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  if (/^waved:\/\//i.test(s)) return "waved://" + s.slice(8).toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (/^https?:\/\//i.test(s)) return s;
+  return "https://" + s;
+}
+
+function defaultShortcutName(url) {
+  if (/^waved:\/\//i.test(url)) {
+    const slug = url.slice(8);
+    const match = getAutocompleteGameIndex().find((g) => g.slug === slug);
+    if (match) return match.title;
+    return slug ? slug.charAt(0).toUpperCase() + slug.slice(1) : "Game";
+  }
+  const host = formatTabTitle(url);
+  const base = host.split(".")[0] || host;
+  return base ? base.charAt(0).toUpperCase() + base.slice(1) : url;
+}
+
+function getShortcutIcon(url) {
+  if (/^waved:\/\//i.test(url)) {
+    const slug = url.slice(8);
+    const match = getAutocompleteGameIndex().find((g) => g.slug === slug);
+    return match ? match.icon : "";
+  }
+  return getTabFaviconUrl(url);
+}
+
+function openShortcutModal() {
+  if (!shortcutModalEl) return;
+  if (shortcutUrlInput) shortcutUrlInput.value = "";
+  if (shortcutNameInput) shortcutNameInput.value = "";
+  shortcutModalEl.hidden = false;
+  if (shortcutUrlInput) shortcutUrlInput.focus();
+}
+
+function closeShortcutModal() {
+  if (shortcutModalEl) shortcutModalEl.hidden = true;
+}
+
+function renderNewTabShortcuts() {
+  if (!newtabShortcutsEl) return;
+  const frag = document.createDocumentFragment();
+  wavedShortcuts.forEach((sc, idx) => {
+    const tile = document.createElement("div");
+    tile.className = "shortcut-tile";
+    tile.title = sc.url;
+    tile.addEventListener("click", () => {
+      navigate(sc.url, isFullscreen, true);
+    });
+
+    const iconUrl = getShortcutIcon(sc.url);
+    if (iconUrl) {
+      const img = document.createElement("img");
+      img.className = "shortcut-icon";
+      img.src = iconUrl;
+      img.alt = "";
+      img.onerror = () => {
+        const fb = document.createElement("span");
+        fb.className = "shortcut-icon-fallback";
+        fb.textContent = (sc.name || "?").charAt(0).toUpperCase();
+        img.replaceWith(fb);
+      };
+      tile.appendChild(img);
+    } else {
+      const fb = document.createElement("span");
+      fb.className = "shortcut-icon-fallback";
+      fb.textContent = (sc.name || "?").charAt(0).toUpperCase();
+      tile.appendChild(fb);
+    }
+
+    const lbl = document.createElement("span");
+    lbl.className = "shortcut-label";
+    lbl.textContent = sc.name || defaultShortcutName(sc.url);
+    tile.appendChild(lbl);
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "shortcut-del";
+    del.textContent = "\u00D7";
+    del.title = "Remove";
+    del.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      wavedShortcuts.splice(idx, 1);
+      saveShortcuts();
+      renderNewTabShortcuts();
+    });
+    tile.appendChild(del);
+    frag.appendChild(tile);
+  });
+
+  const addTile = document.createElement("button");
+  addTile.type = "button";
+  addTile.className = "shortcut-tile";
+  addTile.title = "Add Quick Go-To";
+  addTile.innerHTML = '<span class="shortcut-icon-fallback">+</span><span class="shortcut-label">Add</span>';
+  addTile.addEventListener("click", openShortcutModal);
+  frag.appendChild(addTile);
+
+  newtabShortcutsEl.innerHTML = "";
+  newtabShortcutsEl.appendChild(frag);
+}
+
+if (btnShortcutClose) btnShortcutClose.addEventListener("click", closeShortcutModal);
+if (btnShortcutCancel) btnShortcutCancel.addEventListener("click", closeShortcutModal);
+if (shortcutModalEl) {
+  shortcutModalEl.addEventListener("click", (e) => {
+    if (e.target === shortcutModalEl) closeShortcutModal();
+  });
+}
+if (shortcutFormEl) {
+  shortcutFormEl.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const url = normalizeShortcutUrl(shortcutUrlInput ? shortcutUrlInput.value : "");
+    if (!url) return;
+    const rawName = shortcutNameInput ? shortcutNameInput.value.trim() : "";
+    const name = rawName || defaultShortcutName(url);
+    wavedShortcuts.push({ url, name });
+    saveShortcuts();
+    renderNewTabShortcuts();
+    closeShortcutModal();
+  });
+}
+renderNewTabShortcuts();
 
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", handleInitialRoute);
