@@ -7832,6 +7832,25 @@ btnForward.addEventListener("click", () => {
 });
 
 btnReload.addEventListener("click", () => {
+  const activeTab = typeof browserTabs !== "undefined" ? browserTabs.find((t) => t.id === activeTabId) : null;
+  if (activeTab && activeTab.isGame && activeTab.frameEl) {
+    startProgress();
+    if (activeTab.inPlayer || !activeTab.gameHtml) {
+      activeTab.frameEl.src = activeTab.gameUrl;
+    } else {
+      const d = activeTab.frameEl.contentDocument;
+      if (d) {
+        d.open();
+        d.write(activeTab.gameHtml);
+        d.close();
+      } else {
+        activeTab.frameEl.srcdoc = activeTab.gameHtml;
+      }
+      finishProgress();
+    }
+    try { activeTab.frameEl.focus(); activeTab.frameEl.contentWindow?.focus(); } catch {}
+    return;
+  }
   startProgress();
   if (frame) {
     frame.reload();
@@ -8099,38 +8118,64 @@ async function launchGame(game) {
     window.open(game.url, "_blank", "noopener");
     return;
   }
-  currentGame = game;
-  currentGameHtml = "";
-  if (gamePlayerTitleEl) gamePlayerTitleEl.textContent = game.name || "Game";
-  if (gameFrameHostEl) gameFrameHostEl.innerHTML = "";
-  if (gamePlayerEl) gamePlayerEl.hidden = false;
+
+  const existing = browserTabs.find((t) => t.isGame && t.gameId === game.id);
+  if (existing) {
+    closeGamePlayer();
+    gamesReturnToBrowser = false;
+    if (gamesViewEl) gamesViewEl.hidden = true;
+    showBrowser();
+    switchTab(existing.id);
+    return;
+  }
 
   const targetUrl = resolveGameAssetUrl(game.url);
+  const iconUrl = resolveGameAssetUrl(game.cover);
+  const wavedUrl = formatGameWavedUrl(game.name);
+  const gf = document.createElement("iframe");
+  gf.title = game.name || "Game";
+  gf.allow = "autoplay *; fullscreen *; gamepad *; clipboard-read *; clipboard-write *";
+  gf.hidden = true;
+  gf.addEventListener("load", finishProgress);
+  if (frameStageEl) frameStageEl.insertBefore(gf, newtabPanelEl || null);
+
+  closeGamePlayer();
+  gamesReturnToBrowser = false;
+  if (gamesViewEl) gamesViewEl.hidden = true;
+  showBrowser();
+
+  const tab = {
+    id: tabSeq++,
+    isGame: true,
+    gameId: game.id,
+    url: "",
+    displayUrl: wavedUrl,
+    title: game.name || "Game",
+    icon: iconUrl,
+    gameUrl: targetUrl,
+    gameHtml: "",
+    inPlayer: Boolean(game.inPlayer),
+    frameEl: gf,
+    loaded: true
+  };
+  browserTabs.push(tab);
+  activeTabId = tab.id;
+  hideNewTabPanel();
+  showOnlyTabFrame(gf);
+  renderTabs();
+  addressInput.value = wavedUrl;
+  startProgress();
 
   if (game.inPlayer) {
-    currentGameHtml = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + (game.name || "Game") + '</title><style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000}iframe{position:fixed;inset:0;width:100vw;height:100vh;border:0;display:block;background:#000}</style></head><body><iframe src="' + targetUrl + '" allow="autoplay *; fullscreen *; gamepad *; clipboard-read *; clipboard-write *" allowfullscreen></iframe></body></html>';
-    const gf = document.createElement("iframe");
-    gf.allow = "autoplay *; fullscreen *; gamepad *; clipboard-read *; clipboard-write *";
     gf.src = targetUrl;
-    gameFrameHostEl.appendChild(gf);
     try { gf.focus(); } catch {}
     return;
   }
 
-  if (!gameHtmlCache.has(targetUrl) && gameFrameHostEl) {
-    gameFrameHostEl.innerHTML = '<div class="games-status">Loading ' + (game.name || "game") + '...</div>';
-  }
-
   try {
     const html = await fetchGameHtmlFast(game);
-    if (currentGame !== game) return;
-    currentGameHtml = html;
-    if (gameFrameHostEl) gameFrameHostEl.innerHTML = "";
-
-    const gf = document.createElement("iframe");
-    gf.allow = "autoplay *; fullscreen *; gamepad *; clipboard-read *; clipboard-write *";
-    gameFrameHostEl.appendChild(gf);
-
+    if (!browserTabs.includes(tab)) return;
+    tab.gameHtml = html;
     const doc = gf.contentDocument;
     if (doc) {
       doc.open();
@@ -8139,15 +8184,18 @@ async function launchGame(game) {
     } else {
       gf.srcdoc = html;
     }
-    try { gf.focus(); gf.contentWindow?.focus(); } catch {}
+    finishProgress();
+    if (activeTabId === tab.id) {
+      try { gf.focus(); gf.contentWindow?.focus(); } catch {}
+    }
   } catch (err) {
-    if (currentGame !== game) return;
-    if (gameFrameHostEl) {
-      gameFrameHostEl.innerHTML = "";
-      const msg = document.createElement("div");
-      msg.className = "games-status";
-      msg.textContent = "Failed to load " + (game.name || "game") + ": " + (err?.message || err);
-      gameFrameHostEl.appendChild(msg);
+    finishProgress();
+    if (!browserTabs.includes(tab)) return;
+    const doc = gf.contentDocument;
+    if (doc) {
+      doc.open();
+      doc.write('<!doctype html><html><body style="margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#0a0c10;color:#94a3b8;font-family:system-ui,sans-serif;font-size:15px;">Failed to load ' + String(game.name || "game").replace(/</g, "&lt;") + '</body></html>');
+      doc.close();
     }
   }
 }
