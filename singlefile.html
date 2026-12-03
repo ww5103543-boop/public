@@ -709,12 +709,17 @@ body {
   position: relative;
 }
 
-#frame-stage #frame {
-  flex: 1;
+#frame-stage iframe {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   border: 0;
   background: #0a0c10;
+}
+
+#frame-stage iframe[hidden] {
+  display: none;
 }
 
 #newtab-panel {
@@ -5977,24 +5982,43 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
   }
 
   let activeSession = null;
-  const activeSockets = new Map();
+  const sessionsByToken = new Map();
+  const sessionsByFrame = new WeakMap();
 
-  function cleanupSession() {
-    if (activeSession) {
-      if (activeSession.reqControllers) {
-        for (const ac of activeSession.reqControllers.values()) {
-          try { ac.abort(new Error("Session navigated")); } catch { }
-        }
-        activeSession.reqControllers.clear();
+  function teardownOneSession(sess) {
+    if (!sess) return;
+    if (sess.reqControllers) {
+      for (const ac of sess.reqControllers.values()) {
+        try { ac.abort(new Error("Session navigated")); } catch { }
       }
-      if (activeSession.port) {
-        try { activeSession.port.close(); } catch { }
+      sess.reqControllers.clear();
+    }
+    if (sess.sockets) {
+      for (const sock of sess.sockets.values()) {
+        try { if (sock && typeof sock.close === "function") sock.close(1000, "Navigate"); } catch { }
       }
+      sess.sockets.clear();
     }
-    for (const sock of activeSockets.values()) {
-      try { if (sock && typeof sock.close === "function") sock.close(1000, "Navigate"); } catch { }
+    if (sess.port) {
+      try { sess.port.close(); } catch { }
     }
-    activeSockets.clear();
+    sessionsByToken.delete(sess.token);
+    if (sess.frameEl && sessionsByFrame.get(sess.frameEl) === sess) {
+      sessionsByFrame.delete(sess.frameEl);
+    }
+    if (activeSession === sess) activeSession = null;
+  }
+
+  function cleanupSession(targetFrame) {
+    if (targetFrame) {
+      const existing = sessionsByFrame.get(targetFrame);
+      if (existing) teardownOneSession(existing);
+      return;
+    }
+    for (const sess of Array.from(sessionsByToken.values())) {
+      teardownOneSession(sess);
+    }
+    sessionsByToken.clear();
     activeSession = null;
   }
 
@@ -6412,7 +6436,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         if (opts.signal && opts.signal.aborted) {
           throw new DOMException("Aborted", "AbortError");
         }
-        if (sessToken && (!activeSession || activeSession.token !== sessToken)) {
+        if (sessToken && !sessionsByToken.has(sessToken)) {
           throw new Error("Request cancelled (page navigated)");
         }
         const runOnce = () => wispRequest(opts.url, {
@@ -6435,7 +6459,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             const u = new URL(opts.url);
             if (isIdempotent && /^rr\d+---sn-[a-z0-9-]+\.googlevideo\.com$/i.test(u.hostname) &&
               /error code (?:6|7|35|51|52|56|60)\b|hyper_util::|Hyper client:|Hyper:|IncompleteMessage|connection closed before message completed|Connect,|tls handshake|UnexpectedEof|resolve|connect|dns/i.test(errText) &&
-              (!sessToken || (activeSession && activeSession.token === sessToken))) {
+              (!sessToken || sessionsByToken.has(sessToken))) {
               u.hostname = "redirector.googlevideo.com";
               debugLog(`googlevideo node unreachable (${errText.slice(0, 60)}); retrying via ${u.hostname}`);
               return await wispRequest(u.href, {
@@ -6456,7 +6480,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           const isSafeApiPost = reqMethod === "POST" && /\/youtubei\/v1\/(?:browse|next|search|guide|player|reel\/reel_item_watch|reel\/reel_watch_sequence|updated_metadata|get_watch)|\/api\//i.test(String(opts.url || ""));
           const isTransientErr = /timed out|timeout|abort|Reset|SendRequest|ChannelClosed|Wisp|WebSocket|UnexpectedEof|Body read|Hyper:|IncompleteMessage|connection closed before message completed/i.test(errText);
           const canRetryDrop = isIdempotent || (isSafeApiPost && (!isLaneSocketHealthy(lane) || /Reset|SendRequest|ChannelClosed|Wisp|WebSocket|UnexpectedEof|Body read|Hyper:|IncompleteMessage|connection closed before message completed/i.test(errText)));
-          if (canRetryDrop && isTransientErr && (!opts.signal || !opts.signal.aborted) && (!sessToken || (activeSession && activeSession.token === sessToken))) {
+          if (canRetryDrop && isTransientErr && (!opts.signal || !opts.signal.aborted) && (!sessToken || sessionsByToken.has(sessToken))) {
             debugLog(`Retrying ${reqMethod} ${opts.url} after ${errText.slice(0, 60)}`);
             if (!isLaneSocketHealthy(lane)) await getWispTransport(lane).catch(() => { });
             return await runOnce();
@@ -6547,6 +6571,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     const hostPort = ch.port1;
     const guestPort = ch.port2;
     const activeReqControllers = new Map();
+    const sessionSockets = new Map();
 
     const sendFaviconFallback = (reqId, reqUrl) => {
       const pngAb = TRANSPARENT_PNG_BYTES.buffer.slice(
@@ -6567,7 +6592,8 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     };
 
     hostPort.onmessage = async (ev) => {
-      if (!activeSession || activeSession.token !== token) return;
+      const sess = sessionsByToken.get(token);
+      if (!sess) return;
       const msg = ev.data;
       if (!msg || typeof msg !== "object") return;
 
@@ -6601,7 +6627,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         const promise = wispRequest(msg.url, {
           method: "GET",
           headers: [["accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"]],
-          referrer: activeSession?.currentUrl || "",
+          referrer: sess.currentUrl || "",
           lane: "bulk",
           timeoutMs: 12000
         }).then((res) => {
@@ -6685,7 +6711,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             signal: reqAc.signal,
             token
           });
-          if (reqAc.signal.aborted || !activeSession || activeSession.token !== token) return;
+          if (reqAc.signal.aborted || !sessionsByToken.has(token)) return;
 
           if (entry.status >= 400) {
             if (isIdempotent && isFaviconUrl(msg.url)) {
@@ -6707,7 +6733,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
 
           postAssetResponse(hostPort, msg.id, entry);
         } catch (err) {
-          if (reqAc.signal.aborted || !activeSession || activeSession.token !== token) return;
+          if (reqAc.signal.aborted || !sessionsByToken.has(token)) return;
           if (isIdempotent && isFaviconUrl(msg.url)) {
             sendFaviconFallback(msg.id, msg.url);
             return;
@@ -6734,9 +6760,11 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           contentType: msg.contentType || ""
         });
       } else if (msg.type === "history" && msg.url) {
-        if (activeSession) activeSession.currentUrl = msg.url;
-        const addrEl = document.getElementById("address");
-        if (addrEl) addrEl.value = msg.url;
+        sess.currentUrl = msg.url;
+        if (!frameEl.hidden) {
+          const addrEl = document.getElementById("address");
+          if (addrEl) addrEl.value = msg.url;
+        }
         if (standaloneHistory[standaloneHistIdx] !== msg.url) {
           standaloneHistory.splice(standaloneHistIdx + 1);
           standaloneHistory.push(msg.url);
@@ -6755,7 +6783,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           const transport = await getWispTransport();
           const wsUrl = new URL(msg.url);
           const wsReqUrl = new URL(wsUrl.href.replace(/^ws/i, "http"));
-          const wsHeaders = normalizeRequestHeaders([], wsReqUrl, msg.referrer || activeSession.currentUrl || "", "GET", "always");
+          const wsHeaders = normalizeRequestHeaders([], wsReqUrl, msg.referrer || sess.currentUrl || "", "GET", "always");
           const pair = transport.connect(
             wsUrl,
             msg.protocols || [],
@@ -6770,53 +6798,52 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
               }
             },
             (code, reason) => {
-              activeSockets.delete(msg.id);
+              sessionSockets.delete(msg.id);
               hostPort.postMessage({ type: "ws-close", id: msg.id, code, reason });
             },
             () => {
-              activeSockets.delete(msg.id);
+              sessionSockets.delete(msg.id);
               hostPort.postMessage({ type: "ws-error", id: msg.id });
             }
           );
-          activeSockets.set(msg.id, { send: pair[0], close: pair[1] });
+          sessionSockets.set(msg.id, { send: pair[0], close: pair[1] });
         } catch {
           hostPort.postMessage({ type: "ws-error", id: msg.id });
         }
       } else if (msg.type === "ws-send") {
-        const sock = activeSockets.get(msg.id);
+        const sock = sessionSockets.get(msg.id);
         if (sock) sock.send(msg.data);
       } else if (msg.type === "ws-close") {
-        const sock = activeSockets.get(msg.id);
+        const sock = sessionSockets.get(msg.id);
         if (sock) {
-          activeSockets.delete(msg.id);
+          sessionSockets.delete(msg.id);
           sock.close(msg.code || 1000, msg.reason || "");
         }
       }
     };
 
-    return { hostPort, guestPort, reqControllers: activeReqControllers };
+    return { hostPort, guestPort, reqControllers: activeReqControllers, sockets: sessionSockets };
   }
 
   window.addEventListener("message", (ev) => {
-    if (!activeSession || !ev.data || ev.data.type !== "wisp-ready") return;
-    if (ev.data.token !== activeSession.token) return;
-    if (ev.source === activeSession.frameEl.contentWindow && !activeSession.portSent) {
-      activeSession.portSent = true;
+    if (!ev.data || ev.data.type !== "wisp-ready" || !ev.data.token) return;
+    const sess = sessionsByToken.get(ev.data.token);
+    if (!sess) return;
+    if (ev.source === sess.frameEl.contentWindow && !sess.portSent) {
+      sess.portSent = true;
       ev.source.postMessage({
         type: "wisp-port",
-        token: activeSession.token
-      }, "*", [activeSession.guestPort]);
+        token: sess.token
+      }, "*", [sess.guestPort]);
     }
   });
 
-  let activePageBlobUrl = null;
-
   async function writeHtmlIntoIframe(frameEl, htmlStr) {
     frameEl.removeAttribute("srcdoc");
-    const prevBlobUrl = activePageBlobUrl;
+    const prevBlobUrl = frameEl.__wavedBlobUrl || null;
     const blob = new Blob([htmlStr], { type: "text/html;charset=utf-8" });
     const nextBlobUrl = URL.createObjectURL(blob);
-    activePageBlobUrl = nextBlobUrl;
+    frameEl.__wavedBlobUrl = nextBlobUrl;
     frameEl.src = nextBlobUrl;
     if (prevBlobUrl) {
       setTimeout(() => {
@@ -6836,13 +6863,18 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       standaloneHistIdx = standaloneHistory.length - 1;
     }
 
-    const addrEl = document.getElementById("address");
-    if (addrEl) addrEl.value = cleanTarget;
+    if (!frameEl.hidden) {
+      const addrEl = document.getElementById("address");
+      if (addrEl) addrEl.value = cleanTarget;
+    }
 
-    cleanupSession();
+    cleanupSession(frameEl);
     const token = Math.random().toString(36).slice(2) + Date.now().toString(36);
-    const { hostPort, guestPort, reqControllers } = installSessionPortHandler(frameEl, token);
-    activeSession = { token, frameEl, port: hostPort, guestPort, reqControllers, portSent: false, currentUrl: cleanTarget };
+    const { hostPort, guestPort, reqControllers, sockets } = installSessionPortHandler(frameEl, token);
+    const sess = { token, frameEl, port: hostPort, guestPort, reqControllers, sockets, portSent: false, currentUrl: cleanTarget };
+    sessionsByToken.set(token, sess);
+    sessionsByFrame.set(frameEl, sess);
+    activeSession = sess;
 
     if (typeof window.startProgress === "function") window.startProgress();
     debugStatus(`Contacting ${cleanTarget} via ${getWispUrl()}...`);
@@ -6877,13 +6909,16 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         });
       }
 
-      if (!activeSession || activeSession.token !== token) return;
+      if (!sessionsByToken.has(token)) return;
       debugStatus(`${res.status} ${res.statusText || "OK"} - ${res.finalUrl} (${res.bodyBytes.byteLength} B)`);
 
       if (res.finalUrl && res.finalUrl !== cleanTarget) {
-        if (activeSession) activeSession.currentUrl = res.finalUrl;
+        sess.currentUrl = res.finalUrl;
         standaloneHistory[standaloneHistIdx] = res.finalUrl;
-        if (addrEl) addrEl.value = res.finalUrl;
+        if (!frameEl.hidden) {
+          const addrEl2 = document.getElementById("address");
+          if (addrEl2) addrEl2.value = res.finalUrl;
+        }
       }
 
       const contentType = getHeaderValue(res.headers, "content-type").toLowerCase();
@@ -6891,7 +6926,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         const html = new TextDecoder().decode(res.bodyBytes);
         debugLog("Preparing document + rewriting inline scripts...");
         const prepared = await prepareHtmlForDocument(html, res.finalUrl, token, /^https?:\/\//i.test(prevRef) ? prevRef : "");
-        if (!activeSession || activeSession.token !== token) return;
+        if (!sessionsByToken.has(token)) return;
         debugLog(`Writing ${prepared.length} chars into iframe...`);
         await writeHtmlIntoIframe(frameEl, prepared);
       } else {
@@ -6902,7 +6937,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         debugStatus(`Rendered binary asset (${contentType})`);
       }
     } catch (err) {
-      if (!activeSession || activeSession.token !== token) return;
+      if (!sessionsByToken.has(token)) return;
       const errMsg = err && err.message ? err.message : String(err);
       debugError(`Failed loading ${cleanTarget}: ${errMsg}`);
       debugStatus(`Error contacting ${cleanTarget}`);
@@ -7613,13 +7648,19 @@ async function navigate(input, autoFullscreen = false, updateHistory = true) {
     }
 
     showBrowser();
-    if (typeof syncActiveTab === "function") syncActiveTab(resolvedUrl);
+    const targetFrame = typeof syncActiveTab === "function" ? syncActiveTab(resolvedUrl) : frameElement;
     if (autoFullscreen) {
       setFullscreen(true);
     }
 
     await init();
-    await frame.go(resolvedUrl);
+    if (targetFrame && targetFrame !== frameElement && window.__wavedStandalone && typeof window.__wavedStandalone.render === "function") {
+      await window.__wavedStandalone.render(targetFrame, resolvedUrl, true);
+    } else if (window.__wavedStandalone && typeof window.__wavedStandalone.render === "function" && location.protocol !== "http:" && location.protocol !== "https:") {
+      await window.__wavedStandalone.render(targetFrame || frameElement, resolvedUrl, true);
+    } else {
+      await frame.go(resolvedUrl);
+    }
     if (typeof refreshWispPill === "function") refreshWispPill();
   } catch (err) {
     showError(err);
@@ -8359,6 +8400,7 @@ function handleInitialRoute() {
 
 const tabSidebarEl = $("tab-sidebar");
 const tabListEl = $("tab-list");
+const frameStageEl = $("frame-stage");
 const btnToggleSidebar = $("btn-toggle-sidebar");
 const btnNewTab = $("btn-new-tab");
 const newtabPanelEl = $("newtab-panel");
@@ -8367,6 +8409,25 @@ const newtabAddressEl = $("newtab-address");
 const browserTabs = [];
 let activeTabId = null;
 let tabSeq = 1;
+
+function createTabFrame() {
+  const f = document.createElement("iframe");
+  f.title = "Proxy Content";
+  f.allow = "accelerometer *; autoplay *; clipboard-read *; clipboard-write *; encrypted-media *; fullscreen *; gyroscope *; picture-in-picture *; web-share *; cross-origin-isolated";
+  f.hidden = true;
+  f.addEventListener("load", finishProgress);
+  if (frameStageEl) frameStageEl.insertBefore(f, newtabPanelEl || null);
+  return f;
+}
+
+function showOnlyTabFrame(targetFrame) {
+  for (const t of browserTabs) {
+    if (t.frameEl) t.frameEl.hidden = t.frameEl !== targetFrame;
+  }
+  if (frameElement && !browserTabs.some((t) => t.frameEl === frameElement)) {
+    frameElement.hidden = frameElement !== targetFrame;
+  }
+}
 
 function showNewTabPanel() {
   if (newtabPanelEl) newtabPanelEl.hidden = false;
@@ -8480,27 +8541,33 @@ function syncActiveTab(url) {
   hideNewTabPanel();
   let tab = browserTabs.find((t) => t.id === activeTabId);
   if (!tab) {
-    tab = { id: tabSeq++, url, title: formatTabTitle(url) };
+    const useBaseFrame = !browserTabs.some((t) => t.frameEl === frameElement);
+    tab = { id: tabSeq++, url, title: formatTabTitle(url), frameEl: useBaseFrame ? frameElement : createTabFrame(), loaded: true };
     browserTabs.push(tab);
     activeTabId = tab.id;
   } else {
     tab.url = url;
     tab.title = formatTabTitle(url);
+    tab.loaded = true;
   }
+  showOnlyTabFrame(tab.frameEl);
   renderTabs();
+  return tab.frameEl;
 }
 
 function switchTab(id) {
   const tab = browserTabs.find((t) => t.id === id);
   if (!tab) return;
   activeTabId = tab.id;
+  showOnlyTabFrame(tab.frameEl);
   renderTabs();
-  if (tab.url) {
+  if (tab.url && tab.loaded) {
+    hideNewTabPanel();
+    addressInput.value = tab.url;
+  } else if (tab.url) {
     hideNewTabPanel();
     navigate(tab.url, isFullscreen, false);
   } else {
-    window.__wavedStandalone?.cleanup?.();
-    frameElement.src = "about:blank";
     addressInput.value = "";
     showNewTabPanel();
   }
@@ -8509,18 +8576,29 @@ function switchTab(id) {
 function closeTab(id) {
   const idx = browserTabs.findIndex((t) => t.id === id);
   if (idx === -1) return;
-  browserTabs.splice(idx, 1);
+  const [closed] = browserTabs.splice(idx, 1);
+  if (closed && closed.frameEl) {
+    window.__wavedStandalone?.cleanup?.(closed.frameEl);
+    if (closed.frameEl !== frameElement) {
+      closed.frameEl.remove();
+    } else {
+      closed.frameEl.src = "about:blank";
+      closed.frameEl.hidden = true;
+    }
+  }
   if (activeTabId === id) {
     const next = browserTabs[idx] || browserTabs[idx - 1] || null;
     if (next) {
       activeTabId = next.id;
+      showOnlyTabFrame(next.frameEl);
       renderTabs();
-      if (next.url) {
+      if (next.url && next.loaded) {
+        hideNewTabPanel();
+        addressInput.value = next.url;
+      } else if (next.url) {
         hideNewTabPanel();
         navigate(next.url, isFullscreen, false);
       } else {
-        window.__wavedStandalone?.cleanup?.();
-        frameElement.src = "about:blank";
         addressInput.value = "";
         showNewTabPanel();
       }
@@ -8529,8 +8607,6 @@ function closeTab(id) {
     activeTabId = null;
     renderTabs();
     hideNewTabPanel();
-    window.__wavedStandalone?.cleanup?.();
-    frameElement.src = "about:blank";
     showHome(true);
     return;
   }
@@ -8545,12 +8621,12 @@ if (btnToggleSidebar && tabSidebarEl) {
 
 if (btnNewTab) {
   btnNewTab.addEventListener("click", () => {
-    const tab = { id: tabSeq++, url: "", title: "New Tab" };
+    const f = createTabFrame();
+    const tab = { id: tabSeq++, url: "", title: "New Tab", frameEl: f, loaded: false };
     browserTabs.push(tab);
     activeTabId = tab.id;
+    showOnlyTabFrame(f);
     renderTabs();
-    window.__wavedStandalone?.cleanup?.();
-    frameElement.src = "about:blank";
     addressInput.value = "";
     showNewTabPanel();
   });
