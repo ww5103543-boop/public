@@ -6646,29 +6646,35 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     staticAssetCacheBytes += len;
   }
 
+  const RE_GV_BAIT = /^https?:\/\/rr\d+---sn-[a-z0-9-]+\.googlevideo\.com\/videoplayback\b/i;
+  const RE_GV_CTIER = /[?&]ctier=L(?:&|$)/;
+  const RE_GV_EXPIRE = /[?&]expire=(\d+)/;
+  const RE_GV_DUR = /[?&]dur=(\d+)/;
+  const RE_NOISE_GEN204 = /\/generate_204(?:[?#]|$)/i;
+  const RE_NOISE_YT = /^https?:\/\/(?:www\.|m\.)?youtube\.com\/(?:ptracking|pagead\/|ad_companion\b|api\/stats\/|youtubei\/v1\/log_event(?:[?#]|$))/i;
+  const RE_NOISE_GPLAY = /^https?:\/\/play\.google\.com\/log\b/i;
+  const RE_NOISE_HOSTS = /^https?:\/\/(?:[\w-]+\.)?(?:doubleclick\.net|googlesyndication\.com|google-analytics\.com|googletagmanager\.com|googleadservices\.com|adservice\.google\.com|scorecardresearch\.com|quantserve\.com|clarity\.ms|hotjar\.com|improving\.duckduckgo\.com|bat\.bing\.com|ads-twitter\.com|mon\.tiktokv\.com|mcs-va\.tiktokv\.com|browser-intake-datadoghq\.com)\//i;
+  const RE_NOISE_TELEM = /^https?:\/\/(?:[\w-]+\.)?(?:sentry\.io\/api\/|segment\.io\/v1\/|mixpanel\.com\/track|amplitude\.com\/2\/httpapi|connect\.facebook\.net\/signals\/|cloudflareinsights\.com\/cdn-cgi\/rum)/i;
+
   function isGooglevideoBaitUrl(urlStr) {
     const u = String(urlStr || "");
-    if (!/^https?:\/\/rr\d+---sn-[a-z0-9-]+\.googlevideo\.com\/videoplayback\b/i.test(u)) return false;
-    if (/[?&]ctier=L(?:&|$)/.test(u)) return true;
-    const expMatch = /[?&]expire=(\d+)/.exec(u);
-    if (expMatch && Number(expMatch[1]) > Math.floor(Date.now() / 1000) + 86400 * 30) return true;
-    const durMatch = /[?&]dur=(\d+)/.exec(u);
+    if (!u.includes("googlevideo.com") || !RE_GV_BAIT.test(u)) return false;
+    if (RE_GV_CTIER.test(u)) return true;
+    const expMatch = RE_GV_EXPIRE.exec(u);
+    if (expMatch && Number(expMatch[1]) > Math.floor(Date.now() / 1000) + 2592000) return true;
+    const durMatch = RE_GV_DUR.exec(u);
     return Boolean(durMatch && Number(durMatch[1]) > 1000000);
   }
 
   function isBlockedNoiseUrl(urlStr) {
     if (window.__WAVED_ADBLOCK_ON === false) return false;
     const u = String(urlStr || "");
-    if (isGooglevideoBaitUrl(u)) return true;
-    if (/\/generate_204(?:[?#]|$)/i.test(u)) return true;
-    if (/^https?:\/\/(?:www\.|m\.)?youtube\.com\/(?:ptracking|pagead\/|ad_companion\b|api\/stats\/|youtubei\/v1\/log_event(?:[?#]|$))/i.test(u)) return true;
-    if (/^https?:\/\/play\.google\.com\/log\b/i.test(u)) return true;
-    if (/^https?:\/\/(?:[\w-]+\.)?(?:doubleclick\.net|googlesyndication\.com|google-analytics\.com|googletagmanager\.com|googleadservices\.com|adservice\.google\.com|scorecardresearch\.com|quantserve\.com|clarity\.ms|hotjar\.com|improving\.duckduckgo\.com|bat\.bing\.com|ads-twitter\.com|mon\.tiktokv\.com|mcs-va\.tiktokv\.com|browser-intake-datadoghq\.com)\//i.test(u)) {
-      return true;
-    }
-    if (/^https?:\/\/(?:[\w-]+\.)?(?:sentry\.io\/api\/|segment\.io\/v1\/|mixpanel\.com\/track|amplitude\.com\/2\/httpapi|connect\.facebook\.net\/signals\/|cloudflareinsights\.com\/cdn-cgi\/rum)/i.test(u)) {
-      return true;
-    }
+    if (u.includes("googlevideo.com") && isGooglevideoBaitUrl(u)) return true;
+    if (RE_NOISE_GEN204.test(u)) return true;
+    if (u.includes("youtube.com") && RE_NOISE_YT.test(u)) return true;
+    if (u.includes("play.google.com") && RE_NOISE_GPLAY.test(u)) return true;
+    if (RE_NOISE_HOSTS.test(u)) return true;
+    if (RE_NOISE_TELEM.test(u)) return true;
     return false;
   }
 
@@ -7673,13 +7679,6 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
               <button type="button" class="settings-seg-btn" data-engine="brave">Brave</button>
             </div>
           </div>
-          <div class="settings-row">
-            <div class="settings-row-text">
-              <span class="settings-row-title">Browsing History</span>
-              <span id="history-count-sub" class="settings-row-sub">0 saved sites</span>
-            </div>
-            <button type="button" id="btn-clear-history" class="settings-action-btn">Clear</button>
-          </div>
         </div>
       </div>
     </div>
@@ -8062,7 +8061,6 @@ async function navigate(input, autoFullscreen = false, updateHistory = true) {
     }
 
     addressInput.value = resolvedUrl;
-    if (typeof recordHistory === "function") recordHistory(resolvedUrl);
 
     if (updateHistory && (location.protocol === "http:" || location.protocol === "https:")) {
       const targetSearchUrl = "/search/" + encodeURIComponent(resolvedUrl);
@@ -8573,7 +8571,13 @@ if (btnOpenGames) btnOpenGames.addEventListener("click", () => openGamesView(fal
 if (btnHomeCloak) btnHomeCloak.addEventListener("click", openHomeInAboutBlank);
 if (btnGamesHome) btnGamesHome.addEventListener("click", closeGamesView);
 if (btnGamesRefresh) btnGamesRefresh.addEventListener("click", () => fetchAllGames(true));
-if (gamesSearchEl) gamesSearchEl.addEventListener("input", renderGamesGrid);
+if (gamesSearchEl) {
+  let gamesSearchTimer = 0;
+  gamesSearchEl.addEventListener("input", () => {
+    clearTimeout(gamesSearchTimer);
+    gamesSearchTimer = setTimeout(renderGamesGrid, 90);
+  });
+}
 if (btnGameClose) btnGameClose.addEventListener("click", closeGamePlayer);
 if (btnGameToTab) {
   btnGameToTab.addEventListener("click", () => {
@@ -8908,6 +8912,7 @@ attachEscListeners(window);
 attachEscListeners(document);
 
 function bindIframeEsc() {
+  if (!isFullscreen) return;
   if (location.protocol === "file:" && frameElement && String(frameElement.getAttribute("src") || "").startsWith("blob:")) return;
   try {
     const win = frameElement.contentWindow;
@@ -9022,7 +9027,6 @@ window.addEventListener("waved-frame-url", (ev) => {
   tab.url = d.url;
   tab.title = formatTabTitle(d.url);
   tab.loaded = true;
-  if (typeof recordHistory === "function") recordHistory(d.url, tab.title);
   if (tab.title !== prevHost) renderTabs();
 });
 
@@ -9356,7 +9360,6 @@ function openSettingsModal() {
   if (toggleWispPopupBtn) toggleWispPopupBtn.setAttribute("aria-checked", wispPopupEnabled ? "true" : "false");
   if (toggleAdblockBtn) toggleAdblockBtn.setAttribute("aria-checked", adblockEnabled ? "true" : "false");
   applySearchEngineSetting(searchEngineChoice);
-  if (typeof refreshHistoryMeta === "function") refreshHistoryMeta();
   if (settingsModalEl) settingsModalEl.hidden = false;
 }
 
@@ -9440,128 +9443,70 @@ if (btnWispCustom && wispCustomInput) {
   });
 }
 
-const HISTORY_KEY = "waved_history_v1";
 const acDropdownEl = $("ac-dropdown");
-const historyCountSubEl = $("history-count-sub");
-const btnClearHistory = $("btn-clear-history");
-let wavedHistory = [];
 let acActiveInput = null;
-let acActiveFromHome = false;
 let acItems = [];
 let acSelectedIdx = -1;
+let acGameIndex = null;
+let acGameIndexCount = -1;
 
-try {
-  const savedHist = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
-  if (Array.isArray(savedHist)) wavedHistory = savedHist.slice(0, 120);
-} catch {}
-
-function saveHistory() {
-  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(wavedHistory.slice(0, 120))); } catch {}
-}
-
-function refreshHistoryMeta() {
-  if (historyCountSubEl) {
-    const n = wavedHistory.length;
-    historyCountSubEl.textContent = n === 1 ? "1 saved site" : `${n} saved sites`;
+function getAutocompleteGameIndex() {
+  const srcLen = gamesList ? gamesList.length : 0;
+  if (acGameIndex && acGameIndexCount === srcLen) return acGameIndex;
+  let source = gamesList && gamesList.length ? gamesList : null;
+  if (!source) {
+    try {
+      const cached = JSON.parse(localStorage.getItem(GAMES_CACHE_KEY) || "null");
+      if (Array.isArray(cached) && cached.length) source = [...CUSTOM_GAMES, ...cached];
+    } catch {}
   }
-}
-
-function recordHistory(url, title) {
-  if (!url || !/^https?:\/\//i.test(url)) return;
-  const cleanTitle = title || formatTabTitle(url);
-  wavedHistory = wavedHistory.filter((h) => h && h.url !== url);
-  wavedHistory.unshift({ url, title: cleanTitle, ts: Date.now() });
-  if (wavedHistory.length > 120) wavedHistory.length = 120;
-  saveHistory();
-}
-
-function getAllAutocompleteGames() {
-  if (gamesList && gamesList.length) return gamesList;
-  try {
-    const cached = JSON.parse(localStorage.getItem(GAMES_CACHE_KEY) || "null");
-    if (Array.isArray(cached) && cached.length) return [...CUSTOM_GAMES, ...cached];
-  } catch {}
-  return CUSTOM_GAMES;
+  if (!source) source = CUSTOM_GAMES;
+  const seen = new Set();
+  const idx = [];
+  for (const g of source) {
+    if (!g || !g.name || !g.url) continue;
+    const wu = formatGameWavedUrl(g.name);
+    if (seen.has(wu)) continue;
+    seen.add(wu);
+    idx.push({
+      title: g.name,
+      nameLow: g.name.toLowerCase(),
+      url: wu,
+      slug: wu.slice(8),
+      icon: resolveGameAssetUrl(g.cover)
+    });
+  }
+  acGameIndex = idx;
+  acGameIndexCount = srcLen;
+  return idx;
 }
 
 function buildAutocompleteItems(query) {
   const q = String(query || "").trim().toLowerCase();
+  if (!q.startsWith("waved://")) return [];
+  const slugQuery = q.slice(8).replace(/[^a-z0-9]/g, "");
   const out = [];
-  const seen = new Set();
-
-  if (!q) {
-    for (const h of wavedHistory) {
-      if (out.length >= 6) break;
-      out.push({
-        type: "history",
-        title: h.title || formatTabTitle(h.url),
-        url: h.url,
-        icon: getTabFaviconUrl(h.url)
-      });
-    }
-    return out;
+  if (!slugQuery || "games".startsWith(slugQuery)) {
+    out.push({ title: "Games", url: "waved://games", icon: "" });
   }
-
-  const isWavedScheme = q.startsWith("waved:");
-  const slugQuery = q.replace(/^waved:\/?\/?/, "").replace(/[^a-z0-9]/g, "");
-
-  if (isWavedScheme) {
-    if (!slugQuery || "games".includes(slugQuery)) {
-      out.push({ type: "game", title: "Games", url: "waved://games", icon: "" });
-      seen.add("waved://games");
-    }
-    for (const g of getAllAutocompleteGames()) {
-      if (out.length >= 7) break;
-      if (!g || !g.name || !g.url) continue;
-      const wu = formatGameWavedUrl(g.name);
-      if (seen.has(wu)) continue;
-      const gSlug = wu.slice(8);
-      if (!slugQuery || gSlug.includes(slugQuery) || g.name.toLowerCase().includes(slugQuery)) {
-        seen.add(wu);
-        out.push({ type: "game", title: g.name, url: wu, icon: resolveGameAssetUrl(g.cover) });
-      }
-    }
-    return out;
-  }
-
-  const histPrefix = [];
-  const histSub = [];
-  for (const h of wavedHistory) {
-    const tLow = String(h.title || "").toLowerCase();
-    const uLow = String(h.url || "").toLowerCase().replace(/^https?:\/\/(www\.)?/, "");
-    if (tLow.startsWith(q) || uLow.startsWith(q)) {
-      histPrefix.push(h);
-    } else if (tLow.includes(q) || uLow.includes(q)) {
-      histSub.push(h);
+  const idx = getAutocompleteGameIndex();
+  const prefix = [];
+  const sub = [];
+  for (const g of idx) {
+    if (!slugQuery || g.slug.startsWith(slugQuery) || g.nameLow.startsWith(slugQuery)) {
+      prefix.push(g);
+    } else if (g.slug.includes(slugQuery) || g.nameLow.includes(slugQuery)) {
+      sub.push(g);
     }
   }
-
-  for (const h of [...histPrefix, ...histSub]) {
-    if (out.length >= 5) break;
-    if (seen.has(h.url)) continue;
-    seen.add(h.url);
-    out.push({
-      type: "history",
-      title: h.title || formatTabTitle(h.url),
-      url: h.url,
-      icon: getTabFaviconUrl(h.url)
-    });
+  for (const g of prefix) {
+    if (out.length >= 7) break;
+    out.push(g);
   }
-
-  if (slugQuery.length >= 2) {
-    for (const g of getAllAutocompleteGames()) {
-      if (out.length >= 7) break;
-      if (!g || !g.name || !g.url) continue;
-      const wu = formatGameWavedUrl(g.name);
-      if (seen.has(wu)) continue;
-      const gName = g.name.toLowerCase();
-      if (gName.includes(q) || wu.slice(8).includes(slugQuery)) {
-        seen.add(wu);
-        out.push({ type: "game", title: g.name, url: wu, icon: resolveGameAssetUrl(g.cover) });
-      }
-    }
+  for (const g of sub) {
+    if (out.length >= 7) break;
+    out.push(g);
   }
-
   return out;
 }
 
@@ -9582,19 +9527,14 @@ function positionAutocomplete(inputEl) {
 
 function selectAutocompleteItem(item) {
   if (!item) return;
-  const fromHome = acActiveFromHome;
   hideAutocomplete();
   if (acActiveInput) acActiveInput.blur();
-  if (fromHome && !/^waved:\/\//i.test(item.url)) {
-    activeTabId = null;
-  }
   navigate(item.url, isFullscreen, true);
 }
 
-function renderAutocomplete(inputEl, fromHome) {
+function renderAutocomplete(inputEl) {
   if (!acDropdownEl || !inputEl) return;
   acActiveInput = inputEl;
-  acActiveFromHome = Boolean(fromHome);
   acItems = buildAutocompleteItems(inputEl.value);
   acSelectedIdx = -1;
   if (!acItems.length) {
@@ -9602,7 +9542,7 @@ function renderAutocomplete(inputEl, fromHome) {
     return;
   }
   positionAutocomplete(inputEl);
-  acDropdownEl.innerHTML = "";
+  const frag = document.createDocumentFragment();
   acItems.forEach((item, idx) => {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -9617,14 +9557,14 @@ function renderAutocomplete(inputEl, fromHome) {
       img.onerror = () => {
         const fb = document.createElement("span");
         fb.className = "ac-icon-fallback";
-        fb.textContent = item.type === "game" ? "G" : "\u25CF";
+        fb.textContent = "G";
         img.replaceWith(fb);
       };
       btn.appendChild(img);
     } else {
       const fb = document.createElement("span");
       fb.className = "ac-icon-fallback";
-      fb.textContent = item.type === "game" ? "G" : "\u25CF";
+      fb.textContent = "G";
       btn.appendChild(fb);
     }
 
@@ -9639,16 +9579,18 @@ function renderAutocomplete(inputEl, fromHome) {
     body.append(tEl, uEl);
 
     const tag = document.createElement("span");
-    tag.className = "ac-tag" + (item.type === "game" ? " game" : "");
-    tag.textContent = item.type === "game" ? "Game" : "Recent";
+    tag.className = "ac-tag game";
+    tag.textContent = "Game";
 
     btn.append(body, tag);
     btn.addEventListener("mousedown", (ev) => {
       ev.preventDefault();
       selectAutocompleteItem(item);
     });
-    acDropdownEl.appendChild(btn);
+    frag.appendChild(btn);
   });
+  acDropdownEl.innerHTML = "";
+  acDropdownEl.appendChild(frag);
   acDropdownEl.hidden = false;
 }
 
@@ -9659,10 +9601,10 @@ function updateAutocompleteHighlight() {
   });
 }
 
-function attachAutocomplete(inputEl, fromHome) {
+function attachAutocomplete(inputEl) {
   if (!inputEl) return;
-  inputEl.addEventListener("focus", () => renderAutocomplete(inputEl, fromHome));
-  inputEl.addEventListener("input", () => renderAutocomplete(inputEl, fromHome));
+  inputEl.addEventListener("focus", () => renderAutocomplete(inputEl));
+  inputEl.addEventListener("input", () => renderAutocomplete(inputEl));
   inputEl.addEventListener("blur", () => {
     setTimeout(hideAutocomplete, 120);
   });
@@ -9686,23 +9628,12 @@ function attachAutocomplete(inputEl, fromHome) {
   });
 }
 
-attachAutocomplete(homeAddress, true);
-attachAutocomplete(addressInput, false);
-attachAutocomplete(newtabAddressEl, false);
+attachAutocomplete(homeAddress);
+attachAutocomplete(addressInput);
+attachAutocomplete(newtabAddressEl);
 window.addEventListener("resize", () => {
   if (acDropdownEl && !acDropdownEl.hidden && acActiveInput) positionAutocomplete(acActiveInput);
-});
-
-if (btnClearHistory) {
-  btnClearHistory.addEventListener("click", () => {
-    wavedHistory = [];
-    saveHistory();
-    refreshHistoryMeta();
-    btnClearHistory.textContent = "Cleared!";
-    setTimeout(() => { btnClearHistory.textContent = "Clear"; }, 1400);
-  });
-}
-refreshHistoryMeta();
+}, { passive: true });
 
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", handleInitialRoute);
