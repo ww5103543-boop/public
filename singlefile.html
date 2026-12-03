@@ -199,7 +199,8 @@ body {
   }
 }
 
-#home-form {
+#home-form,
+#newtab-form {
   width: 100%;
 }
 
@@ -253,7 +254,8 @@ body {
   color: #8ab4f8;
 }
 
-#home-address {
+#home-address,
+#newtab-address {
   flex: 1;
   background: transparent;
   border: none;
@@ -266,7 +268,8 @@ body {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
-#home-address::placeholder {
+#home-address::placeholder,
+#newtab-address::placeholder {
   color: rgba(255, 255, 255, 0.58);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
@@ -653,18 +656,16 @@ body {
 }
 
 .tab-icon {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
   object-fit: cover;
   display: block;
 }
 
 .tab-fallback {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   display: block;
   opacity: 0.85;
 }
@@ -724,7 +725,9 @@ body {
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  background: radial-gradient(circle at 50% 35%, rgba(96, 165, 250, 0.12), rgba(10, 12, 16, 0.96) 68%);
+  background: rgba(5, 7, 10, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .newtab-card {
@@ -7237,7 +7240,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             <div class="newtab-card">
               <div class="newtab-logo">Waved</div>
               <form id="newtab-form" class="search-form" autocomplete="off" onsubmit="event.preventDefault();">
-                <div class="search-input-wrapper">
+                <div class="input-wrapper">
                   <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="11" cy="11" r="8"></circle>
                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
