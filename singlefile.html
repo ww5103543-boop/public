@@ -4081,7 +4081,12 @@ function renderWispList() {
     if (typeof ms === "number") return 1e9;
     return 5e8;
   };
-  const sortedPool = (st.pool || []).slice().sort((a, b) => rank(a) - rank(b));
+  const sortedPool = (st.pool || [])
+    .filter((u) => {
+      const ms = latencies[u.toLowerCase()];
+      return !(typeof ms === "number" && ms <= 0);
+    })
+    .sort((a, b) => rank(a) - rank(b));
   wispListEl.innerHTML = "";
   for (const url of sortedPool) {
     const row = document.createElement("button");
