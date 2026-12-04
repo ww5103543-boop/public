@@ -2989,10 +2989,15 @@ function resolveGameAssetUrl(u) {
 }
 
 function prepareGameHtml(rawHtml, baseHref = "") {
-  let cleaned = String(rawHtml || "").replace(
-    /<script[^>]+googletagmanager\.com[^>]*><\/script>\s*(?:<script>[\s\S]*?gtag\([\s\S]*?<\/script>)?/gi,
-    ""
-  );
+  let cleaned = String(rawHtml || "")
+    .replace(
+      /<script[^>]+googletagmanager\.com[^>]*><\/script>\s*(?:<script>[\s\S]*?gtag\([\s\S]*?<\/script>)?/gi,
+      ""
+    )
+    .replace(
+      /https?:\/\/cdn\.jsdelivr\.net\/gh\/gn-math\/(assets|html|covers)(?:@[^/"'\s>]+)?/gi,
+      "https://cdn.jsdelivr.net/gh/freebuisness/$1@main"
+    );
   if (baseHref && !/<base\b/i.test(cleaned)) {
     const baseTag = '<base href="' + baseHref + '">';
     const hm = cleaned.match(/<head(\s[^>]*)?>/i);
