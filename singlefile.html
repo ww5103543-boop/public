@@ -1022,51 +1022,74 @@ body {
 #extensions-modal .session-card {
   width: min(440px, calc(100vw - 28px));
   max-width: 440px;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(18, 23, 38, 0.64) 55%, rgba(11, 14, 24, 0.78) 100%);
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(18, 23, 38, 0.62) 55%, rgba(10, 14, 24, 0.78) 100%);
   border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.34), 0 28px 72px rgba(0, 0, 0, 0.66);
-  backdrop-filter: blur(32px) saturate(210%);
-  -webkit-backdrop-filter: blur(32px) saturate(210%);
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.36), 0 28px 72px rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(34px) saturate(210%);
+  -webkit-backdrop-filter: blur(34px) saturate(210%);
   border-radius: 22px;
   padding: 1.15rem 1.2rem;
+  overflow: hidden;
+}
+
+#extensions-modal .session-head {
+  margin-bottom: 0;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .ext-head-actions {
   display: flex;
   align-items: center;
-  gap: 0.32rem;
+  gap: 0.36rem;
 }
 
+#extensions-modal .ext-head-actions .nav-btn,
 .ext-add-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 32px;
   height: 32px;
+  padding: 0;
   border-radius: 10px;
-  border: 1px solid rgba(147, 197, 253, 0.45);
-  background: linear-gradient(145deg, rgba(96, 165, 250, 0.3), rgba(129, 140, 248, 0.22));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
   color: #f8fafc;
   cursor: pointer;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.36);
   transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
 }
 
+#extensions-modal .ext-head-actions .nav-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.ext-add-btn {
+  border-color: rgba(147, 197, 253, 0.45);
+  background: linear-gradient(145deg, rgba(96, 165, 250, 0.32), rgba(129, 140, 248, 0.24));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.36);
+}
+
 .ext-add-btn:hover {
-  background: linear-gradient(145deg, rgba(96, 165, 250, 0.46), rgba(129, 140, 248, 0.38));
-  border-color: rgba(191, 219, 254, 0.7);
+  background: linear-gradient(145deg, rgba(96, 165, 250, 0.48), rgba(129, 140, 248, 0.4));
+  border-color: rgba(191, 219, 254, 0.72);
   transform: scale(1.04);
 }
 
 .ext-add-drawer {
   display: flex;
   flex-direction: column;
-  gap: 0.58rem;
-  margin-bottom: 0.75rem;
-  padding: 0.78rem;
+  gap: 0.6rem;
+  flex-shrink: 0;
+  padding: 0.8rem;
   border-radius: 16px;
-  background: rgba(8, 11, 20, 0.48);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(8, 11, 20, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.16);
 }
 
@@ -1076,12 +1099,13 @@ body {
 
 .ext-json-input {
   width: 100%;
-  min-height: 108px;
+  min-height: 98px;
+  max-height: 180px;
   resize: vertical;
-  padding: 0.58rem 0.7rem;
+  padding: 0.6rem 0.72rem;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(5, 7, 14, 0.65);
+  background: rgba(5, 7, 14, 0.68);
   color: #e2e8f0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.74rem;
@@ -1098,17 +1122,18 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 
 .ext-drawer-btns {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.42rem;
+  flex-shrink: 0;
 }
 
 .ext-pill-btn {
-  padding: 0.4rem 0.78rem;
+  padding: 0.42rem 0.82rem;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: rgba(255, 255, 255, 0.08);
@@ -1117,6 +1142,7 @@ body {
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
+  white-space: nowrap;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
@@ -1126,18 +1152,21 @@ body {
 
 .ext-pill-btn.primary {
   border-color: rgba(147, 197, 253, 0.52);
-  background: linear-gradient(135deg, rgba(96, 165, 250, 0.36), rgba(129, 140, 248, 0.32));
+  background: linear-gradient(135deg, rgba(96, 165, 250, 0.38), rgba(129, 140, 248, 0.34));
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
 }
 
 .ext-pill-btn.primary:hover {
-  background: linear-gradient(135deg, rgba(96, 165, 250, 0.52), rgba(129, 140, 248, 0.46));
+  background: linear-gradient(135deg, rgba(96, 165, 250, 0.54), rgba(129, 140, 248, 0.48));
 }
 
 .ext-msg {
   font-size: 0.73rem;
   color: #fca5a5;
   min-height: 1em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ext-msg.ok {
@@ -1147,8 +1176,10 @@ body {
 .ext-grid {
   display: flex;
   flex-direction: column;
-  gap: 0.52rem;
-  max-height: 330px;
+  gap: 0.55rem;
+  flex: 1;
+  min-height: 0;
+  max-height: 360px;
   overflow-y: auto;
   padding-right: 2px;
 }
@@ -1156,37 +1187,37 @@ body {
 .ext-card {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.72rem 0.82rem;
+  gap: 0.78rem;
+  padding: 0.75rem 0.85rem;
   border-radius: 16px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025));
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.025));
   border: 1px solid rgba(255, 255, 255, 0.13);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 8px 22px rgba(0, 0, 0, 0.26);
   transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
 }
 
 .ext-card.is-on {
-  border-color: rgba(147, 197, 253, 0.42);
-  background: linear-gradient(145deg, rgba(96, 165, 250, 0.16), rgba(129, 140, 248, 0.07));
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 10px 26px rgba(59, 130, 246, 0.16);
+  border-color: rgba(147, 197, 253, 0.44);
+  background: linear-gradient(145deg, rgba(96, 165, 250, 0.17), rgba(129, 140, 248, 0.08));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 10px 26px rgba(59, 130, 246, 0.18);
 }
 
 .ext-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  color: rgba(226, 232, 240, 0.8);
+  color: rgba(226, 232, 240, 0.82);
 }
 
 .ext-card.is-on .ext-icon {
-  background: linear-gradient(145deg, rgba(147, 197, 253, 0.32), rgba(129, 140, 248, 0.24));
-  border-color: rgba(191, 219, 254, 0.45);
+  background: linear-gradient(145deg, rgba(147, 197, 253, 0.34), rgba(129, 140, 248, 0.24));
+  border-color: rgba(191, 219, 254, 0.48);
   color: #fff;
 }
 
@@ -1195,24 +1226,39 @@ body {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.16rem;
+  gap: 0.18rem;
+}
+
+.ext-meta .settings-row-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ext-meta .settings-row-sub {
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ext-title-row {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.42rem;
+  min-width: 0;
 }
 
 .ext-tag {
   font-size: 0.64rem;
   font-weight: 600;
-  padding: 0.1rem 0.42rem;
+  padding: 0.1rem 0.44rem;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.09);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  color: rgba(226, 232, 240, 0.78);
+  color: rgba(226, 232, 240, 0.8);
   letter-spacing: 0.02em;
+  flex-shrink: 0;
 }
 
 .ext-card-actions {
