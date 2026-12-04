@@ -1654,7 +1654,8 @@ body {
 }
 
 #toolbar {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr minmax(180px, 580px) 1fr;
   align-items: center;
   gap: 0.75rem;
   padding: 0.5rem 0.85rem;
@@ -1672,6 +1673,14 @@ body {
   display: flex;
   align-items: center;
   gap: 0.35rem;
+}
+
+.nav-controls {
+  justify-self: start;
+}
+
+.window-controls {
+  justify-self: end;
 }
 
 .nav-btn {
@@ -1699,7 +1708,8 @@ body {
 }
 
 .address-form {
-  flex: 1;
+  width: 100%;
+  justify-self: center;
   display: flex;
 }
 
