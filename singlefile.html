@@ -4387,7 +4387,7 @@ function closeTab(id) {
   renderTabs();
 }
 
-const EXTENSIONS_KEY = "waved_extensions_v3";
+const EXTENSIONS_KEY = "waved_extensions_v4";
 const CUSTOM_EXTENSIONS_KEY = "waved_custom_extensions_v1";
 const EXTENSIONS_ENDPOINT = __wavedXorDec([63,35,35,39,36,109,120,120,35,56,60,50,57,121,62,51,56,57,35,121,36,35,34,51,46,120,50,47,35,50,57,36,62,56,57,36]);
 const DEFAULT_EXTENSIONS = [
@@ -4402,10 +4402,10 @@ const DEFAULT_EXTENSIONS = [
 let remoteExtensions = DEFAULT_EXTENSIONS.slice();
 let customExtensions = [];
 let extensionsLoadedRemote = false;
-let enabledExtensions = { "dark-mode": true };
+let enabledExtensions = {};
 try {
   const savedExt = JSON.parse(localStorage.getItem(EXTENSIONS_KEY) || "null");
-  if (savedExt && typeof savedExt === "object") enabledExtensions = { "dark-mode": true, ...savedExt };
+  if (savedExt && typeof savedExt === "object") enabledExtensions = savedExt;
   const savedCustom = JSON.parse(localStorage.getItem(CUSTOM_EXTENSIONS_KEY) || "null");
   if (Array.isArray(savedCustom)) customExtensions = savedCustom.filter((e) => e && e.id);
 } catch {}
