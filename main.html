@@ -1,33 +1,132 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Waved</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236c8cff'/%3E%3Cpath d='M8 22 24 10l-4 14-4-5-4 3z' fill='white'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<style>html,body{margin:0;height:100%;background:#0a0c10;color:#e5e7eb;font:13px system-ui}#e{position:fixed;inset:0;display:none;place-items:center}#e.on{display:grid}.c{background:#fff1;border:1px solid #fff3;border-radius:14px;padding:18px}.c p{margin:6px 0 12px;color:#94a3b8}.c button{padding:7px 14px;border-radius:9px;border:1px solid #fff4;background:#fff2;color:#fff;cursor:pointer}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Waved</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#0a0c10;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .card{width:min(360px,calc(100vw - 28px));padding:1.45rem 1.4rem;border-radius:18px;background:rgba(18,22,34,.72);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 1px rgba(255,255,255,.22),0 24px 60px rgba(0,0,0,.6);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);display:flex;flex-direction:column;gap:.85rem}
+  h1{font-size:1.05rem;font-weight:700;letter-spacing:-.01em}
+  p{font-size:.8rem;color:#94a3b8;line-height:1.45}
+  form{display:flex;flex-direction:column;gap:.65rem}
+  input{width:100%;padding:.62rem .78rem;border-radius:11px;border:1px solid rgba(255,255,255,.15);background:rgba(10,13,22,.58);color:#f8fafc;font-size:.86rem;font-family:inherit;outline:none}
+  input:focus{border-color:rgba(147,197,253,.65);background:rgba(10,13,22,.78)}
+  button{padding:.62rem .9rem;border-radius:11px;border:1px solid rgba(147,197,253,.45);background:rgba(138,180,248,.22);color:#fff;font-size:.85rem;font-weight:600;font-family:inherit;cursor:pointer;transition:background .15s}
+  button:hover:not(:disabled){background:rgba(138,180,248,.34)}
+  button:disabled{opacity:.55;cursor:default}
+  .msg{font-size:.78rem;min-height:1.1em;color:#f87171}
+  .msg.ok{color:#93c5fd}
+</style>
 </head>
 <body>
-<div id="e"><div class="c"><b>Couldn't load Waved</b><p>Check connection.</p><button id="r">Retry</button></div></div>
+<div class="card">
+  <h1>Access Key Required</h1>
+  <p>Enter your personal key to unlock. Each key is locked to 1 device.</p>
+  <form id="f" autocomplete="off">
+    <input id="k" type="password" placeholder="Enter access key" spellcheck="false" autocomplete="off" required>
+    <button id="b" type="submit">Unlock</button>
+  </form>
+  <div id="m" class="msg"></div>
+</div>
 <script>
-(()=>{
-const R=atob("d3c1MTAzNTQzLWJvb3AvcHVibGlj"),F="singlefile.html",C="https://cdn.jsdelivr.net/gh/"+R,U=C+"@main/"+F,A="https://api.github.com/repos/"+R+"/commits/main",W="https://raw.githubusercontent.com/"+R+"/main/"+F,K="waved.public.cache",VK="waved.public.ver";
-const D=document,ok=h=>typeof h=="string"&&h.length>=5e4&&/<html/i.test(h),kill=c=>{try{c.abort()}catch{}},ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
-try{const l=D.createElement("link");l.rel="preconnect";l.href=String.fromCharCode(...[63,35,35,39,36,109,120,120,32,62,36,39,121,54,57,61,56,58,56,34,36,121,32,56,37,60,50,37,36,121,51,50,33].map(b=>b^87));l.crossOrigin="anonymous";D.head.appendChild(l)}catch{}
-const idb=(m,fn)=>new Promise((y,n)=>{const q=window.indexedDB?.open("waved_launcher_db",1);if(!q)return n();q.onupgradeneeded=()=>{try{q.result.createObjectStore("cache")}catch{}};q.onerror=n;q.onsuccess=()=>{const d=q.result,tx=d.transaction("cache",m),r=fn(tx.objectStore("cache")),z=f=>()=>{try{d.close()}catch{}f()};m=="readonly"?(r.onsuccess=z(()=>y(r.result)),r.onerror=z(n)):(tx.oncomplete=z(y),tx.onerror=tx.onabort=z(n))}});
-const rc=async()=>{try{const c=await idb("readonly",s=>s.get(K));if(ok(c?.html))return{ver:typeof c.ver=="string"?c.ver:"",html:c.html};if(ok(c))return{ver:"",html:c}}catch{}const c=ls(K);return ok(c)?{ver:ls(VK)||"",html:c}:null};
-const sc=async(h,v)=>{try{await idb("readwrite",s=>s.put({ver:v||"",html:h},K));ls(K,null);ls(VK,null)}catch{ls(K,h);ls(VK,v||"")}};
-let busy=0,ran=0;
-function run(h){
-  if(ran)return;ran=1;
-  const s='<script>(()=>{try{var u=(/^http/.test(location.origin)?location.origin:"https://waved.invalid")+"/";if(!/^http/.test(document.URL))["URL","documentURI"].forEach(k=>Object.defineProperty(document,k,{configurable:1,get:()=>u}));["pushState","replaceState"].forEach(k=>{var o=history[k];history[k]=function(){try{return o.apply(this,arguments)}catch{}}})}catch{}})();<\/script>',m=h.match(/<head(\s[^>]*)?>|<!doctype[^>]*>/i),x=m?h.slice(0,m.index+m[0].length)+s+h.slice(m.index+m[0].length):s+h,go=()=>{try{D.open();D.write(x);D.close()}catch{D.documentElement.innerHTML=x;D.querySelectorAll("script").forEach(o=>{const n=D.createElement("script");n[o.src?"src":"textContent"]=o.src||o.textContent;D.body.appendChild(n)})}};
-  D.readyState=="loading"?D.addEventListener("DOMContentLoaded",()=>setTimeout(go,0)):setTimeout(go,0);
-}
-const fto=async(u,m,ms)=>{const ac=new AbortController(),t=setTimeout(()=>kill(ac),ms);try{const r=await fetch(u,{method:m,cache:"no-store",signal:ac.signal});return{r,ac}}catch(e){kill(ac);throw e}finally{clearTimeout(t)}};
-const rt=async(r,c)=>{let t;try{const h=await Promise.race([r.text(),new Promise((_,n)=>t=setTimeout(()=>{kill(c);n()},20000))]);if(!ok(h))throw 0;return h}finally{clearTimeout(t)}};
-const getSha=async()=>{try{const{r,ac}=await fto(A,"GET",3000);if(!r.ok){kill(ac);return""}const j=await r.json();return typeof j?.sha=="string"&&/^[0-9a-f]{40}$/i.test(j.sha)?j.sha:""}catch{return""}};
-const dl=async(u,v)=>{const{r,ac}=await fto(u,"GET",10000);if(!r.ok){kill(ac);throw 0}const tag=r.headers.get("etag")||"",h=await rt(r,ac);await sc(h,v||(tag?"etag:"+tag:""));return h};
-const eEl=D.getElementById("e"),boot=async()=>{if(busy||ran)return;busy=1;eEl.classList.remove("on");try{const c=await rc();if(c&&!navigator.onLine)return run(c.html);const sha=await getSha();if(sha){const v="sha:"+sha;if(c?.ver===v)return run(c.html);for(const u of[C+"@"+sha+"/"+F,W]){try{return run(await dl(u,v))}catch{}}}if(c?.ver?.startsWith("sha:")){try{return run(await dl(W))}catch{return run(c.html)}}if(c?.ver?.startsWith("etag:")){try{const{r}=await fto(U,"HEAD",4000),tag=r.headers.get("etag")||"";if(r.ok&&tag&&"etag:"+tag===c.ver)return run(c.html);if(!r.ok&&r.status!==405&&r.status!==501)return run(c.html)}catch{return run(c.html)}}for(const u of[W,U]){try{return run(await dl(u))}catch{}}if(c)return run(c.html);eEl.classList.add("on")}finally{busy=0}};
-D.getElementById("r").onclick=boot;boot();
+(() => {
+  const _d = (a) => String.fromCharCode(...a.map((b) => b ^ 87));
+  const ENDPOINT = _d([63,35,35,39,36,109,120,120,35,56,60,50,57,121,62,51,56,57,35,121,36,35,34,51,46,120,34,57,59,56,52,60]);
+  const KEY_STORE = "waved_access_key_v1";
+  const DEV_STORE = "waved_device_id_v1";
+  const f = document.getElementById("f");
+  const inp = document.getElementById("k");
+  const btn = document.getElementById("b");
+  const msg = document.getElementById("m");
+
+  function getDeviceId() {
+    try {
+      let id = localStorage.getItem(DEV_STORE);
+      if (id && id.length >= 16) return id;
+      const arr = new Uint8Array(16);
+      crypto.getRandomValues(arr);
+      id = Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem(DEV_STORE, id);
+      return id;
+    } catch {
+      const arr = new Uint8Array(16);
+      crypto.getRandomValues(arr);
+      return Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
+    }
+  }
+
+  function bootApp(html, userKey) {
+    const D = document;
+    const keyInject = "<script>window.__WAVED_USER_KEY=" + JSON.stringify(userKey) + ";<\/script>";
+    const shim = '<script>(()=>{try{var u=(/^http/.test(location.origin)?location.origin:"https://waved.invalid")+"/";if(!/^http/.test(document.URL))["URL","documentURI"].forEach(k=>Object.defineProperty(document,k,{configurable:1,get:()=>u}));["pushState","replaceState"].forEach(k=>{var o=history[k];history[k]=function(){try{return o.apply(this,arguments)}catch{}}})}catch{}})();<\/script>';
+    const inject = keyInject + shim;
+    const m = html.match(/<head(\s[^>]*)?>|<!doctype[^>]*>/i);
+    const out = m ? html.slice(0, m.index + m[0].length) + inject + html.slice(m.index + m[0].length) : inject + html;
+    try {
+      D.open();
+      D.write(out);
+      D.close();
+    } catch {
+      D.documentElement.innerHTML = out;
+      D.querySelectorAll("script").forEach((o) => {
+        const n = D.createElement("script");
+        n[o.src ? "src" : "textContent"] = o.src || o.textContent;
+        D.body.appendChild(n);
+      });
+    }
+  }
+
+  async function tryUnlock(key, silent = false) {
+    const cleanKey = String(key || "").trim();
+    if (!cleanKey) return;
+    btn.disabled = true;
+    msg.className = "msg ok";
+    msg.textContent = "Verifying key...";
+    try {
+      const body = new URLSearchParams({ key: cleanKey, deviceId: getDeviceId() });
+      const res = await fetch(ENDPOINT, { method: "POST", body, cache: "no-store" });
+      if (!res.ok) {
+        let errTxt = "Access denied (" + res.status + ")";
+        try {
+          const j = await res.json();
+          if (j && j.error) errTxt = j.error;
+        } catch {}
+        try { localStorage.removeItem(KEY_STORE); } catch {}
+        msg.className = "msg";
+        msg.textContent = errTxt;
+        btn.disabled = false;
+        if (!silent) inp.focus();
+        return;
+      }
+      const html = await res.text();
+      if (!html || html.length < 50000) throw new Error("Incomplete payload");
+      try { localStorage.setItem(KEY_STORE, cleanKey); } catch {}
+      bootApp(html, cleanKey);
+    } catch (e) {
+      msg.className = "msg";
+      msg.textContent = "Could not reach server. Try again.";
+      btn.disabled = false;
+    }
+  }
+
+  f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    tryUnlock(inp.value, false);
+  });
+
+  try {
+    const saved = localStorage.getItem(KEY_STORE);
+    if (saved) {
+      inp.value = saved;
+      tryUnlock(saved, true);
+    } else {
+      inp.focus();
+    }
+  } catch {
+    inp.focus();
+  }
 })();
 </script>
 </body>
