@@ -1861,6 +1861,11 @@ window.__wavedOpenInAboutBlank = function openWavedInAboutBlank(initialUrl = "")
       w.document.open();
       w.document.write(getCleanCloakHtml());
       w.document.close();
+      try {
+        w.setTimeout(() => {
+          try { w.__wavedReapplyCloak?.(); } catch {}
+        }, 80);
+      } catch {}
     }
   } catch (e) {}
 };
@@ -4236,9 +4241,21 @@ function setPageFavicon(href) {
       link.type = "image/svg+xml";
       link.href = href;
       document.head.appendChild(link);
+      const shortcut = document.createElement("link");
+      shortcut.rel = "shortcut icon";
+      shortcut.type = "image/svg+xml";
+      shortcut.href = href;
+      document.head.appendChild(shortcut);
     }
   } catch {}
 }
+
+window.__wavedReapplyCloak = function () {
+  const cfg = TAB_CLOAK_PRESETS[tabCloakPreset] || TAB_CLOAK_PRESETS.off;
+  const trimmedCustom = String(tabCloakCustomTitle || "").trim();
+  document.title = trimmedCustom || cfg.title;
+  setPageFavicon(cfg.icon);
+};
 
 function applyTabCloakSetting(preset, customTitle = tabCloakCustomTitle) {
   if (!TAB_CLOAK_PRESETS[preset]) preset = "off";
@@ -4280,6 +4297,11 @@ applyWispPopupSetting(wispPopupEnabled);
 applyAdblockSetting(adblockEnabled);
 applySearchEngineSetting(searchEngineChoice);
 applyTabCloakSetting(tabCloakPreset, tabCloakCustomTitle);
+window.addEventListener("load", () => {
+  try { window.__wavedReapplyCloak?.(); } catch {}
+  setTimeout(() => { try { window.__wavedReapplyCloak?.(); } catch {} }, 120);
+}, { once: true });
+setTimeout(() => { try { window.__wavedReapplyCloak?.(); } catch {} }, 150);
 window.addEventListener("waved-wisp-change", () => {
   refreshWispPill();
   if (wispPopoverEl && !wispPopoverEl.hidden) renderWispList();
