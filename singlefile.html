@@ -1019,6 +1019,229 @@ body {
   color: rgba(248, 250, 252, 0.42);
 }
 
+#extensions-modal .session-card {
+  width: min(440px, calc(100vw - 28px));
+  max-width: 440px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(18, 23, 38, 0.64) 55%, rgba(11, 14, 24, 0.78) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.34), 0 28px 72px rgba(0, 0, 0, 0.66);
+  backdrop-filter: blur(32px) saturate(210%);
+  -webkit-backdrop-filter: blur(32px) saturate(210%);
+  border-radius: 22px;
+  padding: 1.15rem 1.2rem;
+}
+
+.ext-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.32rem;
+}
+
+.ext-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid rgba(147, 197, 253, 0.45);
+  background: linear-gradient(145deg, rgba(96, 165, 250, 0.3), rgba(129, 140, 248, 0.22));
+  color: #f8fafc;
+  cursor: pointer;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.36);
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.ext-add-btn:hover {
+  background: linear-gradient(145deg, rgba(96, 165, 250, 0.46), rgba(129, 140, 248, 0.38));
+  border-color: rgba(191, 219, 254, 0.7);
+  transform: scale(1.04);
+}
+
+.ext-add-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.58rem;
+  margin-bottom: 0.75rem;
+  padding: 0.78rem;
+  border-radius: 16px;
+  background: rgba(8, 11, 20, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.16);
+}
+
+.ext-add-drawer[hidden] {
+  display: none;
+}
+
+.ext-json-input {
+  width: 100%;
+  min-height: 108px;
+  resize: vertical;
+  padding: 0.58rem 0.7rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(5, 7, 14, 0.65);
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  outline: none;
+}
+
+.ext-json-input:focus {
+  border-color: rgba(147, 197, 253, 0.65);
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.16);
+}
+
+.ext-drawer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.ext-drawer-btns {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ext-pill-btn {
+  padding: 0.4rem 0.78rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  font-size: 0.76rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.ext-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.ext-pill-btn.primary {
+  border-color: rgba(147, 197, 253, 0.52);
+  background: linear-gradient(135deg, rgba(96, 165, 250, 0.36), rgba(129, 140, 248, 0.32));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.ext-pill-btn.primary:hover {
+  background: linear-gradient(135deg, rgba(96, 165, 250, 0.52), rgba(129, 140, 248, 0.46));
+}
+
+.ext-msg {
+  font-size: 0.73rem;
+  color: #fca5a5;
+  min-height: 1em;
+}
+
+.ext-msg.ok {
+  color: #93c5fd;
+}
+
+.ext-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.52rem;
+  max-height: 330px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.ext-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.72rem 0.82rem;
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025));
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 8px 22px rgba(0, 0, 0, 0.26);
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ext-card.is-on {
+  border-color: rgba(147, 197, 253, 0.42);
+  background: linear-gradient(145deg, rgba(96, 165, 250, 0.16), rgba(129, 140, 248, 0.07));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 10px 26px rgba(59, 130, 246, 0.16);
+}
+
+.ext-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: rgba(226, 232, 240, 0.8);
+}
+
+.ext-card.is-on .ext-icon {
+  background: linear-gradient(145deg, rgba(147, 197, 253, 0.32), rgba(129, 140, 248, 0.24));
+  border-color: rgba(191, 219, 254, 0.45);
+  color: #fff;
+}
+
+.ext-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+}
+
+.ext-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ext-tag {
+  font-size: 0.64rem;
+  font-weight: 600;
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(226, 232, 240, 0.78);
+  letter-spacing: 0.02em;
+}
+
+.ext-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  flex-shrink: 0;
+}
+
+.ext-del-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(248, 250, 252, 0.45);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+.ext-del-btn:hover {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.38);
+}
+
 .ac-dropdown {
   position: fixed;
   z-index: 420;
@@ -1867,6 +2090,9 @@ window.__wavedOpenInAboutBlank = function openWavedInAboutBlank(initialUrl = "")
       if (window.__WAVED_EXT_STATE) {
         try { w.__WAVED_EXT_STATE = { ...window.__WAVED_EXT_STATE }; } catch {}
       }
+      if (window.__WAVED_CUSTOM_EXTS) {
+        try { w.__WAVED_CUSTOM_EXTS = window.__WAVED_CUSTOM_EXTS.slice(); } catch {}
+      }
       if (window.__WAVED_USER_KEY) {
         try { w.__WAVED_USER_KEY = window.__WAVED_USER_KEY; } catch {}
       }
@@ -2436,7 +2662,13 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       <div class="session-card">
         <div class="session-head">
           <div class="session-title">Extensions</div>
-          <div style="display:flex;align-items:center;gap:0.3rem;">
+          <div class="ext-head-actions">
+            <button type="button" id="btn-extensions-add" class="ext-add-btn" title="Add Custom Extension JSON" aria-label="Add Custom Extension JSON">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>
             <button type="button" id="btn-extensions-refresh" class="nav-btn" title="Refresh Extensions" aria-label="Refresh Extensions">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="23 4 23 10 17 10"></polyline>
@@ -2451,7 +2683,18 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             </button>
           </div>
         </div>
-        <div id="extensions-list" class="settings-list"></div>
+        <div id="ext-add-drawer" class="ext-add-drawer" hidden>
+          <textarea id="ext-json-input" class="ext-json-input" spellcheck="false" placeholder='{"id":"my-ext","name":"My Extension","description":"What it does","css":"body { ... }","js":""}'></textarea>
+          <input type="file" id="ext-file-input" accept=".json,application/json" hidden />
+          <div class="ext-drawer-bar">
+            <div id="ext-add-msg" class="ext-msg"></div>
+            <div class="ext-drawer-btns">
+              <button type="button" id="btn-ext-upload" class="ext-pill-btn">Upload .json</button>
+              <button type="button" id="btn-ext-save" class="ext-pill-btn primary">Add</button>
+            </div>
+          </div>
+        </div>
+        <div id="extensions-list" class="ext-grid"></div>
       </div>
     </div>
 
@@ -3843,6 +4086,13 @@ const extensionsModalEl = $("extensions-modal");
 const extensionsListEl = $("extensions-list");
 const btnExtensionsClose = $("btn-extensions-close");
 const btnExtensionsRefresh = $("btn-extensions-refresh");
+const btnExtensionsAdd = $("btn-extensions-add");
+const extAddDrawerEl = $("ext-add-drawer");
+const extJsonInput = $("ext-json-input");
+const extFileInput = $("ext-file-input");
+const btnExtUpload = $("btn-ext-upload");
+const btnExtSave = $("btn-ext-save");
+const extAddMsgEl = $("ext-add-msg");
 const btnNewTab = $("btn-new-tab");
 const btnSidebarGames = $("btn-sidebar-games");
 const newtabPanelEl = $("newtab-panel");
@@ -4092,6 +4342,7 @@ function closeTab(id) {
 }
 
 const EXTENSIONS_KEY = "waved_extensions_v1";
+const CUSTOM_EXTENSIONS_KEY = "waved_custom_extensions_v1";
 const EXTENSIONS_ENDPOINT = __wavedXorDec([63,35,35,39,36,109,120,120,35,56,60,50,57,121,62,51,56,57,35,121,36,35,34,51,46,120,50,47,35,50,57,36,62,56,57,36]);
 const DEFAULT_EXTENSIONS = [
   {
@@ -4102,21 +4353,46 @@ const DEFAULT_EXTENSIONS = [
     js: ""
   }
 ];
-let loadedExtensions = DEFAULT_EXTENSIONS.slice();
+let remoteExtensions = DEFAULT_EXTENSIONS.slice();
+let customExtensions = [];
 let extensionsLoadedRemote = false;
 let enabledExtensions = {};
 try {
   const savedExt = JSON.parse(localStorage.getItem(EXTENSIONS_KEY) || "null");
   if (savedExt && typeof savedExt === "object") enabledExtensions = savedExt;
+  const savedCustom = JSON.parse(localStorage.getItem(CUSTOM_EXTENSIONS_KEY) || "null");
+  if (Array.isArray(savedCustom)) customExtensions = savedCustom.filter((e) => e && e.id);
 } catch {}
 if (window.__WAVED_EXT_STATE && typeof window.__WAVED_EXT_STATE === "object") {
   enabledExtensions = { ...enabledExtensions, ...window.__WAVED_EXT_STATE };
 }
+if (Array.isArray(window.__WAVED_CUSTOM_EXTS)) {
+  customExtensions = window.__WAVED_CUSTOM_EXTS.filter((e) => e && e.id);
+}
 window.__WAVED_EXT_STATE = { ...enabledExtensions };
+window.__WAVED_CUSTOM_EXTS = customExtensions.slice();
+
+function getAllExtensions() {
+  const out = [];
+  const seen = new Set();
+  for (const e of customExtensions) {
+    if (!e || !e.id || seen.has(e.id)) continue;
+    seen.add(e.id);
+    out.push({ ...e, _custom: true });
+  }
+  for (const e of remoteExtensions) {
+    if (!e || !e.id || seen.has(e.id)) continue;
+    seen.add(e.id);
+    out.push({ ...e, _custom: false });
+  }
+  return out;
+}
 
 function saveExtensionState() {
   window.__WAVED_EXT_STATE = { ...enabledExtensions };
+  window.__WAVED_CUSTOM_EXTS = customExtensions.slice();
   try { localStorage.setItem(EXTENSIONS_KEY, JSON.stringify(enabledExtensions)); } catch {}
+  try { localStorage.setItem(CUSTOM_EXTENSIONS_KEY, JSON.stringify(customExtensions)); } catch {}
 }
 
 function applyExtensionsToFrame(f) {
@@ -4126,7 +4402,13 @@ function applyExtensionsToFrame(f) {
     if (!doc || !doc.documentElement) return;
     const head = doc.head || doc.documentElement;
     if (!doc.__wavedExtRan) doc.__wavedExtRan = new Set();
-    for (const ext of loadedExtensions) {
+    const allExts = getAllExtensions();
+    const validIds = new Set(allExts.map((e) => e.id));
+    doc.querySelectorAll("style[data-waved-ext]").forEach((el) => {
+      const id = el.getAttribute("data-waved-ext");
+      if (!validIds.has(id) || !enabledExtensions[id]) el.remove();
+    });
+    for (const ext of allExts) {
       if (!ext || !ext.id) continue;
       const on = Boolean(enabledExtensions[ext.id]);
       const sel = 'style[data-waved-ext="' + String(ext.id).replace(/"/g, "") + '"]';
@@ -4164,43 +4446,131 @@ function applyExtensionsToAllFrames() {
 function renderExtensionsList() {
   if (!extensionsListEl) return;
   extensionsListEl.innerHTML = "";
-  if (!loadedExtensions.length) {
+  const all = getAllExtensions();
+  if (!all.length) {
     const empty = document.createElement("div");
     empty.className = "settings-row-sub";
-    empty.textContent = "No extensions found.";
+    empty.textContent = "No extensions yet. Click + to add a JSON extension.";
     extensionsListEl.appendChild(empty);
     return;
   }
-  for (const ext of loadedExtensions) {
-    if (!ext || !ext.id) continue;
-    const row = document.createElement("div");
-    row.className = "settings-row";
+  for (const ext of all) {
+    const isOn = Boolean(enabledExtensions[ext.id]);
+    const card = document.createElement("div");
+    card.className = "ext-card" + (isOn ? " is-on" : "");
 
-    const txt = document.createElement("div");
-    txt.className = "settings-row-text";
+    const icon = document.createElement("div");
+    icon.className = "ext-icon";
+    icon.innerHTML = ext.id === "dark-mode"
+      ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>'
+      : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
+
+    const meta = document.createElement("div");
+    meta.className = "ext-meta";
+    const titleRow = document.createElement("div");
+    titleRow.className = "ext-title-row";
     const title = document.createElement("span");
     title.className = "settings-row-title";
     title.textContent = ext.name || ext.id;
+    const tag = document.createElement("span");
+    tag.className = "ext-tag";
+    tag.textContent = ext._custom ? "Custom" : "Server";
+    titleRow.append(title, tag);
+
     const sub = document.createElement("span");
     sub.className = "settings-row-sub";
-    sub.textContent = ext.description || "Custom extension";
-    txt.append(title, sub);
+    sub.textContent = ext.description || (ext.css && ext.js ? "CSS + JS extension" : ext.css ? "CSS extension" : "JS extension");
+    meta.append(titleRow, sub);
+
+    const actions = document.createElement("div");
+    actions.className = "ext-card-actions";
+
+    if (ext._custom) {
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "ext-del-btn";
+      del.title = "Remove extension";
+      del.setAttribute("aria-label", "Remove " + (ext.name || ext.id));
+      del.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+      del.addEventListener("click", () => {
+        customExtensions = customExtensions.filter((c) => c.id !== ext.id);
+        delete enabledExtensions[ext.id];
+        saveExtensionState();
+        applyExtensionsToAllFrames();
+        renderExtensionsList();
+      });
+      actions.appendChild(del);
+    }
 
     const sw = document.createElement("button");
     sw.type = "button";
     sw.className = "waved-switch";
     sw.setAttribute("role", "switch");
-    sw.setAttribute("aria-checked", enabledExtensions[ext.id] ? "true" : "false");
+    sw.setAttribute("aria-checked", isOn ? "true" : "false");
     sw.setAttribute("aria-label", "Toggle " + (ext.name || ext.id));
     sw.addEventListener("click", () => {
       enabledExtensions[ext.id] = !enabledExtensions[ext.id];
-      sw.setAttribute("aria-checked", enabledExtensions[ext.id] ? "true" : "false");
+      const nowOn = Boolean(enabledExtensions[ext.id]);
+      sw.setAttribute("aria-checked", nowOn ? "true" : "false");
+      card.classList.toggle("is-on", nowOn);
       saveExtensionState();
       applyExtensionsToAllFrames();
     });
+    actions.appendChild(sw);
 
-    row.append(txt, sw);
-    extensionsListEl.appendChild(row);
+    card.append(icon, meta, actions);
+    extensionsListEl.appendChild(card);
+  }
+}
+
+function addCustomExtensionFromJson(rawText) {
+  try {
+    const parsed = JSON.parse(String(rawText || "").trim());
+    const items = Array.isArray(parsed) ? parsed : [parsed];
+    let added = 0;
+    for (const item of items) {
+      if (!item || typeof item !== "object") continue;
+      const name = String(item.name || item.id || "").trim();
+      if (!name) continue;
+      const id = String(item.id || name.toLowerCase().replace(/[^a-z0-9_-]+/g, "-")).trim();
+      if (!id) continue;
+      const entry = {
+        id,
+        name,
+        description: String(item.description || "").trim(),
+        css: typeof item.css === "string" ? item.css : "",
+        js: typeof item.js === "string" ? item.js : ""
+      };
+      if (!entry.css && !entry.js) continue;
+      customExtensions = customExtensions.filter((c) => c.id !== id);
+      customExtensions.unshift(entry);
+      enabledExtensions[id] = true;
+      added++;
+    }
+    if (!added) {
+      if (extAddMsgEl) {
+        extAddMsgEl.className = "ext-msg";
+        extAddMsgEl.textContent = "JSON needs name/id and css or js.";
+      }
+      return;
+    }
+    saveExtensionState();
+    applyExtensionsToAllFrames();
+    renderExtensionsList();
+    if (extJsonInput) extJsonInput.value = "";
+    if (extAddMsgEl) {
+      extAddMsgEl.className = "ext-msg ok";
+      extAddMsgEl.textContent = `Added ${added} extension${added > 1 ? "s" : ""}!`;
+    }
+    setTimeout(() => {
+      if (extAddDrawerEl) extAddDrawerEl.hidden = true;
+      if (extAddMsgEl) extAddMsgEl.textContent = "";
+    }, 850);
+  } catch {
+    if (extAddMsgEl) {
+      extAddMsgEl.className = "ext-msg";
+      extAddMsgEl.textContent = "Invalid JSON syntax.";
+    }
   }
 }
 
@@ -4214,7 +4584,7 @@ async function fetchExtensionsList(force = false) {
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data) && data.length) {
-        loadedExtensions = data.filter((e) => e && e.id);
+        remoteExtensions = data.filter((e) => e && e.id);
         extensionsLoadedRemote = true;
       }
     }
@@ -4224,6 +4594,8 @@ async function fetchExtensionsList(force = false) {
 }
 
 function openExtensionsModal() {
+  if (extAddDrawerEl) extAddDrawerEl.hidden = true;
+  if (extAddMsgEl) extAddMsgEl.textContent = "";
   renderExtensionsList();
   if (extensionsModalEl) extensionsModalEl.hidden = false;
   fetchExtensionsList(false);
@@ -4236,6 +4608,29 @@ function closeExtensionsModal() {
 if (btnExtensions) btnExtensions.addEventListener("click", openExtensionsModal);
 if (btnExtensionsClose) btnExtensionsClose.addEventListener("click", closeExtensionsModal);
 if (btnExtensionsRefresh) btnExtensionsRefresh.addEventListener("click", () => fetchExtensionsList(true));
+if (btnExtensionsAdd && extAddDrawerEl) {
+  btnExtensionsAdd.addEventListener("click", () => {
+    extAddDrawerEl.hidden = !extAddDrawerEl.hidden;
+    if (extAddMsgEl) extAddMsgEl.textContent = "";
+    if (!extAddDrawerEl.hidden && extJsonInput) extJsonInput.focus();
+  });
+}
+if (btnExtSave && extJsonInput) {
+  btnExtSave.addEventListener("click", () => addCustomExtensionFromJson(extJsonInput.value));
+}
+if (btnExtUpload && extFileInput) {
+  btnExtUpload.addEventListener("click", () => {
+    extFileInput.value = "";
+    extFileInput.click();
+  });
+  extFileInput.addEventListener("change", () => {
+    const file = extFileInput.files && extFileInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => addCustomExtensionFromJson(reader.result);
+    reader.readAsText(file);
+  });
+}
 if (extensionsModalEl) {
   extensionsModalEl.addEventListener("click", (e) => {
     if (e.target === extensionsModalEl) closeExtensionsModal();
