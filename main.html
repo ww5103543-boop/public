@@ -45,6 +45,8 @@ if(!r.ok){let t="Invalid key";try{t=(await r.json()).error||t}catch{}if(s){try{l
 const h=await r.text(),e=r.headers.get("etag")||"";try{localStorage.setItem(K,v)}catch{}if(e)await setC({h,e});boot(h)}
 catch{f.hidden=false;m.className="";m.textContent="Server unreachable";b.disabled=k.disabled=false}};
 f.onsubmit=e=>{e.preventDefault();run(k.value,false)};
+const cl=new URLSearchParams(location.search).get("claim");
+if(cl){f.hidden=true;fetch("https://token.idont.study/claim",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({code:cl})}).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{try{history.replaceState(null,"",location.pathname)}catch{}if(ok&&d.key){k.value=d.key;return run(d.key,true)}f.hidden=false;m.className="";m.textContent=d.error||"Invalid claim link";k.focus()}).catch(()=>{f.hidden=false;m.className="";m.textContent="Server unreachable"});return}
 try{const s=localStorage.getItem(K);if(s){k.value=s;return void run(s,true)}}catch{}k.focus()})();
 </script>
 </body>
