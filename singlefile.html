@@ -208,46 +208,35 @@ body {
   position: relative;
   display: flex;
   align-items: center;
+  gap: 12px;
   width: 100%;
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: var(--radius-pill);
-  padding: 0.55rem 0.65rem 0.55rem 1.35rem;
-  box-shadow:
-    inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.4),
-    inset 0 -1px 1px 0 rgba(0, 0, 0, 0.25),
-    0 20px 45px -12px rgba(0, 0, 0, 0.65);
-  transition: all var(--transition-speed) cubic-bezier(0.16, 1, 0.3, 1);
+  height: 48px;
+  background: rgba(24, 27, 38, 0.78);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  padding: 0 8px 0 18px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
 .input-wrapper:hover {
-  background: rgba(255, 255, 255, 0.11);
-  border-color: rgba(255, 255, 255, 0.36);
-  box-shadow:
-    inset 0 1px 2px 0 rgba(255, 255, 255, 0.55),
-    inset 0 -1px 1px 0 rgba(0, 0, 0, 0.25),
-    0 24px 50px -10px rgba(0, 0, 0, 0.75);
+  background: rgba(28, 32, 46, 0.86);
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
 .input-wrapper:focus-within {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(138, 180, 248, 0.75);
-  box-shadow:
-    inset 0 1px 2px 0 rgba(255, 255, 255, 0.65),
-    0 0 0 1px rgba(138, 180, 248, 0.5),
-    0 24px 50px -10px rgba(0, 0, 0, 0.75),
-    0 0 28px rgba(138, 180, 248, 0.25) !important;
+  background: rgba(28, 32, 46, 0.92);
+  border-color: #8ab4f8;
+  box-shadow: 0 0 0 1px #8ab4f8, 0 8px 24px rgba(0, 0, 0, 0.36) !important;
   transform: none;
 }
 
 .search-icon {
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(232, 234, 237, 0.56);
   flex-shrink: 0;
-  margin-right: 0.85rem;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
-  transition: color var(--transition-speed);
+  transition: color 0.15s ease;
 }
 
 .input-wrapper:focus-within .search-icon {
@@ -257,50 +246,46 @@ body {
 #home-address,
 #newtab-address {
   flex: 1;
+  min-width: 0;
+  height: 100%;
   background: transparent;
   border: none;
-  color: #ffffff;
-  font-size: 1.06rem;
-  font-weight: 500;
+  color: #e8eaed;
+  font-size: 16px;
+  font-weight: 400;
   outline: none;
   width: 100%;
-  letter-spacing: -0.01em;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
 #home-address::placeholder,
 #newtab-address::placeholder {
-  color: rgba(255, 255, 255, 0.58);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  color: rgba(232, 234, 237, 0.48);
 }
 
+.omnibox-btn,
 .submit-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  border-radius: var(--radius-pill);
-  background: rgba(138, 180, 248, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: #080a10;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(232, 234, 237, 0.62);
   cursor: pointer;
-  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35);
-  transition: background-color var(--transition-speed), border-color var(--transition-speed), transform var(--transition-speed), box-shadow var(--transition-speed);
+  flex: none;
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
 
+.omnibox-btn:hover,
 .submit-btn:hover {
-  background: rgba(160, 198, 255, 0.95);
-  border-color: rgba(255, 255, 255, 0.55);
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.75), 0 6px 18px rgba(138, 180, 248, 0.4);
-  transform: scale(1.05);
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
 }
 
+.omnibox-btn:active,
 .submit-btn:active {
-  background: rgba(120, 168, 240, 0.9);
-  transform: scale(0.96);
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .home-actions {
@@ -1239,18 +1224,19 @@ body {
 .ac-dropdown {
   position: fixed;
   z-index: 420;
-  background: rgba(18, 22, 34, 0.78);
-  backdrop-filter: blur(28px) saturate(195%);
-  -webkit-backdrop-filter: blur(28px) saturate(195%);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 14px;
-  padding: 0.35rem;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.26), 0 18px 44px rgba(0, 0, 0, 0.58);
+  background: rgba(26, 29, 40, 0.92);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  max-height: 320px;
+  gap: 1px;
+  max-height: max(220px, calc(50vh - 40px));
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .ac-dropdown[hidden] {
@@ -1260,23 +1246,71 @@ body {
 .ac-item {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  padding: 0.5rem 0.65rem;
-  border-radius: 10px;
-  border: 1px solid transparent;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 0;
   background: transparent;
-  color: var(--text-primary);
+  color: #e8eaed;
   cursor: pointer;
   text-align: left;
   width: 100%;
-  font-family: inherit;
-  transition: background-color 0.12s ease, border-color 0.12s ease;
+  font: 14px/1.35 inherit;
+  transition: background-color 0.1s ease;
 }
 
 .ac-item:hover,
 .ac-item.selected {
-  background: rgba(138, 180, 248, 0.18);
-  border-color: rgba(147, 197, 253, 0.34);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.ac-svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: rgba(232, 234, 237, 0.56);
+}
+
+.ac-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ac-label b {
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.ac-hint {
+  max-width: 42%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: rgba(232, 234, 237, 0.52);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.ac-forget {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -3px 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(232, 234, 237, 0.52);
+  cursor: pointer;
+  flex: none;
+}
+
+.ac-forget:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
 }
 
 .ac-icon {
@@ -2497,14 +2531,19 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             <div class="newtab-card">
               <form id="newtab-form" class="search-form" autocomplete="off" onsubmit="event.preventDefault();">
                 <div class="input-wrapper">
-                  <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="m20 20-4-4"></path>
                   </svg>
-                  <input id="newtab-address" type="text" placeholder="Search the web or enter a URL" spellcheck="false" />
+                  <input id="newtab-address" type="text" placeholder="Search or enter address" autocomplete="off" autocapitalize="off" spellcheck="false" />
+                  <button type="button" id="newtab-clear" class="omnibox-btn" aria-label="Clear" hidden>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6 6l12 12M18 6 6 18"></path>
+                    </svg>
+                  </button>
                   <button type="submit" class="submit-btn" aria-label="Go">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="9 18 15 12 9 6"></polyline>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12h14m-6-6 6 6-6 6"></path>
                     </svg>
                   </button>
                 </div>
@@ -4116,7 +4155,11 @@ if (newtabFormEl && newtabAddressEl) {
   newtabFormEl.addEventListener("submit", (e) => {
     e.preventDefault();
     const val = newtabAddressEl.value.trim();
-    if (val) navigate(val, isFullscreen, true);
+    if (!val) return;
+    const bang = typeof acParseBang === "function" ? acParseBang(val) : null;
+    const dest = bang ? bang.engine.url + encodeURIComponent(bang.term) : val;
+    if (typeof hideAutocomplete === "function") hideAutocomplete();
+    navigate(dest, isFullscreen, true);
   });
 }
 
@@ -4971,11 +5014,130 @@ if (btnWispCustom && wispCustomInput) {
 }
 
 const acDropdownEl = $("ac-dropdown");
+const newtabClearBtn = $("newtab-clear");
+const AC_HISTORY_KEY = "waved_search_history_v1";
+const AC_BANGS = {
+  g: { name: "Google", url: "https://www.google.com/search?q=" },
+  ddg: { name: "DuckDuckGo", url: "https://duckduckgo.com/?q=" },
+  b: { name: "Bing", url: "https://www.bing.com/search?q=" },
+  p: { name: "Perplexity", url: "https://www.perplexity.ai/search?q=" },
+  w: { name: "Wikipedia", url: "https://en.wikipedia.org/w/index.php?search=" },
+  yt: { name: "YouTube", url: "https://www.youtube.com/results?search_query=" }
+};
+const AC_UNITS = {
+  km: ["mi", (v) => v * 0.621371], mi: ["km", (v) => v / 0.621371],
+  m: ["ft", (v) => v * 3.28084], ft: ["m", (v) => v / 3.28084],
+  cm: ["in", (v) => v / 2.54], in: ["cm", (v) => v * 2.54],
+  kg: ["lb", (v) => v * 2.204623], lb: ["kg", (v) => v / 2.204623], lbs: ["kg", (v) => v / 2.204623],
+  g: ["oz", (v) => v / 28.349523], oz: ["g", (v) => v * 28.349523],
+  l: ["gal", (v) => v / 3.785412], gal: ["l", (v) => v * 3.785412],
+  c: ["°F", (v) => v * 9 / 5 + 32], f: ["°C", (v) => (v - 32) * 5 / 9],
+  mph: ["km/h", (v) => v * 1.609344], kmh: ["mph", (v) => v / 1.609344]
+};
+const AC_SVGS = {
+  search: '<svg class="ac-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
+  history: '<svg class="ac-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  url: '<svg class="ac-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18-3-3-3-15 0-18"/></svg>',
+  math: '<svg class="ac-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9h12M6 15h12"/></svg>'
+};
+
 let acActiveInput = null;
 let acItems = [];
 let acSelectedIdx = -1;
 let acGameIndex = null;
 let acGameIndexCount = -1;
+let acRemote = [];
+const acRemoteCache = new Map();
+let acDebounce = 0;
+let acController = null;
+let acHistory = [];
+try {
+  const savedH = JSON.parse(localStorage.getItem(AC_HISTORY_KEY) || "[]");
+  if (Array.isArray(savedH)) acHistory = savedH.filter((h) => h && typeof h.text === "string" && typeof h.url === "string");
+} catch {}
+
+function saveAcHistory(next) {
+  acHistory = next.slice(0, 80);
+  try { localStorage.setItem(AC_HISTORY_KEY, JSON.stringify(acHistory)); } catch {}
+}
+
+function recordAcHistory(text, url) {
+  const clean = String(text || "").trim();
+  if (!clean || acCalculate(clean) !== null) return;
+  const old = acHistory.find((h) => h.url === url);
+  saveAcHistory([{ text: clean, url, count: (old?.count || 0) + 1, last: Date.now() }, ...acHistory.filter((h) => h.url !== url)]);
+}
+
+function acToUrl(input) {
+  const text = String(input || "").trim();
+  if (!text || /\s/.test(text)) return "";
+  const hasScheme = /^[a-z][a-z\d+.-]*:\/\//i.test(text);
+  if (!hasScheme && /^(javascript|data|vbscript):/i.test(text)) return "";
+  const local = /^(localhost|(\d{1,3}\.){3}\d{1,3}|\[[\da-f:]+\])(:\d+)?([/?#].*)?$/i.test(text);
+  const domain = /^([a-z0-9-]+\.)+([a-z]{2,}|xn--[a-z0-9-]+)\.?(:\d+)?([/?#].*)?$/i.test(text);
+  if (!hasScheme && !local && !domain) return "";
+  try {
+    const u = new URL(hasScheme ? text : (local ? "http://" : "https://") + text);
+    return /^(javascript|data|vbscript):$/.test(u.protocol) ? "" : u.href;
+  } catch { return ""; }
+}
+
+function acParseBang(text) {
+  const m = String(text || "").trim().match(/^!([a-z]+)\s+(.+)$/i);
+  if (!m) return null;
+  const eng = AC_BANGS[m[1].toLowerCase()];
+  return eng ? { engine: eng, term: m[2].trim() } : null;
+}
+
+function acCalculate(input) {
+  const text = String(input || "").replace(/\s+/g, "");
+  if (!/^[\d.+\-*/%^()]+$/.test(text) || !/[\d)][+\-*/%^]/.test(text)) return null;
+  if (/^\d{1,4}([-/])\d{1,2}\1\d{1,4}$/.test(text) || /^\d{3}-\d{3,4}(-\d{4})?$/.test(text)) return null;
+  const tokens = text.match(/\d*\.?\d+\.?|\*\*|./g);
+  let i = 0;
+  const take = (...ops) => (ops.includes(tokens[i]) ? tokens[i++] : null);
+  function sum() {
+    let v = product(), op;
+    while ((op = take("+", "-"))) v = op === "+" ? v + product() : v - product();
+    return v;
+  }
+  function product() {
+    let v = unary(), op;
+    while ((op = take("*", "/", "%"))) {
+      const r = unary();
+      v = op === "*" ? v * r : op === "/" ? v / r : v % r;
+    }
+    return v;
+  }
+  function unary() {
+    if (take("-")) return -unary();
+    if (take("+")) return unary();
+    const b = atom();
+    return take("^", "**") ? b ** unary() : b;
+  }
+  function atom() {
+    if (take("(")) {
+      const v = sum();
+      if (!take(")")) throw new Error("x");
+      return v;
+    }
+    const tok = tokens[i++], v = Number(tok);
+    if (tok === undefined || Number.isNaN(v)) throw new Error("x");
+    return v;
+  }
+  try {
+    const v = sum();
+    return i === tokens.length && Number.isFinite(v) ? String(Number(v.toPrecision(12))) : null;
+  } catch { return null; }
+}
+
+function acConvert(text) {
+  const [, amt, unit] = String(text || "").trim().match(/^(-?\d+(?:\.\d+)?)\s*([a-z]+)$/i) || [];
+  const k = unit?.toLowerCase();
+  if (!k || !Object.prototype.hasOwnProperty.call(AC_UNITS, k)) return null;
+  const [target, fn] = AC_UNITS[k];
+  return "= " + Number(fn(Number(amt)).toFixed(2)) + " " + target;
+}
 
 function getAutocompleteGameIndex() {
   const srcLen = gamesList ? gamesList.length : 0;
@@ -5008,36 +5170,120 @@ function getAutocompleteGameIndex() {
   return idx;
 }
 
+function acMatchText(text, needle) {
+  const v = String(text || "").toLowerCase().replace(/^https?:\/\/(www\.)?/, "");
+  return v.startsWith(needle) || v.includes(" " + needle) || (needle.length > 2 && v.includes(needle));
+}
+
 function buildAutocompleteItems(query) {
-  const q = String(query || "").trim().toLowerCase();
-  if (!q.startsWith("waved://")) return [];
-  const slugQuery = q.slice(8).replace(/[^a-z0-9]/g, "");
-  const out = [];
-  if (!slugQuery || "games".startsWith(slugQuery)) {
-    out.push({ title: "Games", url: "waved://games", icon: "" });
+  const raw = String(query || "").trim();
+  const q = raw.toLowerCase();
+  if (!raw) {
+    return acHistory.slice(0, 6).map((h) => ({
+      type: "history",
+      label: h.text,
+      hint: acToUrl(h.text) ? "Visited" : "",
+      url: h.url,
+      saved: true
+    }));
   }
-  const idx = getAutocompleteGameIndex();
-  const prefix = [];
-  const sub = [];
-  for (const g of idx) {
-    if (!slugQuery || g.slug.startsWith(slugQuery) || g.nameLow.startsWith(slugQuery)) {
-      prefix.push(g);
-    } else if (g.slug.includes(slugQuery) || g.nameLow.includes(slugQuery)) {
-      sub.push(g);
+  if (q.startsWith("waved://")) {
+    const slugQuery = q.slice(8).replace(/[^a-z0-9]/g, "");
+    const out = [];
+    if (!slugQuery || "games".startsWith(slugQuery)) {
+      out.push({ type: "game", title: "Games", label: "Games", url: "waved://games", icon: "", hint: "waved://games" });
     }
+    const idx = getAutocompleteGameIndex();
+    const prefix = [], sub = [];
+    for (const g of idx) {
+      if (!slugQuery || g.slug.startsWith(slugQuery) || g.nameLow.startsWith(slugQuery)) prefix.push(g);
+      else if (g.slug.includes(slugQuery) || g.nameLow.includes(slugQuery)) sub.push(g);
+    }
+    for (const g of [...prefix, ...sub]) {
+      if (out.length >= 7) break;
+      out.push({ type: "game", title: g.title, label: g.title, url: g.url, icon: g.icon, hint: g.url });
+    }
+    return out;
   }
-  for (const g of prefix) {
-    if (out.length >= 7) break;
-    out.push(g);
+
+  const out = [];
+  const url = acToUrl(raw);
+  const bang = acParseBang(raw);
+  const calc = acCalculate(raw);
+  const conv = acConvert(raw);
+  if (url) out.push({ type: "url", label: url, hint: "Open", url });
+  if (bang) out.push({ type: "search", label: bang.term, hint: bang.engine.name, url: bang.engine.url + encodeURIComponent(bang.term) });
+  if (calc !== null) out.push({ type: "math", label: "= " + calc, hint: "Calculator", url: raw });
+  if (conv) out.push({ type: "math", label: conv, hint: "Conversion", url: raw });
+  if (!bang) out.push({ type: "search", label: raw, hint: "Search", url: raw });
+
+  const seen = new Set(out.map((x) => x.url));
+  const pushUnique = (list, limit) => {
+    let n = 0;
+    for (const item of list) {
+      if (n >= limit || seen.has(item.url)) continue;
+      seen.add(item.url);
+      out.push(item);
+      n++;
+    }
+  };
+  if (Array.isArray(wavedShortcuts)) {
+    pushUnique(
+      wavedShortcuts
+        .filter((s) => acMatchText(s.name, q) || acMatchText(s.url, q))
+        .map((s) => ({ type: "url", label: s.name || s.url, hint: formatTabTitle(s.url), url: s.url })),
+      3
+    );
   }
-  for (const g of sub) {
-    if (out.length >= 7) break;
-    out.push(g);
-  }
+  pushUnique(
+    acHistory
+      .filter((h) => acMatchText(h.text, q))
+      .sort((a, b) => (b.count / (1 + (Date.now() - b.last) / 86400000)) - (a.count / (1 + (Date.now() - a.last) / 86400000)))
+      .map((h) => ({ type: "history", label: h.text, hint: acToUrl(h.text) ? "Visited" : "", url: h.url, saved: true })),
+    4
+  );
   return out;
 }
 
+function combineAcRemote(local, found) {
+  const seen = new Set(local.map((x) => String(x.label || "").toLowerCase()));
+  const answers = found.filter((x) => x.type === "answer");
+  const phrases = new Map();
+  for (const item of found) {
+    if (item.type === "answer") continue;
+    const k = String(item.label || "").toLowerCase();
+    if (!seen.has(k) && (!phrases.has(k) || item.hint)) phrases.set(k, item);
+  }
+  return [...local.slice(0, 1), ...answers, ...local.slice(1), ...[...phrases.values()].slice(0, 8)];
+}
+
+async function acFetchJson(url, signal) {
+  const r = await fetch(url, { signal });
+  if (!r.ok) throw new Error("fail");
+  return r.json();
+}
+
+const AC_REMOTE_SOURCES = [
+  async (text, signal) => {
+    const d = await acFetchJson("https://api.duckduckgo.com/?format=json&no_html=1&skip_disambig=1&q=" + encodeURIComponent(text), signal);
+    const ans = d.Answer && typeof d.Answer === "string" ? d.Answer : d.AbstractText || d.Definition;
+    return ans ? [{ type: "answer", label: ans, hint: d.Heading || "Answer", url: text }] : [];
+  },
+  async (text, signal) => {
+    const d = await acFetchJson("https://api.datamuse.com/sug?max=6&s=" + encodeURIComponent(text), signal);
+    return Array.isArray(d) ? d.map((e) => ({ type: "search", label: e.word, hint: "", url: e.word })) : [];
+  },
+  async (text, signal) => {
+    const d = await acFetchJson("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=prefixsearch&gpslimit=6&prop=description&gpssearch=" + encodeURIComponent(text), signal);
+    return Object.values(d.query?.pages || {})
+      .sort((a, b) => a.index - b.index)
+      .map((p) => ({ type: "search", label: p.title, hint: p.description || "", url: p.title }));
+  }
+];
+
 function hideAutocomplete() {
+  clearTimeout(acDebounce);
+  if (acController) { acController.abort(); acController = null; }
   if (acDropdownEl) acDropdownEl.hidden = true;
   acItems = [];
   acSelectedIdx = -1;
@@ -5048,68 +5294,101 @@ function positionAutocomplete(inputEl) {
   const anchor = inputEl.closest(".input-wrapper, .toolbar-input-wrapper") || inputEl;
   const rect = anchor.getBoundingClientRect();
   acDropdownEl.style.left = Math.max(8, Math.round(rect.left)) + "px";
-  acDropdownEl.style.top = Math.round(rect.bottom + 8) + "px";
+  acDropdownEl.style.top = Math.round(rect.bottom + 6) + "px";
   acDropdownEl.style.width = Math.min(Math.round(rect.width), window.innerWidth - 16) + "px";
 }
 
 function selectAutocompleteItem(item) {
   if (!item) return;
+  const dest = item.url;
+  const txt = item.type === "math" || item.type === "answer" ? "" : (item.label || item.title || dest);
+  if (txt) recordAcHistory(txt, dest);
   hideAutocomplete();
   if (acActiveInput) acActiveInput.blur();
-  navigate(item.url, isFullscreen, true);
+  navigate(dest, isFullscreen, true);
 }
 
-function renderAutocomplete(inputEl) {
+function drawAutocompleteList(inputEl) {
   if (!acDropdownEl || !inputEl) return;
-  acActiveInput = inputEl;
-  acItems = buildAutocompleteItems(inputEl.value);
-  acSelectedIdx = -1;
   if (!acItems.length) {
-    hideAutocomplete();
+    acDropdownEl.hidden = true;
     return;
   }
   positionAutocomplete(inputEl);
+  const typed = String(inputEl.value || "").trim();
   const frag = document.createDocumentFragment();
   acItems.forEach((item, idx) => {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "ac-item";
+    btn.className = "ac-item" + (idx === acSelectedIdx ? " selected" : "");
     btn.dataset.idx = String(idx);
 
-    if (item.icon) {
-      const img = document.createElement("img");
-      img.className = "ac-icon";
-      img.src = item.icon;
-      img.alt = "";
-      img.onerror = () => {
+    if (item.type === "game") {
+      if (item.icon) {
+        const img = document.createElement("img");
+        img.className = "ac-icon";
+        img.src = item.icon;
+        img.alt = "";
+        img.onerror = () => {
+          const fb = document.createElement("span");
+          fb.className = "ac-icon-fallback";
+          fb.textContent = "G";
+          img.replaceWith(fb);
+        };
+        btn.appendChild(img);
+      } else {
         const fb = document.createElement("span");
         fb.className = "ac-icon-fallback";
         fb.textContent = "G";
-        img.replaceWith(fb);
-      };
-      btn.appendChild(img);
+        btn.appendChild(fb);
+      }
     } else {
-      const fb = document.createElement("span");
-      fb.className = "ac-icon-fallback";
-      fb.textContent = "G";
-      btn.appendChild(fb);
+      const ico = document.createElement("span");
+      ico.style.display = "contents";
+      ico.innerHTML = AC_SVGS[item.type === "answer" ? "search" : item.type] || AC_SVGS.search;
+      btn.appendChild(ico);
     }
 
-    const body = document.createElement("div");
-    body.className = "ac-body";
-    const tEl = document.createElement("div");
-    tEl.className = "ac-title";
-    tEl.textContent = item.title;
-    const uEl = document.createElement("div");
-    uEl.className = "ac-url";
-    uEl.textContent = item.url;
-    body.append(tEl, uEl);
+    const lbl = document.createElement("span");
+    lbl.className = "ac-label";
+    const text = item.label || item.title || "";
+    if (typed && text.length > typed.length && text.toLowerCase().startsWith(typed.toLowerCase())) {
+      lbl.append(document.createTextNode(text.slice(0, typed.length)));
+      const b = document.createElement("b");
+      b.textContent = text.slice(typed.length);
+      lbl.append(b);
+    } else {
+      lbl.textContent = text;
+    }
+    btn.appendChild(lbl);
 
-    const tag = document.createElement("span");
-    tag.className = "ac-tag game";
-    tag.textContent = "Game";
+    if (item.hint) {
+      const h = document.createElement("span");
+      h.className = "ac-hint";
+      h.textContent = item.hint;
+      btn.appendChild(h);
+    }
 
-    btn.append(body, tag);
+    if (item.saved) {
+      const f = document.createElement("span");
+      f.className = "ac-forget";
+      f.title = "Remove from history (Shift+Delete)";
+      f.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+      f.addEventListener("mousedown", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        saveAcHistory(acHistory.filter((x) => x.url !== item.url));
+        renderAutocomplete(inputEl);
+      });
+      btn.appendChild(f);
+    }
+
+    btn.addEventListener("mousemove", () => {
+      if (acSelectedIdx !== idx) {
+        acSelectedIdx = idx;
+        updateAutocompleteHighlight();
+      }
+    });
     btn.addEventListener("mousedown", (ev) => {
       ev.preventDefault();
       selectAutocompleteItem(item);
@@ -5121,38 +5400,121 @@ function renderAutocomplete(inputEl) {
   acDropdownEl.hidden = false;
 }
 
+function renderAutocomplete(inputEl) {
+  if (!acDropdownEl || !inputEl) return;
+  clearTimeout(acDebounce);
+  if (acController) { acController.abort(); acController = null; }
+  acActiveInput = inputEl;
+  if (inputEl === newtabAddressEl && newtabClearBtn) {
+    newtabClearBtn.hidden = !inputEl.value;
+  }
+  const text = String(inputEl.value || "").trim();
+  const local = buildAutocompleteItems(text);
+  const needle = text.toLowerCase();
+  const wantRemote = text.length > 1 && !needle.startsWith("waved://") && !acToUrl(text) && !acParseBang(text) && acCalculate(text) === null && !acConvert(text);
+  const cached = acRemoteCache.get(needle);
+  acRemote = wantRemote ? (cached || acRemote.filter((x) => x.type !== "answer" && String(x.label || "").toLowerCase().startsWith(needle))) : [];
+  acItems = wantRemote ? combineAcRemote(local, acRemote) : local;
+  acSelectedIdx = -1;
+  drawAutocompleteList(inputEl);
+  if (!wantRemote || cached) return;
+
+  acDebounce = setTimeout(async () => {
+    acController = new AbortController();
+    const { signal } = acController;
+    const results = AC_REMOTE_SOURCES.map(() => []);
+    const stale = acRemote;
+    let failed = false;
+    await Promise.all(AC_REMOTE_SOURCES.map(async (src, i) => {
+      try {
+        results[i] = await src(text, signal);
+      } catch {
+        failed = true;
+        return;
+      }
+      if (signal.aborted || acActiveInput !== inputEl) return;
+      const current = acItems[acSelectedIdx];
+      acItems = combineAcRemote(local, results.flat().concat(stale));
+      acSelectedIdx = current ? acItems.findIndex((x) => x.url === current.url && x.label === current.label) : -1;
+      drawAutocompleteList(inputEl);
+    }));
+    if (signal.aborted || acActiveInput !== inputEl) return;
+    const flat = results.flat();
+    if (!failed) acRemoteCache.set(needle, flat);
+    const current = acItems[acSelectedIdx];
+    acRemote = flat;
+    acItems = combineAcRemote(local, flat);
+    acSelectedIdx = current ? acItems.findIndex((x) => x.url === current.url && x.label === current.label) : -1;
+    drawAutocompleteList(inputEl);
+  }, 150);
+}
+
 function updateAutocompleteHighlight() {
   if (!acDropdownEl) return;
   acDropdownEl.querySelectorAll(".ac-item").forEach((el, idx) => {
     el.classList.toggle("selected", idx === acSelectedIdx);
+    if (idx === acSelectedIdx) el.scrollIntoView({ block: "nearest" });
   });
 }
 
 function attachAutocomplete(inputEl) {
   if (!inputEl) return;
   inputEl.addEventListener("focus", () => renderAutocomplete(inputEl));
+  inputEl.addEventListener("click", () => { if (acDropdownEl && acDropdownEl.hidden) renderAutocomplete(inputEl); });
   inputEl.addEventListener("input", () => renderAutocomplete(inputEl));
   inputEl.addEventListener("blur", () => {
     setTimeout(hideAutocomplete, 120);
   });
   inputEl.addEventListener("keydown", (e) => {
-    if (!acDropdownEl || acDropdownEl.hidden || !acItems.length) return;
-    if (e.key === "ArrowDown") {
+    if (e.isComposing) return;
+    if (e.key === "Escape") {
+      if (acDropdownEl && !acDropdownEl.hidden) { e.preventDefault(); hideAutocomplete(); }
+      return;
+    }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      acSelectedIdx = (acSelectedIdx + 1) % acItems.length;
+      if (!acDropdownEl || acDropdownEl.hidden) { renderAutocomplete(inputEl); return; }
+      if (!acItems.length) return;
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      acSelectedIdx = acSelectedIdx < 0 && step < 0 ? acItems.length - 1 : (acSelectedIdx + step + acItems.length) % acItems.length;
       updateAutocompleteHighlight();
-    } else if (e.key === "ArrowUp") {
+    } else if (e.key === "Delete" && e.shiftKey && acDropdownEl && !acDropdownEl.hidden && acItems[acSelectedIdx]?.saved) {
       e.preventDefault();
-      acSelectedIdx = acSelectedIdx <= 0 ? acItems.length - 1 : acSelectedIdx - 1;
-      updateAutocompleteHighlight();
-    } else if (e.key === "Escape") {
-      hideAutocomplete();
-    } else if (e.key === "Enter" && acSelectedIdx >= 0 && acItems[acSelectedIdx]) {
+      const target = acItems[acSelectedIdx];
+      saveAcHistory(acHistory.filter((x) => x.url !== target.url));
+      renderAutocomplete(inputEl);
+    } else if (e.key === "Tab" && acDropdownEl && !acDropdownEl.hidden && acItems[acSelectedIdx]) {
+      const it = acItems[acSelectedIdx];
+      if (it.type !== "math" && it.type !== "answer") {
+        e.preventDefault();
+        inputEl.value = it.label || it.title || "";
+        renderAutocomplete(inputEl);
+      }
+    } else if (e.key === "Enter" && acDropdownEl && !acDropdownEl.hidden && acSelectedIdx >= 0 && acItems[acSelectedIdx]) {
       e.preventDefault();
       e.stopPropagation();
       selectAutocompleteItem(acItems[acSelectedIdx]);
     }
   });
+}
+
+if (newtabClearBtn && newtabAddressEl) {
+  newtabClearBtn.addEventListener("click", () => {
+    newtabAddressEl.value = "";
+    newtabClearBtn.hidden = true;
+    renderAutocomplete(newtabAddressEl);
+    newtabAddressEl.focus();
+  });
+}
+
+if (newtabFormEl && newtabAddressEl) {
+  newtabFormEl.addEventListener("submit", () => {
+    const val = newtabAddressEl.value.trim();
+    if (!val) return;
+    const bang = acParseBang(val);
+    const dest = bang ? bang.engine.url + encodeURIComponent(bang.term) : (acToUrl(val) || val);
+    recordAcHistory(val, dest);
+  }, true);
 }
 
 attachAutocomplete(addressInput);
