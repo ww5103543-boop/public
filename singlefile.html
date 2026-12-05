@@ -769,9 +769,8 @@ body {
 
 .shortcut-tile {
   position: relative;
-  width: 76px;
-  padding: 0.5rem 0.35rem;
-  border-radius: 12px;
+  width: 72px;
+  padding: 0.2rem;
   border: 0;
   background: transparent;
   color: var(--text-primary);
@@ -781,28 +780,26 @@ body {
   gap: 0.45rem;
   cursor: pointer;
   font-family: inherit;
-  transition: background-color 0.14s ease;
-}
-
-.shortcut-tile:hover {
-  background: rgba(255, 255, 255, 0.08);
 }
 
 .shortcut-ico-box {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: background-color 0.14s ease;
+  transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
 .shortcut-tile:hover .shortcut-ico-box {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.28);
+  transform: scale(1.04);
 }
 
 .shortcut-icon {
