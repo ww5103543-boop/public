@@ -3,9 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="preconnect" href="https://token.idont.study" crossorigin />
 <title>Waved</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 html,body{height:100%;background:#080a0f;color:#f8fafc;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center}
 .wrap{width:min(380px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:12px}
 .pill{width:100%;display:flex;align-items:center;gap:8px;padding:7px 8px 7px 18px;border-radius:999px;background:rgba(18,22,34,.56);backdrop-filter:blur(32px) saturate(200%);-webkit-backdrop-filter:blur(32px) saturate(200%);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 1.5px rgba(255,255,255,.32),0 20px 48px rgba(0,0,0,.6);transition:border-color .16s}
@@ -30,11 +32,18 @@ button:disabled{opacity:.45;cursor:default}
 <script>
 (()=>{const A="https://token.idont.study/unlock",K="waved_access_key_v1",D="waved_device_id_v1",f=document.getElementById("f"),k=document.getElementById("k"),b=document.getElementById("b"),m=document.getElementById("m");
 const did=()=>{try{let d=localStorage.getItem(D);if(d&&d.length>=16)return d;const u=new Uint8Array(16);crypto.getRandomValues(u);d=[...u].map(x=>x.toString(16).padStart(2,"0")).join("");localStorage.setItem(D,d);return d}catch{return"d_"+Math.random().toString(36).slice(2)+Date.now()}};
-const run=async(v,s)=>{v=String(v||"").trim();if(!v)return;b.disabled=k.disabled=true;m.className="ok";m.textContent=s?"Loading...":"Checking...";
-try{const r=await fetch(A,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({key:v,deviceId:did()})});
-if(!r.ok){let t="Invalid key";try{t=(await r.json()).error||t}catch{}if(s)try{localStorage.removeItem(K)}catch{}m.className="";m.textContent=t;b.disabled=k.disabled=false;k.focus();return}
-const h=await r.text();try{localStorage.setItem(K,v)}catch{}document.open();document.write(h);document.close()}
-catch{m.className="";m.textContent="Server unreachable";b.disabled=k.disabled=false}};
+const db=()=>new Promise((res,rej)=>{try{const r=indexedDB.open("waved_c",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>res(r.result);r.onerror=()=>rej()}catch{rej()}});
+const getC=()=>db().then(d=>new Promise(res=>{const r=d.transaction("s").objectStore("s").get("a");r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)})).catch(()=>null);
+const setC=v=>db().then(d=>new Promise(res=>{const t=d.transaction("s","readwrite");t.objectStore("s").put(v,"a");t.oncomplete=t.onerror=()=>res()})).catch(()=>{});
+const delC=()=>db().then(d=>new Promise(res=>{const t=d.transaction("s","readwrite");t.objectStore("s").delete("a");t.oncomplete=t.onerror=()=>res()})).catch(()=>{});
+const boot=h=>{document.open();document.write(h);document.close()};
+const run=async(v,s)=>{v=String(v||"").trim();if(!v)return;if(s)f.hidden=true;b.disabled=k.disabled=true;m.className="ok";m.textContent=s?"":"Checking...";
+try{const c=await getC(),p=new URLSearchParams({key:v,deviceId:did()});if(c&&c.e&&c.h)p.set("etag",c.e);
+const r=await fetch(A,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:p});
+if(r.status===204&&c&&c.h){try{localStorage.setItem(K,v)}catch{}return boot(c.h)}
+if(!r.ok){let t="Invalid key";try{t=(await r.json()).error||t}catch{}if(s){try{localStorage.removeItem(K)}catch{}delC()}f.hidden=false;m.className="";m.textContent=t;b.disabled=k.disabled=false;k.focus();return}
+const h=await r.text(),e=r.headers.get("etag")||"";try{localStorage.setItem(K,v)}catch{}if(e)await setC({h,e});boot(h)}
+catch{f.hidden=false;m.className="";m.textContent="Server unreachable";b.disabled=k.disabled=false}};
 f.onsubmit=e=>{e.preventDefault();run(k.value,false)};
 try{const s=localStorage.getItem(K);if(s){k.value=s;return void run(s,true)}}catch{}k.focus()})();
 </script>
