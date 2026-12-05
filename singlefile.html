@@ -396,33 +396,44 @@ body {
 
 .games-search-wrap {
   flex: 1;
-  max-width: 480px;
-  height: 42px;
+  max-width: 500px;
+  height: 44px;
   margin-left: auto;
   display: flex;
   align-items: center;
   gap: 10px;
-  background: rgba(24, 27, 38, 0.82);
+  background: rgba(24, 27, 38, 0.84);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 14px;
-  padding: 0 14px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+  border-radius: 16px;
+  padding: 0 8px 0 16px;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.24);
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
+.games-search-wrap > svg {
+  color: rgba(232, 234, 237, 0.54);
+  flex-shrink: 0;
+  transition: color 0.15s ease;
+}
+
+.games-search-wrap:focus-within > svg {
+  color: #8ab4f8;
+}
+
 .games-search-wrap:hover {
-  background: rgba(28, 32, 46, 0.9);
+  background: rgba(28, 32, 46, 0.92);
   border-color: rgba(255, 255, 255, 0.24);
 }
 
 .games-search-wrap:focus-within {
   background: rgba(28, 32, 46, 0.96);
   border-color: #8ab4f8;
-  box-shadow: 0 0 0 1px #8ab4f8, 0 6px 20px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 0 1px #8ab4f8, 0 8px 24px rgba(0, 0, 0, 0.34);
 }
 
 #games-search {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   height: 100%;
   background: transparent;
   border: none;
@@ -440,42 +451,53 @@ body {
 .games-body {
   flex: 1;
   overflow-y: auto;
-  padding: 1.35rem;
+  padding: 1.4rem;
 }
 
 .games-grid {
   max-width: 1320px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
-  gap: 0.95rem;
+  grid-template-columns: repeat(auto-fill, minmax(162px, 1fr));
+  gap: 1rem;
 }
 
 .game-card {
-  background: rgba(26, 29, 40, 0.86);
+  background: rgba(26, 29, 40, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.11);
   border-radius: 14px;
   overflow: hidden;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
-  transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .game-card:hover {
   transform: translateY(-3px);
   background: rgba(34, 38, 52, 0.96);
   border-color: #8ab4f8;
-  box-shadow: 0 0 0 1px rgba(138, 180, 248, 0.45), 0 12px 26px rgba(0, 0, 0, 0.48);
+  box-shadow: 0 0 0 1px rgba(138, 180, 248, 0.45), 0 14px 28px rgba(0, 0, 0, 0.52);
+}
+
+.game-card-thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .game-card img {
   width: 100%;
-  aspect-ratio: 1;
+  height: 100%;
   object-fit: cover;
   display: block;
-  background: rgba(255, 255, 255, 0.04);
+  transition: transform 0.22s ease;
+}
+
+.game-card:hover img {
+  transform: scale(1.05);
 }
 
 .game-card-title {
@@ -749,7 +771,7 @@ body {
 .newtab-card {
   position: relative;
   width: min(580px, 100%);
-  padding-top: 32px;
+  padding-top: 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -760,12 +782,13 @@ body {
   display: flex;
   align-items: baseline;
   justify-content: center;
+  padding-left: 0.14em;
   font-family: "Rylone", "SF Pro Display", "Segoe UI Variable Display", system-ui, sans-serif;
-  font-size: clamp(68px, 11vw, 98px);
+  font-size: clamp(72px, 10.5vw, 96px);
   font-weight: 400;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.015em;
   font-variant-numeric: tabular-nums;
-  line-height: 1.02;
+  line-height: 1;
   color: #ffffff;
   text-shadow: 0 6px 28px rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.58);
   text-align: center;
@@ -773,23 +796,24 @@ body {
 }
 
 .newtab-clock .period {
-  font-size: 0.38em;
+  font-size: 0.36em;
   font-weight: 400;
-  letter-spacing: 0.04em;
-  margin-left: 0.18em;
-  opacity: 0.85;
+  letter-spacing: 0.05em;
+  margin-left: 0.2em;
+  opacity: 0.88;
 }
 
 .newtab-date {
   width: 100%;
-  margin-top: 4px;
-  margin-bottom: 16px;
+  margin-top: 8px;
+  margin-bottom: 22px;
   font-family: "Rylone", "SF Pro Display", "Segoe UI Variable Display", system-ui, sans-serif;
-  font-size: 15px;
+  font-size: 19px;
   font-weight: 400;
-  letter-spacing: 0.01em;
-  color: rgba(255, 255, 255, 0.88);
-  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.75), 0 1px 4px rgba(0, 0, 0, 0.55);
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.78), 0 1px 4px rgba(0, 0, 0, 0.6);
   text-align: center;
   user-select: none;
 }
@@ -2420,10 +2444,9 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
 
     <section id="games-view" hidden>
       <header class="games-topbar">
-        <button type="button" id="btn-games-home" class="nav-btn" title="Home" aria-label="Home">
+        <button type="button" id="btn-games-home" class="nav-btn" title="Back" aria-label="Back">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            <path d="M19 12H5m6-6-6 6 6 6"></path>
           </svg>
         </button>
         <div class="games-heading">
@@ -2431,10 +2454,28 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           <span id="games-count" class="games-count"></span>
         </div>
         <div class="games-search-wrap">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-4-4"></path>
+          </svg>
           <input id="games-search" type="text" placeholder="Search games..." autocomplete="off" spellcheck="false" />
+          <button type="button" id="btn-games-clear" class="omnibox-btn" aria-label="Clear" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 6l12 12M18 6 6 18"></path>
+            </svg>
+          </button>
         </div>
+        <button type="button" id="btn-games-random" class="nav-btn" title="Random game" aria-label="Random game">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 3 21 3 21 8"></polyline>
+            <line x1="4" y1="20" x2="21" y2="3"></line>
+            <polyline points="21 16 21 21 16 21"></polyline>
+            <line x1="15" y1="15" x2="21" y2="21"></line>
+            <line x1="4" y1="4" x2="9" y2="9"></line>
+          </svg>
+        </button>
         <button type="button" id="btn-games-refresh" class="nav-btn" title="Refresh games" aria-label="Refresh games">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
           </svg>
         </button>
@@ -3457,16 +3498,19 @@ function renderGamesGrid() {
       }, { once: true });
     }
 
+    const thumb = document.createElement("div");
+    thumb.className = "game-card-thumb";
     const img = document.createElement("img");
     img.dataset.src = resolveGameAssetUrl(game.cover);
     img.alt = game.name || "Game";
     img.loading = "lazy";
+    thumb.appendChild(img);
 
     const title = document.createElement("div");
     title.className = "game-card-title";
     title.textContent = game.name || "Untitled";
 
-    card.append(img, title);
+    card.append(thumb, title);
     frag.appendChild(card);
   }
   gamesGridEl.appendChild(frag);
@@ -3692,9 +3736,27 @@ function closeGamesView() {
 
 if (btnGamesHome) btnGamesHome.addEventListener("click", closeGamesView);
 if (btnGamesRefresh) btnGamesRefresh.addEventListener("click", () => fetchAllGames(true));
+const btnGamesClear = $("btn-games-clear");
+const btnGamesRandom = $("btn-games-random");
+if (btnGamesRandom) {
+  btnGamesRandom.addEventListener("click", () => {
+    if (gamesList && gamesList.length) {
+      launchGame(gamesList[Math.floor(Math.random() * gamesList.length)]);
+    }
+  });
+}
+if (btnGamesClear && gamesSearchEl) {
+  btnGamesClear.addEventListener("click", () => {
+    gamesSearchEl.value = "";
+    btnGamesClear.hidden = true;
+    renderGamesGrid();
+    gamesSearchEl.focus();
+  });
+}
 if (gamesSearchEl) {
   let gamesSearchTimer = 0;
   gamesSearchEl.addEventListener("input", () => {
+    if (btnGamesClear) btnGamesClear.hidden = !gamesSearchEl.value;
     clearTimeout(gamesSearchTimer);
     gamesSearchTimer = setTimeout(renderGamesGrid, 90);
   });
