@@ -41,7 +41,7 @@ const run=async(v,s)=>{v=String(v||"").trim();if(!v)return;if(s)f.hidden=true;b.
 try{const c=await getC(),p=new URLSearchParams({key:v,deviceId:did()});if(c&&c.e&&c.h)p.set("etag",c.e);
 const r=await fetch(A,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:p});
 if(r.status===204&&c&&c.h){try{localStorage.setItem(K,v)}catch{}return boot(c.h)}
-if(!r.ok){let t="Invalid key";try{t=(await r.json()).error||t}catch{}if(s){try{localStorage.removeItem(K)}catch{}delC()}f.hidden=false;m.className="";m.textContent=t;b.disabled=k.disabled=false;k.focus();return}
+if(!r.ok){let t=r.status>=500?"Server restarting, retry in a moment":"Invalid key";try{t=(await r.json()).error||t}catch{}if(s&&(r.status===401||r.status===403)){try{localStorage.removeItem(K)}catch{}delC()}f.hidden=false;m.className="";m.textContent=t;b.disabled=k.disabled=false;k.focus();return}
 const h=await r.text(),e=r.headers.get("etag")||"";try{localStorage.setItem(K,v)}catch{}if(e)await setC({h,e});boot(h)}
 catch{f.hidden=false;m.className="";m.textContent="Server unreachable";b.disabled=k.disabled=false}};
 f.onsubmit=e=>{e.preventDefault();run(k.value,false)};

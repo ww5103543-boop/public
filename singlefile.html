@@ -742,32 +742,35 @@ body {
 }
 
 .newtab-clock {
-  font-size: clamp(48px, 8vw, 68px);
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  font-family: "SF Pro Display", "Segoe UI Variable Display", "Inter", "Helvetica Neue", system-ui, sans-serif;
+  font-size: clamp(54px, 8.5vw, 76px);
+  font-weight: 300;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
-  line-height: 1.08;
+  line-height: 1.04;
   color: #ffffff;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.48);
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.58);
   text-align: center;
   user-select: none;
 }
 
 .newtab-clock .period {
-  font-size: 0.56em;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  margin-left: 0.16em;
-  opacity: 0.88;
+  font-size: 0.44em;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  margin-left: 0.2em;
+  opacity: 0.85;
 }
 
 .newtab-date {
-  margin-top: 4px;
+  margin-top: 6px;
   margin-bottom: 24px;
+  font-family: "SF Pro Display", "Segoe UI Variable Display", "Inter", system-ui, sans-serif;
   font-size: 15px;
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.86);
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.48);
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.75), 0 1px 4px rgba(0, 0, 0, 0.55);
   text-align: center;
   user-select: none;
 }
@@ -2461,8 +2464,11 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       <header id="toolbar">
         <div class="nav-controls">
           <button type="button" id="btn-extensions" class="nav-btn" title="Extensions" aria-label="Extensions">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M19 10a2 2 0 0 1 0 4v4a2 2 0 0 1-2 2h-4a2 2 0 0 0-4 0H6a2 2 0 0 1-2-2v-4a2 2 0 0 0 0-4V6a2 2 0 0 1 2-2h3a2 2 0 0 1 4 0h4a2 2 0 0 1 2 2v4z"></path>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.8"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.8"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.8"></rect>
+              <path d="M17.5 3v7M14 6.5h7"></path>
             </svg>
           </button>
           <button type="button" id="btn-back" class="nav-btn" title="Back">
@@ -2497,19 +2503,22 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             <span id="wisp-pill-text">Wisp</span>
           </button>
           <button type="button" id="btn-toolbar-settings" class="nav-btn" title="Settings" aria-label="Settings">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="7" x2="7" y2="7"></line>
+              <line x1="12" y1="7" x2="20" y2="7"></line>
+              <circle cx="9.5" cy="7" r="2.5"></circle>
+              <line x1="4" y1="17" x2="12" y2="17"></line>
+              <line x1="17" y1="17" x2="20" y2="17"></line>
+              <circle cx="14.5" cy="17" r="2.5"></circle>
             </svg>
           </button>
           <button type="button" id="btn-toolbar-session" class="nav-btn" title="Cookies & Session" aria-label="Cookies & Session">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"></path>
-              <path d="M8.5 8.5v.01"></path>
-              <path d="M16 15.5v.01"></path>
-              <path d="M12 12v.01"></path>
-              <path d="M11 17v.01"></path>
-              <path d="M7 14v.01"></path>
+              <circle cx="8.5" cy="9" r="1.15" fill="currentColor" stroke="none"></circle>
+              <circle cx="15.5" cy="15.5" r="1.15" fill="currentColor" stroke="none"></circle>
+              <circle cx="11.5" cy="12.5" r="1.15" fill="currentColor" stroke="none"></circle>
+              <circle cx="8.5" cy="15.5" r="1.15" fill="currentColor" stroke="none"></circle>
             </svg>
           </button>
           <button type="button" id="btn-cloak-window" class="nav-btn cloak-win-btn" title="Open in about:blank" aria-label="Open in about:blank">
