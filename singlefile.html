@@ -70,6 +70,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Waved</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236c8cff'/%3E%3Cpath d='M8 22 24 10l-4 14-4-5-4 3z' fill='white'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/rylone" />
 <style>
 :root {
   color-scheme: dark;
@@ -682,13 +683,11 @@ body {
   opacity: 0;
   pointer-events: none;
   cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.72rem;
-  line-height: 1;
+  display: grid;
+  place-items: center;
+  line-height: 0;
   padding: 0;
-  transition: opacity 0.12s ease, background-color 0.12s ease;
+  transition: opacity 0.12s ease, background-color 0.12s ease, color 0.12s ease;
 }
 
 .tab-item:hover .tab-close {
@@ -697,7 +696,8 @@ body {
 }
 
 .tab-close:hover {
-  background: rgba(239, 68, 68, 0.85);
+  background: #8ab4f8;
+  color: #080a0f;
 }
 
 #frame-stage {
@@ -742,10 +742,14 @@ body {
 }
 
 .newtab-clock {
-  font-family: "SF Pro Display", "Segoe UI Variable Display", "Inter", "Helvetica Neue", system-ui, sans-serif;
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  font-family: "Rylone", "SF Pro Display", "Segoe UI Variable Display", system-ui, sans-serif;
   font-size: clamp(54px, 8.5vw, 76px);
-  font-weight: 300;
-  letter-spacing: -0.04em;
+  font-weight: 400;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   line-height: 1.04;
   color: #ffffff;
@@ -755,7 +759,7 @@ body {
 }
 
 .newtab-clock .period {
-  font-size: 0.44em;
+  font-size: 0.42em;
   font-weight: 400;
   letter-spacing: 0.04em;
   margin-left: 0.2em;
@@ -763,9 +767,10 @@ body {
 }
 
 .newtab-date {
+  width: 100%;
   margin-top: 6px;
   margin-bottom: 24px;
-  font-family: "SF Pro Display", "Segoe UI Variable Display", "Inter", system-ui, sans-serif;
+  font-family: "Rylone", "SF Pro Display", "Segoe UI Variable Display", system-ui, sans-serif;
   font-size: 15px;
   font-weight: 400;
   letter-spacing: 0.01em;
@@ -883,12 +888,10 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(26, 29, 40, 0.94);
   color: #e8eaed;
-  font-size: 0.72rem;
-  line-height: 1;
+  line-height: 0;
   padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
@@ -901,7 +904,9 @@ body {
 }
 
 .shortcut-del:hover {
-  background: rgba(239, 68, 68, 0.88);
+  background: #8ab4f8;
+  border-color: #8ab4f8;
+  color: #080a0f;
 }
 
 .shortcut-form {
@@ -4321,7 +4326,7 @@ function renderTabs() {
     const closeBtn = document.createElement("button");
     closeBtn.type = "button";
     closeBtn.className = "tab-close";
-    closeBtn.textContent = "\u00D7";
+    closeBtn.innerHTML = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
     closeBtn.title = "Close tab";
     closeBtn.addEventListener("click", (ev) => {
       ev.stopPropagation();
@@ -5678,7 +5683,7 @@ function renderNewTabShortcuts() {
     const del = document.createElement("button");
     del.type = "button";
     del.className = "shortcut-del";
-    del.textContent = "\u00D7";
+    del.innerHTML = '<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
     del.title = "Remove";
     del.addEventListener("click", (ev) => {
       ev.stopPropagation();
