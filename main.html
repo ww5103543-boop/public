@@ -1,34 +1,212 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Waved</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236c8cff'/%3E%3Cpath d='M8 22 24 10l-4 14-4-5-4 3z' fill='white'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<style>html,body{margin:0;height:100%;background:#0a0c10;color:#e5e7eb;font:13px system-ui}#e{position:fixed;inset:0;display:none;place-items:center}#e.on{display:grid}.c{background:#fff1;border:1px solid #fff3;border-radius:14px;padding:18px}.c p{margin:6px 0 12px;color:#94a3b8}.c button{padding:7px 14px;border-radius:9px;border:1px solid #fff4;background:#fff2;color:#fff;cursor:pointer}</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waved</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: radial-gradient(circle at 20% 20%, rgba(56, 82, 148, 0.22), transparent 55%),
+                  radial-gradient(circle at 80% 80%, rgba(30, 41, 74, 0.3), transparent 55%),
+                  #080a0f;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow: hidden;
+    }
+    .card {
+      width: min(390px, calc(100vw - 28px));
+      background: rgba(18, 22, 34, 0.56);
+      backdrop-filter: blur(32px) saturate(200%);
+      -webkit-backdrop-filter: blur(32px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 22px;
+      padding: 1.15rem 1.2rem;
+      box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.34), 0 24px 54px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .sub {
+      font-size: 0.78rem;
+      color: rgba(248, 250, 252, 0.62);
+    }
+    .row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      padding: 0.75rem 0.85rem;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .input {
+      width: 100%;
+      padding: 0.58rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(10, 13, 22, 0.45);
+      color: #f8fafc;
+      font-size: 0.86rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+    .input:focus {
+      border-color: rgba(147, 197, 253, 0.6);
+      background: rgba(10, 13, 22, 0.65);
+    }
+    .input::placeholder {
+      color: rgba(248, 250, 252, 0.4);
+    }
+    .btn {
+      width: 100%;
+      padding: 0.58rem 0.85rem;
+      border-radius: 12px;
+      border: 1px solid rgba(147, 197, 253, 0.55);
+      background: rgba(138, 180, 248, 0.28);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.16s ease, opacity 0.16s ease;
+    }
+    .btn:hover:not(:disabled) {
+      background: rgba(138, 180, 248, 0.4);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    .msg {
+      font-size: 0.76rem;
+      color: #fca5a5;
+      min-height: 1.05em;
+      text-align: center;
+    }
+    .msg.info {
+      color: #8ab4f8;
+    }
+  </style>
 </head>
 <body>
-<div id="e"><div class="c"><b>Couldn't load Waved</b><p>Check connection.</p><button id="r">Retry</button></div></div>
-<script>
-(()=>{
-const R=atob("d3c1MTAzNTQzLWJvb3AvcHVibGlj"),F="singlefile.html",C="https://cdn.jsdelivr.net/gh/"+R,U=C+"@main/"+F,A="https://api.github.com/repos/"+R+"/commits/main",W="https://raw.githubusercontent.com/"+R+"/main/"+F,K="waved.public.cache",VK="waved.public.ver";
-const D=document,ok=h=>typeof h=="string"&&h.length>=5e4&&/<html/i.test(h),kill=c=>{try{c.abort()}catch{}},ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
-try{const l=D.createElement("link");l.rel="preconnect";l.href=String.fromCharCode(...[63,35,35,39,36,109,120,120,32,62,36,39,121,54,57,61,56,58,56,34,36,121,32,56,37,60,50,37,36,121,51,50,33].map(b=>b^87));l.crossOrigin="anonymous";D.head.appendChild(l)}catch{}
-const idb=(m,fn)=>new Promise((y,n)=>{const q=window.indexedDB?.open("waved_launcher_db",1);if(!q)return n();q.onupgradeneeded=()=>{try{q.result.createObjectStore("cache")}catch{}};q.onerror=n;q.onsuccess=()=>{const d=q.result,tx=d.transaction("cache",m),r=fn(tx.objectStore("cache")),z=f=>()=>{try{d.close()}catch{}f()};m=="readonly"?(r.onsuccess=z(()=>y(r.result)),r.onerror=z(n)):(tx.oncomplete=z(y),tx.onerror=tx.onabort=z(n))}});
-const rc=async()=>{try{const c=await idb("readonly",s=>s.get(K));if(ok(c?.html))return{ver:typeof c.ver=="string"?c.ver:"",html:c.html};if(ok(c))return{ver:"",html:c}}catch{}const c=ls(K);return ok(c)?{ver:ls(VK)||"",html:c}:null};
-const sc=async(h,v)=>{try{await idb("readwrite",s=>s.put({ver:v||"",html:h},K));ls(K,null);ls(VK,null)}catch{ls(K,h);ls(VK,v||"")}};
-let busy=0,ran=0;
-function run(h){
-  if(ran)return;ran=1;
-  const s='<script>(()=>{try{var u=(/^http/.test(location.origin)?location.origin:"https://waved.invalid")+"/";if(!/^http/.test(document.URL))["URL","documentURI"].forEach(k=>Object.defineProperty(document,k,{configurable:1,get:()=>u}));["pushState","replaceState"].forEach(k=>{var o=history[k];history[k]=function(){try{return o.apply(this,arguments)}catch{}}})}catch{}})();<\/script>',m=h.match(/<head(\s[^>]*)?>|<!doctype[^>]*>/i),x=m?h.slice(0,m.index+m[0].length)+s+h.slice(m.index+m[0].length):s+h,go=()=>{try{D.open();D.write(x);D.close()}catch{D.documentElement.innerHTML=x;D.querySelectorAll("script").forEach(o=>{const n=D.createElement("script");n[o.src?"src":"textContent"]=o.src||o.textContent;D.body.appendChild(n)})}};
-  D.readyState=="loading"?D.addEventListener("DOMContentLoaded",()=>setTimeout(go,0)):setTimeout(go,0);
-}
-const fto=async(u,m,ms)=>{const ac=new AbortController(),t=setTimeout(()=>kill(ac),ms);try{const r=await fetch(u,{method:m,cache:"no-store",signal:ac.signal});return{r,ac}}catch(e){kill(ac);throw e}finally{clearTimeout(t)}};
-const rt=async(r,c)=>{let t;try{const h=await Promise.race([r.text(),new Promise((_,n)=>t=setTimeout(()=>{kill(c);n()},20000))]);if(!ok(h))throw 0;return h}finally{clearTimeout(t)}};
-const getSha=async()=>{try{const{r,ac}=await fto(A,"GET",3000);if(!r.ok){kill(ac);return""}const j=await r.json();return typeof j?.sha=="string"&&/^[0-9a-f]{40}$/i.test(j.sha)?j.sha:""}catch{return""}};
-const dl=async(u,v)=>{const{r,ac}=await fto(u,"GET",10000);if(!r.ok){kill(ac);throw 0}const tag=r.headers.get("etag")||"",h=await rt(r,ac);await sc(h,v||(tag?"etag:"+tag:""));return h};
-const eEl=D.getElementById("e"),boot=async()=>{if(busy||ran)return;busy=1;eEl.classList.remove("on");try{const c=await rc();if(c&&!navigator.onLine)return run(c.html);const sha=await getSha();if(sha){const v="sha:"+sha;if(c?.ver===v)return run(c.html);for(const u of[C+"@"+sha+"/"+F,W]){try{return run(await dl(u,v))}catch{}}}if(c?.ver?.startsWith("sha:")){try{return run(await dl(W))}catch{return run(c.html)}}if(c?.ver?.startsWith("etag:")){try{const{r}=await fto(U,"HEAD",4000),tag=r.headers.get("etag")||"";if(r.ok&&tag&&"etag:"+tag===c.ver)return run(c.html);if(!r.ok&&r.status!==405&&r.status!==501)return run(c.html)}catch{return run(c.html)}}for(const u of[W,U]){try{return run(await dl(u))}catch{}}if(c)return run(c.html);eEl.classList.add("on")}finally{busy=0}};
-D.getElementById("r").onclick=boot;boot();
-})();
-</script>
+  <form id="unlock-form" class="card" autocomplete="off">
+    <div class="head">
+      <div class="title">Access Key</div>
+      <div class="sub">Waved</div>
+    </div>
+    <div class="row">
+      <input id="key-input" class="input" type="password" placeholder="Enter your access key" spellcheck="false" required />
+      <button id="unlock-btn" class="btn" type="submit">Unlock</button>
+    </div>
+    <div id="msg" class="msg"></div>
+  </form>
+
+  <script>
+    (function () {
+      const TOKEN_API = "https://token.idont.study";
+      const KEY_STORE = "waved_access_key_v1";
+      const DEV_STORE = "waved_device_id_v1";
+      const form = document.getElementById("unlock-form");
+      const input = document.getElementById("key-input");
+      const btn = document.getElementById("unlock-btn");
+      const msg = document.getElementById("msg");
+
+      function getDeviceId() {
+        try {
+          let id = localStorage.getItem(DEV_STORE);
+          if (id && id.length >= 16) return id;
+          const bytes = new Uint8Array(16);
+          crypto.getRandomValues(bytes);
+          id = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+          localStorage.setItem(DEV_STORE, id);
+          return id;
+        } catch {
+          return "dev_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        }
+      }
+
+      function setMsg(text, isInfo) {
+        msg.textContent = text || "";
+        msg.className = isInfo ? "msg info" : "msg";
+      }
+
+      async function tryUnlock(key, silent) {
+        const clean = String(key || "").trim();
+        if (!clean) return;
+        btn.disabled = true;
+        input.disabled = true;
+        setMsg(silent ? "Verifying saved key..." : "Unlocking...", true);
+        try {
+          const body = new URLSearchParams({ key: clean, deviceId: getDeviceId() }).toString();
+          const res = await fetch(TOKEN_API.replace(/\/+$/, "") + "/unlock", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body
+          });
+          if (!res.ok) {
+            let errText = "Access denied (" + res.status + ")";
+            try {
+              const j = await res.json();
+              if (j && j.error) errText = j.error;
+            } catch {}
+            if (silent) {
+              try { localStorage.removeItem(KEY_STORE); } catch {}
+            }
+            setMsg(errText, false);
+            btn.disabled = false;
+            input.disabled = false;
+            input.focus();
+            return;
+          }
+          const html = await res.text();
+          try { localStorage.setItem(KEY_STORE, clean); } catch {}
+          document.open();
+          document.write(html);
+          document.close();
+        } catch {
+          setMsg("Unable to reach token server", false);
+          btn.disabled = false;
+          input.disabled = false;
+        }
+      }
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        tryUnlock(input.value, false);
+      });
+
+      try {
+        const saved = localStorage.getItem(KEY_STORE);
+        if (saved) {
+          input.value = saved;
+          tryUnlock(saved, true);
+          return;
+        }
+      } catch {}
+      input.focus();
+    })();
+  </script>
 </body>
 </html>
