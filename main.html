@@ -1,212 +1,42 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Waved</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      height: 100%;
-      width: 100%;
-      background: radial-gradient(circle at 20% 20%, rgba(56, 82, 148, 0.22), transparent 55%),
-                  radial-gradient(circle at 80% 80%, rgba(30, 41, 74, 0.3), transparent 55%),
-                  #080a0f;
-      color: #f8fafc;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      overflow: hidden;
-    }
-    .card {
-      width: min(390px, calc(100vw - 28px));
-      background: rgba(18, 22, 34, 0.56);
-      backdrop-filter: blur(32px) saturate(200%);
-      -webkit-backdrop-filter: blur(32px) saturate(200%);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 22px;
-      padding: 1.15rem 1.2rem;
-      box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.34), 0 24px 54px rgba(0, 0, 0, 0.6);
-      display: flex;
-      flex-direction: column;
-      gap: 0.7rem;
-    }
-    .head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .title {
-      font-size: 0.96rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-    .sub {
-      font-size: 0.78rem;
-      color: rgba(248, 250, 252, 0.62);
-    }
-    .row {
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
-      padding: 0.75rem 0.85rem;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.07);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    }
-    .input {
-      width: 100%;
-      padding: 0.58rem 0.75rem;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(10, 13, 22, 0.45);
-      color: #f8fafc;
-      font-size: 0.86rem;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.16s ease, background-color 0.16s ease;
-    }
-    .input:focus {
-      border-color: rgba(147, 197, 253, 0.6);
-      background: rgba(10, 13, 22, 0.65);
-    }
-    .input::placeholder {
-      color: rgba(248, 250, 252, 0.4);
-    }
-    .btn {
-      width: 100%;
-      padding: 0.58rem 0.85rem;
-      border-radius: 12px;
-      border: 1px solid rgba(147, 197, 253, 0.55);
-      background: rgba(138, 180, 248, 0.28);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28);
-      color: #ffffff;
-      font-size: 0.84rem;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-      transition: background-color 0.16s ease, opacity 0.16s ease;
-    }
-    .btn:hover:not(:disabled) {
-      background: rgba(138, 180, 248, 0.4);
-    }
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: default;
-    }
-    .msg {
-      font-size: 0.76rem;
-      color: #fca5a5;
-      min-height: 1.05em;
-      text-align: center;
-    }
-    .msg.info {
-      color: #8ab4f8;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Waved</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#080a0f;color:#f8fafc;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center}
+.wrap{width:min(380px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:12px}
+.pill{width:100%;display:flex;align-items:center;gap:8px;padding:7px 8px 7px 18px;border-radius:999px;background:rgba(18,22,34,.56);backdrop-filter:blur(32px) saturate(200%);-webkit-backdrop-filter:blur(32px) saturate(200%);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 1.5px rgba(255,255,255,.32),0 20px 48px rgba(0,0,0,.6);transition:border-color .16s}
+.pill:focus-within{border-color:rgba(138,180,248,.75)}
+input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#f8fafc;font:15px inherit}
+input::placeholder{color:rgba(248,250,252,.42)}
+button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);color:#f8fafc;display:grid;place-items:center;cursor:pointer;transition:background .15s,opacity .15s}
+button:hover:not(:disabled){background:rgba(138,180,248,.32);border-color:rgba(147,197,253,.55)}
+button:disabled{opacity:.45;cursor:default}
+#m{min-height:1.1em;font-size:12.5px;color:#fca5a5}
+#m.ok{color:#8ab4f8}
+</style>
 </head>
 <body>
-  <form id="unlock-form" class="card" autocomplete="off">
-    <div class="head">
-      <div class="title">Access Key</div>
-      <div class="sub">Waved</div>
-    </div>
-    <div class="row">
-      <input id="key-input" class="input" type="password" placeholder="Enter your access key" spellcheck="false" required />
-      <button id="unlock-btn" class="btn" type="submit">Unlock</button>
-    </div>
-    <div id="msg" class="msg"></div>
-  </form>
-
-  <script>
-    (function () {
-      const TOKEN_API = "https://token.idont.study";
-      const KEY_STORE = "waved_access_key_v1";
-      const DEV_STORE = "waved_device_id_v1";
-      const form = document.getElementById("unlock-form");
-      const input = document.getElementById("key-input");
-      const btn = document.getElementById("unlock-btn");
-      const msg = document.getElementById("msg");
-
-      function getDeviceId() {
-        try {
-          let id = localStorage.getItem(DEV_STORE);
-          if (id && id.length >= 16) return id;
-          const bytes = new Uint8Array(16);
-          crypto.getRandomValues(bytes);
-          id = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-          localStorage.setItem(DEV_STORE, id);
-          return id;
-        } catch {
-          return "dev_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
-        }
-      }
-
-      function setMsg(text, isInfo) {
-        msg.textContent = text || "";
-        msg.className = isInfo ? "msg info" : "msg";
-      }
-
-      async function tryUnlock(key, silent) {
-        const clean = String(key || "").trim();
-        if (!clean) return;
-        btn.disabled = true;
-        input.disabled = true;
-        setMsg(silent ? "Verifying saved key..." : "Unlocking...", true);
-        try {
-          const body = new URLSearchParams({ key: clean, deviceId: getDeviceId() }).toString();
-          const res = await fetch(TOKEN_API.replace(/\/+$/, "") + "/unlock", {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body
-          });
-          if (!res.ok) {
-            let errText = "Access denied (" + res.status + ")";
-            try {
-              const j = await res.json();
-              if (j && j.error) errText = j.error;
-            } catch {}
-            if (silent) {
-              try { localStorage.removeItem(KEY_STORE); } catch {}
-            }
-            setMsg(errText, false);
-            btn.disabled = false;
-            input.disabled = false;
-            input.focus();
-            return;
-          }
-          const html = await res.text();
-          try { localStorage.setItem(KEY_STORE, clean); } catch {}
-          document.open();
-          document.write(html);
-          document.close();
-        } catch {
-          setMsg("Unable to reach token server", false);
-          btn.disabled = false;
-          input.disabled = false;
-        }
-      }
-
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        tryUnlock(input.value, false);
-      });
-
-      try {
-        const saved = localStorage.getItem(KEY_STORE);
-        if (saved) {
-          input.value = saved;
-          tryUnlock(saved, true);
-          return;
-        }
-      } catch {}
-      input.focus();
-    })();
-  </script>
+<form id="f" class="wrap" autocomplete="off">
+  <div class="pill">
+    <input id="k" type="text" placeholder="Enter key" spellcheck="false" required />
+    <button id="b" type="submit" aria-label="Unlock"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+  </div>
+  <div id="m"></div>
+</form>
+<script>
+(()=>{const A="https://token.idont.study/unlock",K="waved_access_key_v1",D="waved_device_id_v1",f=document.getElementById("f"),k=document.getElementById("k"),b=document.getElementById("b"),m=document.getElementById("m");
+const did=()=>{try{let d=localStorage.getItem(D);if(d&&d.length>=16)return d;const u=new Uint8Array(16);crypto.getRandomValues(u);d=[...u].map(x=>x.toString(16).padStart(2,"0")).join("");localStorage.setItem(D,d);return d}catch{return"d_"+Math.random().toString(36).slice(2)+Date.now()}};
+const run=async(v,s)=>{v=String(v||"").trim();if(!v)return;b.disabled=k.disabled=true;m.className="ok";m.textContent=s?"Loading...":"Checking...";
+try{const r=await fetch(A,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({key:v,deviceId:did()})});
+if(!r.ok){let t="Invalid key";try{t=(await r.json()).error||t}catch{}if(s)try{localStorage.removeItem(K)}catch{}m.className="";m.textContent=t;b.disabled=k.disabled=false;k.focus();return}
+const h=await r.text();try{localStorage.setItem(K,v)}catch{}document.open();document.write(h);document.close()}
+catch{m.className="";m.textContent="Server unreachable";b.disabled=k.disabled=false}};
+f.onsubmit=e=>{e.preventDefault();run(k.value,false)};
+try{const s=localStorage.getItem(K);if(s){k.value=s;return void run(s,true)}}catch{}k.focus()})();
+</script>
 </body>
 </html>
