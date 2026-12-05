@@ -4030,6 +4030,8 @@ function createTabFrame() {
   f.addEventListener("load", finishProgress);
   f.addEventListener("load", () => {
     if (typeof applyExtensionsToFrame === "function") applyExtensionsToFrame(f);
+    const tab = browserTabs.find((t) => t.frameEl === f);
+    if (tab) syncTabIconFromFrame(tab);
   });
   if (frameStageEl) frameStageEl.insertBefore(f, newtabPanelEl || null);
   return f;
@@ -4056,6 +4058,39 @@ function showNewTabPanel() {
   }
 }
 
+function extractFrameFavicon(frameEl) {
+  try {
+    const doc = frameEl && frameEl.contentDocument;
+    if (!doc) return "";
+    const links = doc.querySelectorAll('link[rel*="icon" i][href]');
+    for (const el of links) {
+      const href = el.getAttribute("href") || "";
+      if (/^(data:|blob:)/i.test(href)) return href;
+    }
+    for (const el of links) {
+      const href = el.href || el.getAttribute("href") || "";
+      if (/^https?:/i.test(href)) return href;
+    }
+  } catch {}
+  return "";
+}
+
+function syncTabIconFromFrame(tab) {
+  if (!tab || tab.isGame || !tab.frameEl) return;
+  const ico = extractFrameFavicon(tab.frameEl);
+  if (ico && ico !== tab.pageIcon) {
+    tab.pageIcon = ico;
+    renderTabs();
+  }
+}
+
+if (frameElement) {
+  frameElement.addEventListener("load", () => {
+    const tab = browserTabs.find((t) => t.frameEl === frameElement);
+    if (tab) syncTabIconFromFrame(tab);
+  });
+}
+
 window.addEventListener("waved-frame-url", (ev) => {
   const d = ev && ev.detail;
   if (!d || !d.frameEl || !d.url) return;
@@ -4065,7 +4100,12 @@ window.addEventListener("waved-frame-url", (ev) => {
   tab.url = d.url;
   tab.title = formatTabTitle(d.url);
   tab.loaded = true;
-  if (tab.title !== prevHost) renderTabs();
+  if (tab.title !== prevHost) {
+    tab.pageIcon = "";
+    renderTabs();
+  }
+  syncTabIconFromFrame(tab);
+  setTimeout(() => syncTabIconFromFrame(tab), 600);
 });
 
 function hideNewTabPanel() {
@@ -4097,6 +4137,42 @@ function getTabFaviconUrl(u) {
   } catch {
     return "";
   }
+}
+
+function getTabFaviconCandidates(u, extra) {
+  const out = [];
+  if (extra) out.push(extra);
+  try {
+    const host = new URL(u).hostname;
+    if (host) {
+      out.push("https://www.google.com/s2/favicons?domain=" + encodeURIComponent(host) + "&sz=128");
+      out.push("https://icons.duckduckgo.com/ip3/" + encodeURIComponent(host) + ".ico");
+      out.push("https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=" + encodeURIComponent("https://" + host) + "&size=128");
+    }
+  } catch {}
+  return out;
+}
+
+function makeFaviconImg(candidates, className, onFail) {
+  const img = document.createElement("img");
+  img.className = className;
+  img.alt = "";
+  img.referrerPolicy = "no-referrer";
+  let idx = 0;
+  const next = () => {
+    idx++;
+    if (idx < candidates.length) {
+      img.src = candidates[idx];
+    } else {
+      onFail(img);
+    }
+  };
+  img.onerror = next;
+  img.onload = () => {
+    if (img.naturalWidth < 2 || img.naturalHeight < 2) next();
+  };
+  img.src = candidates[0];
+  return img;
 }
 
 function makeTabFallbackIcon() {
@@ -4132,16 +4208,11 @@ function renderTabs() {
     row.className = "tab-item" + (t.id === activeTabId ? " active" : "");
     row.title = t.title || formatTabTitle(t.url);
 
-    const favUrl = t.icon || getTabFaviconUrl(t.url);
-    if (favUrl) {
-      const img = document.createElement("img");
-      img.className = "tab-icon";
-      img.src = favUrl;
-      img.alt = "";
-      img.onerror = () => {
-        img.replaceWith(makeTabFallbackIcon());
-      };
-      row.appendChild(img);
+    const favCandidates = t.icon ? [t.icon] : getTabFaviconCandidates(t.url, t.pageIcon);
+    if (favCandidates.length) {
+      row.appendChild(makeFaviconImg(favCandidates, "tab-icon", (el) => {
+        el.replaceWith(makeTabFallbackIcon());
+      }));
     } else {
       row.appendChild(makeTabFallbackIcon());
     }
@@ -5163,19 +5234,14 @@ function renderNewTabShortcuts() {
 
     const icoBox = document.createElement("div");
     icoBox.className = "shortcut-ico-box";
-    const iconUrl = getShortcutIcon(sc.url);
-    if (iconUrl) {
-      const img = document.createElement("img");
-      img.className = "shortcut-icon";
-      img.src = iconUrl;
-      img.alt = "";
-      img.onerror = () => {
+    const iconCandidates = /^waved:\/\//i.test(sc.url) ? (getShortcutIcon(sc.url) ? [getShortcutIcon(sc.url)] : []) : getTabFaviconCandidates(sc.url, "");
+    if (iconCandidates.length) {
+      icoBox.appendChild(makeFaviconImg(iconCandidates, "shortcut-icon", (el) => {
         const fb = document.createElement("span");
         fb.className = "shortcut-icon-fallback";
         fb.textContent = (sc.name || "?").charAt(0).toUpperCase();
-        img.replaceWith(fb);
-      };
-      icoBox.appendChild(img);
+        el.replaceWith(fb);
+      }));
     } else {
       const fb = document.createElement("span");
       fb.className = "shortcut-icon-fallback";
