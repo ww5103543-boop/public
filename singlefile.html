@@ -729,15 +729,66 @@ body {
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  background: transparent;
+  background: #080a0f center / cover no-repeat;
+  transition: background-image 0.35s ease;
 }
 
 .newtab-card {
   position: relative;
-  width: min(560px, 100%);
+  width: min(580px, 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.newtab-clock {
+  font-size: clamp(48px, 8vw, 68px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.08;
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.48);
+  text-align: center;
+  user-select: none;
+}
+
+.newtab-clock .period {
+  font-size: 0.56em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  margin-left: 0.16em;
+  opacity: 0.88;
+}
+
+.newtab-date {
+  margin-top: 4px;
+  margin-bottom: 24px;
+  font-size: 15px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.86);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.48);
+  text-align: center;
+  user-select: none;
+}
+
+.newtab-credit {
+  position: absolute;
+  left: 14px;
+  bottom: 10px;
+  max-width: calc(100% - 28px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.newtab-credit:hover {
+  color: #ffffff;
+  text-decoration: underline;
 }
 
 .newtab-shortcuts {
@@ -2529,6 +2580,8 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           <iframe id="frame" title="Proxy Content" allow="accelerometer *; autoplay *; clipboard-read *; clipboard-write *; encrypted-media *; fullscreen *; gyroscope *; picture-in-picture *; web-share *; cross-origin-isolated"></iframe>
           <div id="newtab-panel" hidden>
             <div class="newtab-card">
+              <div id="newtab-clock" class="newtab-clock"></div>
+              <div id="newtab-date" class="newtab-date"></div>
               <form id="newtab-form" class="search-form" autocomplete="off" onsubmit="event.preventDefault();">
                 <div class="input-wrapper">
                   <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2550,6 +2603,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
               </form>
               <div id="newtab-shortcuts" class="newtab-shortcuts"></div>
             </div>
+            <a id="newtab-credit" class="newtab-credit" target="_blank" rel="noopener" hidden></a>
           </div>
         </div>
       </div>
@@ -5665,6 +5719,115 @@ if (shortcutFormEl) {
   });
 }
 renderNewTabShortcuts();
+
+(() => {
+  const clockEl = $("newtab-clock");
+  const dateEl = $("newtab-date");
+  const creditEl = $("newtab-credit");
+  const PHOTOS = [
+    { name: "Moraine Lake", file: "Moraine Lake 17092005.jpg" },
+    { name: "Peyto Lake", file: "Peyto Lake-Banff NP-Canada.jpg" },
+    { name: "Salar de Uyuni", file: "Salar de Uyuni, Bolivia, 2016-02-04, DD 10-12 HDR.JPG" },
+    { name: "Isla del Pescado", file: "Isla del Pescado, Salar de Uyuni, Bolivia, 2016-02-04, DD 42.JPG" },
+    { name: "Faial Caldera", file: "Caldeira, isla de Fayal, Azores, Portugal, 2020-07-28, DD 25-30 PAN.jpg" },
+    { name: "La Fuentona", file: "La Fuentona, Muriel de la Fuente, Soria, España, 2021-08-28, DD 42.jpg" },
+    { name: "Chacaltaya", file: "Chacaltaya Pano MC.jpg" },
+    { name: "Hoverla", file: "Tam za tumanamy Goverla.jpg" }
+  ];
+  const COMMONS_API = "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName";
+  const CACHE_NAME = "waved-daily-wallpapers";
+  let activeFile = "";
+  let objUrl = "";
+
+  const dayNum = () => {
+    const n = new Date();
+    return Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 86400000);
+  };
+
+  function tickClock() {
+    if (!clockEl || !dateEl) return;
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", hour12: true }).formatToParts(now);
+    const nodes = [];
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      if (p.type === "literal" && /^\s+$/.test(p.value) && parts[i + 1]?.type === "dayPeriod") continue;
+      if (p.type === "dayPeriod") {
+        const sp = document.createElement("span");
+        sp.className = "period";
+        sp.textContent = p.value;
+        nodes.push(sp);
+      } else {
+        nodes.push(document.createTextNode(p.value));
+      }
+    }
+    clockEl.replaceChildren(...nodes);
+    dateEl.textContent = now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+  }
+
+  async function applyDailyWallpaper() {
+    if (!newtabPanelEl) return;
+    const photo = PHOTOS[dayNum() % PHOTOS.length];
+    if (photo.file === activeFile) return;
+    activeFile = photo.file;
+    try {
+      const cacheKey = "https://wallpaper.invalid/" + encodeURIComponent(photo.file);
+      let cache = null;
+      let blob = null;
+      let meta = null;
+      try {
+        cache = await caches.open(CACHE_NAME);
+        const [imgRes, metaRes] = await Promise.all([cache.match(cacheKey), cache.match(cacheKey + ".json")]);
+        if (imgRes && metaRes) {
+          blob = await imgRes.blob();
+          meta = await metaRes.json();
+        }
+      } catch { cache = null; }
+      if (!blob) {
+        const r = await fetch(COMMONS_API + "&iiurlwidth=1920&titles=" + encodeURIComponent("File:" + photo.file));
+        if (!r.ok) return;
+        const j = await r.json();
+        const page = Object.values(j.query?.pages || {}).find((p) => p.imageinfo);
+        const info = page && page.imageinfo[0];
+        if (!info || !info.thumburl) return;
+        const imgR = await fetch(info.thumburl);
+        if (!imgR.ok) return;
+        blob = await imgR.blob();
+        const em = info.extmetadata || {};
+        const artist = (em.Artist?.value || "").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+        meta = {
+          credit: [photo.name, artist, em.LicenseShortName?.value, "Wikimedia Commons"].filter(Boolean).join(" · "),
+          page: info.descriptionurl || ""
+        };
+        if (cache) {
+          try {
+            await cache.put(cacheKey, new Response(blob));
+            await cache.put(cacheKey + ".json", new Response(JSON.stringify(meta)));
+          } catch {}
+        }
+      }
+      if (activeFile !== photo.file) return;
+      const url = URL.createObjectURL(blob);
+      newtabPanelEl.style.backgroundImage = 'linear-gradient(rgba(0,0,0,.28), rgba(0,0,0,.32)), url("' + url + '")';
+      if (objUrl) URL.revokeObjectURL(objUrl);
+      objUrl = url;
+      if (creditEl && meta && meta.credit) {
+        creditEl.textContent = meta.credit;
+        creditEl.href = meta.page || "#";
+        creditEl.hidden = false;
+      }
+    } catch {
+      activeFile = "";
+    }
+  }
+
+  tickClock();
+  applyDailyWallpaper();
+  setInterval(() => {
+    tickClock();
+    applyDailyWallpaper();
+  }, 1000);
+})();
 
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", handleInitialRoute);
