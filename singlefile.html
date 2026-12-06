@@ -10832,27 +10832,12 @@ renderNewTabShortcuts();
       const n = parseInt(m[1], 16);
       return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
     };
-    const makeStar = () => ({
-      x: Math.random(),
-      y: Math.random() * 0.68,
-      r: 0.6 + Math.random() * 1.4,
-      p: Math.random() * Math.PI * 2,
-      s: 0.45 + Math.random() * 1.35,
-      peak: 0.45 + Math.random() * 0.5,
-      prev: 0
-    });
-    const stars = Array.from({ length: 68 }, makeStar);
     let w = 0, h = 0, dpr = 1;
-    let cBg = [16, 18, 25], cSurf = [24, 28, 39], cAcc = [138, 180, 248], skyGrad = null, lastStyleAt = 0;
+    let cBg = [16, 18, 25], cAcc = [138, 180, 248], lastStyleAt = 0;
     const refreshThemeColors = () => {
       const cs = getComputedStyle(document.documentElement);
       cBg = hexToRgb(cs.getPropertyValue("--w-bg"), [16, 18, 25]);
-      cSurf = hexToRgb(cs.getPropertyValue("--w-surf"), [24, 28, 39]);
       cAcc = hexToRgb(cs.getPropertyValue("--w-acc"), [138, 180, 248]);
-      skyGrad = ctx.createLinearGradient(0, 0, 0, Math.max(1, h));
-      skyGrad.addColorStop(0, `rgb(${cBg[0]},${cBg[1]},${cBg[2]})`);
-      skyGrad.addColorStop(0.58, `rgb(${Math.round(cBg[0] * 0.55 + cSurf[0] * 0.45)},${Math.round(cBg[1] * 0.55 + cSurf[1] * 0.45)},${Math.round(cBg[2] * 0.55 + cSurf[2] * 0.45)})`);
-      skyGrad.addColorStop(1, `rgb(${cSurf[0]},${cSurf[1]},${cSurf[2]})`);
       lastStyleAt = performance.now();
     };
     const resize = () => {
@@ -10881,10 +10866,9 @@ renderNewTabShortcuts();
       requestAnimationFrame(draw);
       if (!newtabPanelEl || newtabPanelEl.hidden || document.hidden) return;
       if (!w || !h) resize();
-      if (!skyGrad || now - lastStyleAt > 1200) refreshThemeColors();
+      if (now - lastStyleAt > 1200) refreshThemeColors();
       const dt = Math.min(0.05, Math.max(0.001, (now - prevNow) * 0.001));
       prevNow = now;
-      const t = (now - t0) * 0.001;
       const av = window.__WAVED_AUDIO_VISUAL && typeof window.__WAVED_AUDIO_VISUAL.getLevels === "function"
         ? window.__WAVED_AUDIO_VISUAL.getLevels()
         : null;
@@ -10906,37 +10890,10 @@ renderNewTabShortcuts();
       beatJump *= Math.exp(-dt * 6.2);
       if (!av || !av.active) beatJump *= Math.exp(-dt * 4);
       phaseTime += dt * (1 + smBass * 1.45 + smMid * 0.65 + beatJump * 0.95);
-      const bg = cBg, surf = cSurf, acc = cAcc;
+      const bg = cBg, acc = cAcc;
 
-      ctx.fillStyle = skyGrad;
+      ctx.fillStyle = `rgb(${bg[0]},${bg[1]},${bg[2]})`;
       ctx.fillRect(0, 0, w, h);
-
-      const glowRad = Math.max(w, h) * (0.58 + smBass * 0.14 + beatJump * 0.09);
-      const glowA0 = Math.min(0.48, 0.20 + smBass * 0.18 + beatJump * 0.14);
-      const glowA1 = Math.min(0.20, 0.06 + smMid * 0.08 + beatJump * 0.05);
-      const glow = ctx.createRadialGradient(w * 0.5, h * 0.72, 10, w * 0.5, h * 0.72, glowRad);
-      glow.addColorStop(0, `rgba(${acc[0]},${acc[1]},${acc[2]},${glowA0.toFixed(3)})`);
-      glow.addColorStop(0.48, `rgba(${acc[0]},${acc[1]},${acc[2]},${glowA1.toFixed(3)})`);
-      glow.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, w, h);
-
-      for (const st of stars) {
-        const wave = 0.5 + 0.5 * Math.sin(t * st.s + st.p);
-        if (wave < 0.02 && st.prev >= 0.02) {
-          st.x = Math.random();
-          st.y = Math.random() * 0.68;
-          st.r = 0.6 + Math.random() * 1.4;
-          st.peak = 0.45 + Math.random() * 0.5;
-        }
-        st.prev = wave;
-        const a = Math.min(1, Math.pow(wave, 2.2) * st.peak + smHigh * 0.16);
-        if (a < 0.01) continue;
-        ctx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(st.x * w, st.y * h, st.r * (1 + smHigh * 0.2), 0, Math.PI * 2);
-        ctx.fill();
-      }
 
       const layers = [
         { y: 0.74, amp: 22, freq: 0.0025, speed: 0.34, alpha: 0.14, stroke: 0.24, react: 52 },
@@ -10977,10 +10934,6 @@ renderNewTabShortcuts();
         tctx.textAlign = "center";
         tctx.textBaseline = "middle";
         tctx.fillStyle = `rgba(248,250,252,${alpha.toFixed(3)})`;
-        if (glow) {
-          tctx.shadowColor = `rgba(${acc[0]},${acc[1]},${acc[2]},0.55)`;
-          tctx.shadowBlur = 14;
-        }
         let cx = (w - totalW) * 0.5;
         for (let i = 0; i < words.length; i++) {
           const ww = widths[i];
