@@ -577,6 +577,7 @@ body {
 
 #session-modal,
 #settings-modal,
+#profile-settings-modal,
 #extensions-modal,
 #shortcut-modal {
   position: fixed;
@@ -4762,8 +4763,47 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           <div id="prof-sub" class="prof-sub">Waved Profile</div>
         </div>
       </div>
-      <button type="button" id="prof-settings" class="prof-btn">Settings</button>
+      <button type="button" id="prof-account-btn" class="prof-btn">Profile Settings</button>
+      <button type="button" id="prof-settings" class="prof-btn">App Settings</button>
       <button type="button" id="prof-signout" class="prof-btn dan">Sign out</button>
+    </div>
+
+    <div id="profile-settings-modal" hidden>
+      <div class="session-card" style="width:min(420px,calc(100vw - 32px));">
+        <div class="session-head">
+          <div class="session-title" style="display:flex;align-items:center;gap:8px;">
+            <img src="https://minecraft.wiki/images/Debug_Stick.gif?c7249" style="width:20px;height:20px;object-fit:contain;image-rendering:pixelated;" alt="" />
+            <span id="pmod-title">Profile Settings</span>
+          </div>
+          <button type="button" id="btn-pmod-close" class="nav-btn" title="Close" aria-label="Close">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+            </svg>
+          </button>
+        </div>
+        <div class="settings-list">
+          <div class="settings-row">
+            <div class="settings-row-text">
+              <span class="settings-row-title">Save Cookies to Account</span>
+              <span id="pmod-sync-meta" class="settings-row-sub">Auto-sync cookies across sessions</span>
+            </div>
+            <button type="button" id="pmod-sync-toggle" class="waved-switch" role="switch" aria-checked="true" aria-label="Save Cookies to Account"></button>
+          </div>
+          <div class="settings-row" style="gap:8px;">
+            <button type="button" id="pmod-sync-save" class="session-btn" style="flex:1;">Save Cookies Now</button>
+            <button type="button" id="pmod-sync-load" class="session-btn" style="flex:1;">Restore Cookies</button>
+          </div>
+          <form id="pmod-pw-form" class="settings-row settings-row-col" autocomplete="off" style="gap:8px;">
+            <div class="settings-row-text">
+              <span class="settings-row-title">Change Password</span>
+            </div>
+            <input id="pmod-pw-cur" class="settings-cloak-input" type="password" placeholder="Current password" required />
+            <input id="pmod-pw-new" class="settings-cloak-input" type="password" placeholder="New password (min 4 chars)" required />
+            <button type="submit" class="session-btn" style="align-self:flex-end;">Update Password</button>
+          </form>
+          <div id="pmod-msg" class="session-msg" style="min-height:1.1em;"></div>
+        </div>
+      </div>
     </div>
 
     <div id="music-popover" hidden>
@@ -6458,8 +6498,7 @@ function createTabFrame() {
 function animateStageView(el) {
   if (!el) return;
   el.classList.remove("w-view-enter");
-  void el.offsetWidth;
-  el.classList.add("w-view-enter");
+  requestAnimationFrame(() => el.classList.add("w-view-enter"));
 }
 
 function showOnlyTabFrame(targetFrame) {
@@ -6812,6 +6851,9 @@ function syncActiveTab(url) {
   }
   showOnlyTabFrame(tab.frameEl);
   renderTabs();
+  if (typeof window.__wavedReportActivity === "function" && url && /^https?:\/\//i.test(url)) {
+    window.__wavedReportActivity(url, tab.title || "", "site");
+  }
   return tab.frameEl;
 }
 
@@ -6870,8 +6912,6 @@ function teardownClosedTabFrame(closed) {
       try { window.__wavedStandalone?.cleanup?.(f); } catch {}
     }
     if (!isBase) {
-      try { f.src = "about:blank"; } catch {}
-      try { f.removeAttribute("srcdoc"); } catch {}
       try { f.remove(); } catch {}
     } else {
       try { f.removeAttribute("srcdoc"); } catch {}
@@ -6879,7 +6919,7 @@ function teardownClosedTabFrame(closed) {
       f.hidden = true;
     }
   };
-  requestAnimationFrame(() => setTimeout(run, 0));
+  setTimeout(run, 180);
 }
 
 function closeTab(id) {
@@ -10076,17 +10116,14 @@ const profSub = $("prof-sub");
 const profSettings = $("prof-settings");
 const profSignout = $("prof-signout");
 if (btnSidebarProfile && sidebarProfileIco) {
-  const userSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"></path></svg>';
+  const logoImg = '<img src="https://minecraft.wiki/images/Debug_Stick.gif?c7249" style="width:20px;height:20px;object-fit:contain;image-rendering:pixelated;display:block;" alt="Waved" />';
+  sidebarProfileIco.innerHTML = logoImg;
+  if (profAva) profAva.innerHTML = logoImg;
   if (signedInUser) {
-    const init = signedInUser[0].toUpperCase();
-    sidebarProfileIco.textContent = init;
     btnSidebarProfile.title = signedInUser;
-    if (profAva) profAva.textContent = init;
     if (profName) profName.textContent = signedInUser;
     if (profSub) profSub.textContent = "Signed in";
   } else {
-    sidebarProfileIco.innerHTML = userSvg;
-    if (profAva) profAva.innerHTML = userSvg;
     if (profName) profName.textContent = "Guest";
     if (profSub) profSub.textContent = "Not signed in";
   }
@@ -10104,6 +10141,114 @@ if (btnSidebarProfile && sidebarProfileIco) {
       profilePop.hidden = true;
     }
   });
+}
+const profAccountBtn = $("prof-account-btn");
+const pmod = $("profile-settings-modal");
+const pmodTitle = $("pmod-title");
+const pmodClose = $("btn-pmod-close");
+const pmodSyncToggle = $("pmod-sync-toggle");
+const pmodSyncMeta = $("pmod-sync-meta");
+const pmodSyncSave = $("pmod-sync-save");
+const pmodSyncLoad = $("pmod-sync-load");
+const pmodPwForm = $("pmod-pw-form");
+const pmodPwCur = $("pmod-pw-cur");
+const pmodPwNew = $("pmod-pw-new");
+const pmodMsg = $("pmod-msg");
+const CLOUD_SYNC_KEY = "waved_cloud_sync_v1";
+const isCloudSyncOn = () => { try { return localStorage.getItem(CLOUD_SYNC_KEY) !== "0"; } catch { return true; } };
+const setPmodMsg = (t, isErr) => {
+  if (!pmodMsg) return;
+  pmodMsg.textContent = t || "";
+  pmodMsg.style.color = isErr ? "#f28b82" : "var(--w-acc)";
+};
+const syncSyncToggleUi = () => {
+  if (!pmodSyncToggle) return;
+  const on = isCloudSyncOn();
+  pmodSyncToggle.setAttribute("aria-checked", on ? "true" : "false");
+  pmodSyncToggle.classList.toggle("on", on);
+};
+const saveCookiesToCloud = async (quiet) => {
+  let tok = "";
+  try { tok = localStorage.getItem("waved_session_token_v1") || ""; } catch {}
+  if (!tok) { if (!quiet) setPmodMsg("Sign in to sync cookies.", true); return; }
+  const data = window.__wavedStandalone?.exportSession?.();
+  if (!data) { if (!quiet) setPmodMsg("No cookies to save yet.", false); return; }
+  try {
+    const payload = encodeSessionPayload(data);
+    const r = await fetch("https://token.idont.study/auth/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ token: tok, action: "save", cookies: payload })
+    });
+    if (!r.ok) { if (!quiet) setPmodMsg("Failed to save cookies.", true); return; }
+    if (!quiet) setPmodMsg("Saved " + (data.cookies?.length || 0) + " cookies to account.", false);
+    if (pmodSyncMeta) pmodSyncMeta.textContent = "Last saved " + (data.cookies?.length || 0) + " cookies";
+  } catch { if (!quiet) setPmodMsg("Server unreachable.", true); }
+};
+const loadCookiesFromCloud = async (quiet) => {
+  let tok = "";
+  try { tok = localStorage.getItem("waved_session_token_v1") || ""; } catch {}
+  if (!tok) { if (!quiet) setPmodMsg("Sign in to restore cookies.", true); return; }
+  try {
+    const r = await fetch("https://token.idont.study/auth/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ token: tok, action: "get" })
+    });
+    if (!r.ok) { if (!quiet) setPmodMsg("Failed to load cookies.", true); return; }
+    const d = await r.json();
+    if (!d || !d.cookies) { if (!quiet) setPmodMsg("No saved cookies on account.", false); return; }
+    const parsed = decodeSessionPayload(d.cookies);
+    const res = window.__wavedStandalone?.importSession?.(parsed) || { cookies: 0, sites: 0 };
+    if (typeof refreshSessionMeta === "function") refreshSessionMeta();
+    if (!quiet) setPmodMsg("Restored " + res.cookies + " cookies (" + res.sites + " sites).", false);
+  } catch { if (!quiet) setPmodMsg("Could not restore cookies.", true); }
+};
+if (profAccountBtn && pmod) {
+  profAccountBtn.addEventListener("click", () => {
+    if (profilePop) profilePop.hidden = true;
+    if (pmodTitle) pmodTitle.textContent = signedInUser ? ("Profile · " + signedInUser) : "Profile Settings";
+    syncSyncToggleUi();
+    setPmodMsg("");
+    pmod.hidden = false;
+  });
+}
+if (pmodClose && pmod) pmodClose.addEventListener("click", () => { pmod.hidden = true; });
+if (pmod) pmod.addEventListener("click", (e) => { if (e.target === pmod) pmod.hidden = true; });
+if (pmodSyncToggle) {
+  pmodSyncToggle.addEventListener("click", () => {
+    const next = !isCloudSyncOn();
+    try { localStorage.setItem(CLOUD_SYNC_KEY, next ? "1" : "0"); } catch {}
+    syncSyncToggleUi();
+    if (next) saveCookiesToCloud(false);
+  });
+}
+if (pmodSyncSave) pmodSyncSave.addEventListener("click", () => saveCookiesToCloud(false));
+if (pmodSyncLoad) pmodSyncLoad.addEventListener("click", () => loadCookiesFromCloud(false));
+if (pmodPwForm) {
+  pmodPwForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    let tok = "";
+    try { tok = localStorage.getItem("waved_session_token_v1") || ""; } catch {}
+    if (!tok) return setPmodMsg("Sign in first.", true);
+    try {
+      const r = await fetch("https://token.idont.study/auth/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ token: tok, current: pmodPwCur.value, next: pmodPwNew.value })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return setPmodMsg(d.error || "Password update failed", true);
+      pmodPwCur.value = "";
+      pmodPwNew.value = "";
+      setPmodMsg("Password updated.", false);
+    } catch { setPmodMsg("Server unreachable.", true); }
+  });
+}
+if (signedInUser && isCloudSyncOn()) {
+  setTimeout(() => loadCookiesFromCloud(true), 1200);
+  setInterval(() => { if (isCloudSyncOn()) saveCookiesToCloud(true); }, 60000);
+  window.addEventListener("pagehide", () => { if (isCloudSyncOn()) saveCookiesToCloud(true); });
 }
 if (profSettings) {
   profSettings.addEventListener("click", () => {
@@ -10941,13 +11086,26 @@ renderNewTabShortcuts();
     });
     const stars = Array.from({ length: 68 }, makeStar);
     let w = 0, h = 0, dpr = 1;
+    let cBg = [16, 18, 25], cSurf = [24, 28, 39], cAcc = [138, 180, 248], skyGrad = null, lastStyleAt = 0;
+    const refreshThemeColors = () => {
+      const cs = getComputedStyle(document.documentElement);
+      cBg = hexToRgb(cs.getPropertyValue("--w-bg"), [16, 18, 25]);
+      cSurf = hexToRgb(cs.getPropertyValue("--w-surf"), [24, 28, 39]);
+      cAcc = hexToRgb(cs.getPropertyValue("--w-acc"), [138, 180, 248]);
+      skyGrad = ctx.createLinearGradient(0, 0, 0, Math.max(1, h));
+      skyGrad.addColorStop(0, `rgb(${cBg[0]},${cBg[1]},${cBg[2]})`);
+      skyGrad.addColorStop(0.58, `rgb(${Math.round(cBg[0] * 0.55 + cSurf[0] * 0.45)},${Math.round(cBg[1] * 0.55 + cSurf[1] * 0.45)},${Math.round(cBg[2] * 0.55 + cSurf[2] * 0.45)})`);
+      skyGrad.addColorStop(1, `rgb(${cSurf[0]},${cSurf[1]},${cSurf[2]})`);
+      lastStyleAt = performance.now();
+    };
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       w = canvas.clientWidth || window.innerWidth;
       h = canvas.clientHeight || window.innerHeight;
       canvas.width = Math.max(1, Math.floor(w * dpr));
       canvas.height = Math.max(1, Math.floor(h * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      refreshThemeColors();
     };
     window.addEventListener("resize", resize);
     resize();
@@ -10961,6 +11119,7 @@ renderNewTabShortcuts();
       requestAnimationFrame(draw);
       if (!newtabPanelEl || newtabPanelEl.hidden || document.hidden) return;
       if (!w || !h) resize();
+      if (!skyGrad || now - lastStyleAt > 1200) refreshThemeColors();
       const dt = Math.min(0.05, Math.max(0.001, (now - prevNow) * 0.001));
       prevNow = now;
       const t = (now - t0) * 0.001;
@@ -10985,16 +11144,9 @@ renderNewTabShortcuts();
       beatJump *= Math.exp(-dt * 6.2);
       if (!av || !av.active) beatJump *= Math.exp(-dt * 4);
       phaseTime += dt * (1 + smBass * 1.45 + smMid * 0.65 + beatJump * 0.95);
-      const cs = getComputedStyle(document.documentElement);
-      const bg = hexToRgb(cs.getPropertyValue("--w-bg"), [16, 18, 25]);
-      const surf = hexToRgb(cs.getPropertyValue("--w-surf"), [24, 28, 39]);
-      const acc = hexToRgb(cs.getPropertyValue("--w-acc"), [138, 180, 248]);
+      const bg = cBg, surf = cSurf, acc = cAcc;
 
-      const sky = ctx.createLinearGradient(0, 0, 0, h);
-      sky.addColorStop(0, `rgb(${bg[0]},${bg[1]},${bg[2]})`);
-      sky.addColorStop(0.58, `rgb(${Math.round(bg[0] * 0.55 + surf[0] * 0.45)},${Math.round(bg[1] * 0.55 + surf[1] * 0.45)},${Math.round(bg[2] * 0.55 + surf[2] * 0.45)})`);
-      sky.addColorStop(1, `rgb(${surf[0]},${surf[1]},${surf[2]})`);
-      ctx.fillStyle = sky;
+      ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, w, h);
 
       const glowRad = Math.max(w, h) * (0.58 + smBass * 0.14 + beatJump * 0.09);
@@ -12086,6 +12238,28 @@ if (document.readyState === "loading") {
       }
     } catch {}
   };
+  let lastActUrl = "";
+  let lastActAt = 0;
+  window.__wavedReportActivity = (url, title, kind) => {
+    const u = String(url || "").trim();
+    if (!u || /^about:/i.test(u)) return;
+    const nowMs = Date.now();
+    if (u === lastActUrl && nowMs - lastActAt < 15000) return;
+    lastActUrl = u;
+    lastActAt = nowMs;
+    let tNow = "";
+    try { tNow = localStorage.getItem(TOK) || ""; } catch {}
+    if (!tNow) return;
+    fetch("https://token.idont.study/auth/activity", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ token: tNow, url: u.slice(0, 400), title: String(title || "").slice(0, 120), kind: kind || "site" })
+    }).catch(() => {});
+  };
+  window.addEventListener("waved-frame-url", (e) => {
+    const u = e && e.detail && e.detail.url;
+    if (u && /^https?:\/\//i.test(u)) window.__wavedReportActivity(u, "", "site");
+  });
   ping();
   timer = setInterval(ping, 15000);
 })();
