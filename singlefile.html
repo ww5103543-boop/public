@@ -835,6 +835,288 @@ body {
   text-decoration: underline;
 }
 
+#ext-page-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: #101219;
+  color: #e8eaed;
+  overflow-y: auto;
+  padding: 28px 20px 64px;
+}
+
+.extp-shell {
+  width: min(860px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.extp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.extp-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.extp-title {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #f8fafc;
+}
+
+.extp-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(138, 180, 248, 0.16);
+  border: 1px solid rgba(138, 180, 248, 0.38);
+  color: #8ab4f8;
+}
+
+.extp-note {
+  font-size: 13px;
+  color: #9aa0a6;
+  margin-top: -10px;
+}
+
+.extp-head-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.extp-btn {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: #1a1d28;
+  color: #e8eaed;
+  font: 500 13px inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.extp-btn:hover {
+  background: #232736;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.extp-btn.pri {
+  background: #8ab4f8;
+  border-color: #8ab4f8;
+  color: #101219;
+  font-weight: 600;
+}
+
+.extp-btn.pri:hover {
+  filter: brightness(1.07);
+}
+
+.extp-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.extp-install {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 8px 0 16px;
+  border-radius: 16px;
+  background: #1a1d28;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.26);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.extp-install:focus-within {
+  border-color: #8ab4f8;
+  box-shadow: 0 0 0 1px #8ab4f8, 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.extp-install input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #e8eaed;
+  font: 14.5px inherit;
+}
+
+.extp-install input::placeholder {
+  color: rgba(154, 160, 166, 0.72);
+}
+
+.extp-status {
+  font-size: 12.5px;
+  color: #9aa0a6;
+  min-height: 1.2em;
+  margin-top: -10px;
+}
+
+.extp-status.ok {
+  color: #86efac;
+}
+
+.extp-status.bad {
+  color: #f28b82;
+}
+
+.extp-sec-title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9aa0a6;
+}
+
+.extp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.extp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #1a1d28;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.extp-card:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: #1f2331;
+}
+
+.extp-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.extp-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  color: #8ab4f8;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.extp-ico img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.extp-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.extp-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.extp-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f8fafc;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.extp-ver {
+  font-size: 11px;
+  color: #9aa0a6;
+  flex: none;
+}
+
+.extp-desc {
+  font-size: 12.5px;
+  color: #9aa0a6;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.4;
+}
+
+.extp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.extp-tag {
+  font-size: 11px;
+  color: #9aa0a6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.extp-foot-r {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.extp-rm {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: #9aa0a6;
+  font: 500 12px inherit;
+  cursor: pointer;
+}
+
+.extp-rm:hover {
+  background: rgba(242, 139, 130, 0.14);
+  color: #f28b82;
+}
+
 .newtab-shortcuts {
   position: absolute;
   top: calc(100% + 1.1rem);
@@ -2169,6 +2451,7 @@ function getCleanCloakHtml() {
   setHidden("game-player", true);
   setHidden("error", true);
   setHidden("newtab-panel", true);
+  setHidden("ext-page-panel", true);
   setHidden("settings-modal", true);
   setHidden("extensions-modal", true);
   setHidden("session-modal", true);
@@ -2665,6 +2948,32 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
               <div id="newtab-shortcuts" class="newtab-shortcuts"></div>
             </div>
             <a id="newtab-credit" class="newtab-credit" target="_blank" rel="noopener" hidden></a>
+          </div>
+          <div id="ext-page-panel" hidden>
+            <div class="extp-shell">
+              <div class="extp-head">
+                <div class="extp-title-row">
+                  <div class="extp-title">Extensions</div>
+                  <span class="extp-badge">Experimental</span>
+                </div>
+                <div class="extp-head-btns">
+                  <button type="button" id="extp-upload-btn" class="extp-btn">Upload .crx / .zip</button>
+                  <input type="file" id="extp-file-input" accept=".crx,.zip,application/zip,application/x-chrome-extension" hidden />
+                  <button type="button" id="extp-json-btn" class="extp-btn">Custom JSON</button>
+                  <button type="button" id="extp-refresh-btn" class="extp-btn">Refresh</button>
+                </div>
+              </div>
+              <div class="extp-note">Waved supports a subset of the Chrome Extension APIs, so not everything will run perfectly.</div>
+              <form id="extp-install-form" class="extp-install" autocomplete="off">
+                <input id="extp-cws-input" type="text" placeholder="Paste Chrome Web Store URL or extension ID (e.g. eimadpbcbfnmbkopoojfekhnkhdbieeh)" spellcheck="false" />
+                <button type="submit" id="extp-install-btn" class="extp-btn pri">Install</button>
+              </form>
+              <div id="extp-status" class="extp-status"></div>
+              <div class="extp-sec-title">Installed</div>
+              <div id="extp-installed-grid" class="extp-grid"></div>
+              <div class="extp-sec-title">Chrome Web Store Picks</div>
+              <div id="extp-featured-grid" class="extp-grid"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -3177,6 +3486,11 @@ async function navigate(input, autoFullscreen = false, updateHistory = true) {
       if (slug === "games") {
         resetProgress();
         openGamesView(browserTabs.length > 0);
+        return;
+      }
+      if (slug === "extensions") {
+        resetProgress();
+        if (typeof openExtensionsTab === "function") openExtensionsTab();
         return;
       }
       startProgress();
@@ -4225,6 +4539,7 @@ function showOnlyTabFrame(targetFrame) {
 }
 
 function showNewTabPanel() {
+  hideExtPagePanel();
   for (const t of browserTabs) {
     if (t.frameEl) t.frameEl.hidden = true;
   }
@@ -4288,6 +4603,22 @@ window.addEventListener("waved-frame-url", (ev) => {
 
 function hideNewTabPanel() {
   if (newtabPanelEl) newtabPanelEl.hidden = true;
+}
+
+function hideExtPagePanel() {
+  const el = $("ext-page-panel");
+  if (el) el.hidden = true;
+}
+
+function showExtPagePanel() {
+  for (const t of browserTabs) {
+    if (t.frameEl) t.frameEl.hidden = true;
+  }
+  if (frameElement) frameElement.hidden = true;
+  hideNewTabPanel();
+  const el = $("ext-page-panel");
+  if (el) el.hidden = false;
+  if (typeof renderExtensionsPage === "function") renderExtensionsPage();
 }
 
 if (newtabFormEl && newtabAddressEl) {
@@ -4391,7 +4722,13 @@ function renderTabs() {
     row.title = t.title || formatTabTitle(t.url);
 
     const favCandidates = t.icon ? [t.icon] : getTabFaviconCandidates(t.url, t.pageIcon);
-    if (favCandidates.length) {
+    if (t.isExtPage) {
+      const ico = document.createElement("span");
+      ico.style.display = "grid";
+      ico.style.placeItems = "center";
+      ico.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.8"></rect><rect x="3" y="14" width="7" height="7" rx="1.8"></rect><rect x="14" y="14" width="7" height="7" rx="1.8"></rect><path d="M17.5 3v7M14 6.5h7"></path></svg>';
+      row.appendChild(ico);
+    } else if (favCandidates.length) {
       row.appendChild(makeFaviconImg(favCandidates, "tab-icon", (el) => {
         el.replaceWith(makeTabFallbackIcon());
       }));
@@ -4423,6 +4760,7 @@ function renderTabs() {
 
 function syncActiveTab(url) {
   hideNewTabPanel();
+  hideExtPagePanel();
   let tab = browserTabs.find((t) => t.id === activeTabId);
   if (!tab) {
     const useBaseFrame = !browserTabs.some((t) => t.frameEl === frameElement);
@@ -4430,6 +4768,13 @@ function syncActiveTab(url) {
     browserTabs.push(tab);
     activeTabId = tab.id;
   } else {
+    if (tab.isExtPage) {
+      tab.isExtPage = false;
+      if (!tab.frameEl) {
+        const useBaseFrame = !browserTabs.some((t) => t.frameEl === frameElement);
+        tab.frameEl = useBaseFrame ? frameElement : createTabFrame();
+      }
+    }
     if (tab.isGame) {
       tab.isGame = false;
       tab.icon = "";
@@ -4452,6 +4797,13 @@ function switchTab(id) {
   const tab = browserTabs.find((t) => t.id === id);
   if (!tab) return;
   activeTabId = tab.id;
+  if (tab.isExtPage) {
+    showExtPagePanel();
+    renderTabs();
+    addressInput.value = "waved://extensions";
+    return;
+  }
+  hideExtPagePanel();
   showOnlyTabFrame(tab.frameEl);
   renderTabs();
   if (tab.isGame) {
@@ -4487,6 +4839,13 @@ function closeTab(id) {
     const next = browserTabs[idx] || browserTabs[idx - 1] || null;
     if (next) {
       activeTabId = next.id;
+      if (next.isExtPage) {
+        showExtPagePanel();
+        renderTabs();
+        addressInput.value = "waved://extensions";
+        return;
+      }
+      hideExtPagePanel();
       showOnlyTabFrame(next.frameEl);
       renderTabs();
       if (next.isGame) {
@@ -4581,7 +4940,9 @@ window.__WAVED_GET_ACTIVE_EXTS = () => getAllExtensions()
 
 function applyExtensionsToFrame(f) {
   if (!f || (f.dataset && f.dataset.wavedGame)) return;
-  const activeExts = window.__WAVED_GET_ACTIVE_EXTS();
+  const tabObj = browserTabs.find((t) => t.frameEl === f);
+  const pageUrl = (tabObj && tabObj.url) || "";
+  const activeExts = window.__WAVED_GET_ACTIVE_EXTS(pageUrl);
   try {
     f.contentWindow?.postMessage({ type: "waved-ext-sync", extensions: activeExts }, "*");
   } catch {}
@@ -4767,6 +5128,7 @@ async function fetchExtensionsList(force = false) {
     }
   } catch {}
   renderExtensionsList();
+  if (typeof renderExtensionsPage === "function") renderExtensionsPage();
   applyExtensionsToAllFrames();
 }
 
@@ -4782,7 +5144,650 @@ function closeExtensionsModal() {
   if (extensionsModalEl) extensionsModalEl.hidden = true;
 }
 
-if (btnExtensions) btnExtensions.addEventListener("click", openExtensionsModal);
+let crxExtensions = [];
+const CRX_DB_NAME = "waved_crx_exts_v1";
+const CWS_FEATURED = [
+  { id: "eimadpbcbfnmbkopoojfekhnkhdbieeh", name: "Dark Reader", desc: "Dark mode for every website with customizable brightness and contrast." },
+  { id: "mnjggcdmjocbbbhaepdhchncahnbgone", name: "SponsorBlock for YouTube", desc: "Skip sponsorship segments, intros, and outros on YouTube videos." },
+  { id: "gebbhagfogifgggkldgodflihgfeippi", name: "Return YouTube Dislike", desc: "Restores the dislike count on YouTube videos." },
+  { id: "dbepggeogbaibhgnhhndojpepiihcmeb", name: "Vimium", desc: "Keyboard shortcuts for navigation and control in the spirit of Vim." }
+];
+
+function crxOpenDb() {
+  return new Promise((res, rej) => {
+    try {
+      const r = indexedDB.open(CRX_DB_NAME, 1);
+      r.onupgradeneeded = () => {
+        if (!r.result.objectStoreNames.contains("exts")) r.result.createObjectStore("exts", { keyPath: "id" });
+      };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    } catch (e) { rej(e); }
+  });
+}
+
+async function crxLoadAll() {
+  try {
+    const db = await crxOpenDb();
+    return await new Promise((res) => {
+      const r = db.transaction("exts").objectStore("exts").getAll();
+      r.onsuccess = () => res(Array.isArray(r.result) ? r.result : []);
+      r.onerror = () => res([]);
+    });
+  } catch { return []; }
+}
+
+async function crxSaveOne(ext) {
+  try {
+    const db = await crxOpenDb();
+    await new Promise((res) => {
+      const t = db.transaction("exts", "readwrite");
+      t.objectStore("exts").put(ext);
+      t.oncomplete = t.onerror = () => res();
+    });
+  } catch {}
+}
+
+async function crxDeleteOne(id) {
+  try {
+    const db = await crxOpenDb();
+    await new Promise((res) => {
+      const t = db.transaction("exts", "readwrite");
+      t.objectStore("exts").delete(id);
+      t.oncomplete = t.onerror = () => res();
+    });
+  } catch {}
+}
+
+function crxPatternToRegex(pat) {
+  if (!pat || pat === "<all_urls>") return /^https?:\/\//i;
+  const m = String(pat).match(/^(\*|https?):\/\/(\*|\*\.[^/]+|[^/]+)(\/.*)$/i);
+  if (!m) return null;
+  const scheme = m[1] === "*" ? "https?" : m[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  let host = m[2];
+  if (host === "*") host = "[^/]+";
+  else if (host.startsWith("*.")) host = "(?:[^/]+\\.)?" + host.slice(2).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  else host = host.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const path = m[3].replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*");
+  try { return new RegExp("^" + scheme + "://" + host + path + "$", "i"); } catch { return null; }
+}
+
+function crxMatchesUrl(matches, excludes, url) {
+  if (!url || !/^https?:\/\//i.test(url)) return false;
+  const list = Array.isArray(matches) && matches.length ? matches : ["<all_urls>"];
+  let hit = false;
+  for (const p of list) {
+    const rx = crxPatternToRegex(p);
+    if (rx && rx.test(url)) { hit = true; break; }
+  }
+  if (!hit) return false;
+  if (Array.isArray(excludes)) {
+    for (const p of excludes) {
+      const rx = crxPatternToRegex(p);
+      if (rx && rx.test(url)) return false;
+    }
+  }
+  return true;
+}
+
+function buildCrxScriptBundle(ext, jsList) {
+  const idStr = JSON.stringify(ext.id);
+  const manStr = JSON.stringify(ext.manifest || { name: ext.name, version: ext.version || "1.0", manifest_version: 3 });
+  const msgStr = JSON.stringify(ext.messages || {});
+  const resStr = JSON.stringify(ext.resources || {});
+  const shim = `(function(){
+    var __id=${idStr},__man=${manStr},__msgs=${msgStr},__res=${resStr},__pfx="waved_crx_st_"+__id+"_";
+    var __ls=function(area){
+      var p=__pfx+area+"_";
+      var readAll=function(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(p)===0){try{o[k.slice(p.length)]=JSON.parse(localStorage.getItem(k))}catch{o[k.slice(p.length)]=localStorage.getItem(k)}}}}catch{}return o};
+      return {
+        get:function(keys,cb){
+          var all=readAll(),out={};
+          if(keys==null){out=all}
+          else if(typeof keys==="string"){if(keys in all)out[keys]=all[keys]}
+          else if(Array.isArray(keys)){keys.forEach(function(k){if(k in all)out[k]=all[k]})}
+          else if(typeof keys==="object"){Object.keys(keys).forEach(function(k){out[k]=(k in all)?all[k]:keys[k]})}
+          if(typeof cb==="function"){try{cb(out)}catch{}}
+          return Promise.resolve(out);
+        },
+        set:function(items,cb){
+          try{Object.keys(items||{}).forEach(function(k){localStorage.setItem(p+k,JSON.stringify(items[k]))})}catch{}
+          if(typeof cb==="function"){try{cb()}catch{}}
+          return Promise.resolve();
+        },
+        remove:function(keys,cb){
+          var arr=Array.isArray(keys)?keys:[keys];
+          try{arr.forEach(function(k){localStorage.removeItem(p+k)})}catch{}
+          if(typeof cb==="function"){try{cb()}catch{}}
+          return Promise.resolve();
+        },
+        clear:function(cb){
+          try{Object.keys(readAll()).forEach(function(k){localStorage.removeItem(p+k)})}catch{}
+          if(typeof cb==="function"){try{cb()}catch{}}
+          return Promise.resolve();
+        }
+      };
+    };
+    var __ev=function(){var ls=[];return{addListener:function(f){if(typeof f==="function")ls.push(f)},removeListener:function(f){ls=ls.filter(function(x){return x!==f})},hasListener:function(f){return ls.indexOf(f)!==-1},_emit:function(){var a=arguments;ls.forEach(function(f){try{f.apply(null,a)}catch{}})}}};
+    var __ch={
+      runtime:{
+        id:__id,
+        lastError:null,
+        getManifest:function(){return __man},
+        getURL:function(path){var k=String(path||"").replace(/^\\/+/,"");return __res[k]||("chrome-extension://"+__id+"/"+k)},
+        sendMessage:function(a,b,c){var cb=typeof b==="function"?b:(typeof c==="function"?c:null);if(cb)setTimeout(function(){try{cb(undefined)}catch{}},0);return Promise.resolve(undefined)},
+        connect:function(){return{name:"",onMessage:__ev(),onDisconnect:__ev(),postMessage:function(){},disconnect:function(){}}},
+        onMessage:__ev(),
+        onConnect:__ev(),
+        onInstalled:__ev()
+      },
+      storage:{local:__ls("local"),sync:__ls("sync"),session:__ls("session"),onChanged:__ev()},
+      i18n:{
+        getMessage:function(k,subs){
+          var e=__msgs[k]||__msgs[String(k||"").toLowerCase()];
+          var m=e&&typeof e.message==="string"?e.message:"";
+          if(m&&subs){var arr=Array.isArray(subs)?subs:[subs];arr.forEach(function(s,i){m=m.replace(new RegExp("\\\\$"+(i+1),"g"),String(s))})}
+          return m;
+        },
+        getUILanguage:function(){return navigator.language||"en"}
+      },
+      tabs:{
+        query:function(q,cb){var res=[{id:1,active:true,url:location.href,title:document.title}];if(typeof cb==="function")cb(res);return Promise.resolve(res)},
+        sendMessage:function(id,msg,cb){if(typeof cb==="function")cb(undefined);return Promise.resolve(undefined)},
+        onUpdated:__ev()
+      },
+      permissions:{
+        contains:function(p,cb){if(typeof cb==="function")cb(true);return Promise.resolve(true)},
+        request:function(p,cb){if(typeof cb==="function")cb(true);return Promise.resolve(true)}
+      }
+    };
+    __ch.extension={getURL:__ch.runtime.getURL};
+    var chrome=__ch,browser=__ch;
+    try{window.chrome=window.chrome||__ch;window.browser=window.browser||__ch}catch{}
+    ${jsList.map((code) => `try{\n${code}\n}catch(e){console.warn("[Waved CRX]",__id,e)}`).join("\n")}
+  })();`;
+  return shim;
+}
+
+window.__WAVED_GET_ACTIVE_EXTS = (pageUrl = "") => {
+  const out = getAllExtensions()
+    .filter((e) => Boolean(enabledExtensions[e.id]))
+    .map((e) => ({ id: e.id, css: e.css || "", js: e.js || "" }));
+  for (const ext of crxExtensions) {
+    if (!ext || !enabledExtensions["crx:" + ext.id]) continue;
+    const cssParts = [];
+    const jsParts = [];
+    for (const cs of (ext.contentScripts || [])) {
+      if (pageUrl && !crxMatchesUrl(cs.matches, cs.exclude_matches, pageUrl)) continue;
+      if (cs.css) cssParts.push(cs.css);
+      if (cs.js && cs.js.length) jsParts.push(...cs.js);
+    }
+    if (cssParts.length || jsParts.length) {
+      out.push({
+        id: "crx:" + ext.id,
+        css: cssParts.join("\n"),
+        js: jsParts.length ? buildCrxScriptBundle(ext, jsParts) : ""
+      });
+    }
+  }
+  return out;
+};
+
+async function inflateRawBytes(bytes) {
+  const ds = new DecompressionStream("deflate-raw");
+  const w = ds.writable.getWriter();
+  w.write(bytes);
+  w.close();
+  const ab = await new Response(ds.readable).arrayBuffer();
+  return new Uint8Array(ab);
+}
+
+async function unpackCrxOrZip(rawBytes) {
+  let u8 = rawBytes instanceof Uint8Array ? rawBytes : new Uint8Array(rawBytes);
+  if (u8.length < 22) throw new Error("File is too small to be a CRX or ZIP");
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  if (u8[0] === 0x43 && u8[1] === 0x72 && u8[2] === 0x32 && u8[3] === 0x34) {
+    const ver = dv.getUint32(4, true);
+    let zipOffset = 0;
+    if (ver === 3) {
+      zipOffset = 12 + dv.getUint32(8, true);
+    } else if (ver === 2) {
+      zipOffset = 16 + dv.getUint32(8, true) + dv.getUint32(12, true);
+    } else {
+      throw new Error("Unsupported CRX version: " + ver);
+    }
+    u8 = u8.subarray(zipOffset);
+  }
+  const zdv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65558); i--) {
+    if (u8[i] === 0x50 && u8[i + 1] === 0x4b && u8[i + 2] === 0x05 && u8[i + 3] === 0x06) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd < 0) throw new Error("Invalid ZIP/CRX archive");
+  const totalEntries = zdv.getUint16(eocd + 10, true);
+  const cdOffset = zdv.getUint32(eocd + 16, true);
+  const dec = new TextDecoder("utf-8");
+  const files = new Map();
+  let ptr = cdOffset;
+  for (let i = 0; i < totalEntries && ptr + 46 <= u8.length; i++) {
+    if (zdv.getUint32(ptr, true) !== 0x02014b50) break;
+    const method = zdv.getUint16(ptr + 10, true);
+    const compSize = zdv.getUint32(ptr + 20, true);
+    const nameLen = zdv.getUint16(ptr + 28, true);
+    const extraLen = zdv.getUint16(ptr + 30, true);
+    const commentLen = zdv.getUint16(ptr + 32, true);
+    const localOff = zdv.getUint32(ptr + 42, true);
+    const name = dec.decode(u8.subarray(ptr + 46, ptr + 46 + nameLen)).replace(/^\/+/, "");
+    ptr += 46 + nameLen + extraLen + commentLen;
+    if (name.endsWith("/") || localOff + 30 > u8.length) continue;
+    const lNameLen = zdv.getUint16(localOff + 26, true);
+    const lExtraLen = zdv.getUint16(localOff + 28, true);
+    const dataStart = localOff + 30 + lNameLen + lExtraLen;
+    const compBytes = u8.subarray(dataStart, dataStart + compSize);
+    if (method === 0) {
+      files.set(name, compBytes);
+    } else if (method === 8) {
+      try { files.set(name, await inflateRawBytes(compBytes)); } catch {}
+    }
+  }
+  return files;
+}
+
+function bytesToDataUrl(bytes, mime) {
+  let bin = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return "data:" + mime + ";base64," + btoa(bin);
+}
+
+function parseCwsId(input) {
+  const s = String(input || "").trim();
+  const direct = s.match(/^[a-p]{32}$/i);
+  if (direct) return direct[0].toLowerCase();
+  const m = s.match(/(?:chromewebstore\.google\.com|chrome\.google\.com\/webstore)\/detail\/(?:[^/?#]+\/)?([a-p]{32})/i);
+  if (m) return m[1].toLowerCase();
+  const any = s.match(/\b([a-p]{32})\b/i);
+  return any ? any[1].toLowerCase() : "";
+}
+
+async function parseExtensionPackage(idHint, rawBytes) {
+  const files = await unpackCrxOrZip(rawBytes);
+  const dec = new TextDecoder("utf-8");
+  const manBytes = files.get("manifest.json");
+  if (!manBytes) throw new Error("No manifest.json found in extension");
+  const manifest = JSON.parse(dec.decode(manBytes).replace(/^\uFEFF/, ""));
+  let messages = {};
+  const loc = manifest.default_locale || "en";
+  for (const cand of [`_locales/${loc}/messages.json`, "_locales/en/messages.json", "_locales/en_US/messages.json"]) {
+    const mb = files.get(cand);
+    if (mb) {
+      try { messages = JSON.parse(dec.decode(mb).replace(/^\uFEFF/, "")); break; } catch {}
+    }
+  }
+  const msgLookup = (s) => {
+    const str = String(s || "");
+    const m = str.match(/^__MSG_(.+)__$/);
+    if (!m) return str;
+    const key = m[1];
+    const hit = messages[key] || messages[key.toLowerCase()];
+    return (hit && hit.message) ? hit.message : str;
+  };
+  const name = msgLookup(manifest.name) || idHint || "Extension";
+  const description = msgLookup(manifest.description) || "";
+  let icon = "";
+  if (manifest.icons && typeof manifest.icons === "object") {
+    const sizes = Object.keys(manifest.icons).map(Number).sort((a, b) => b - a);
+    for (const sz of sizes) {
+      const p = String(manifest.icons[sz] || "").replace(/^\/+/, "");
+      const ib = files.get(p);
+      if (ib) {
+        const mime = p.endsWith(".svg") ? "image/svg+xml" : p.endsWith(".jpg") || p.endsWith(".jpeg") ? "image/jpeg" : "image/png";
+        icon = bytesToDataUrl(ib, mime);
+        break;
+      }
+    }
+  }
+  const contentScripts = [];
+  for (const cs of (manifest.content_scripts || [])) {
+    const cssTexts = [];
+    for (const cf of (cs.css || [])) {
+      const cb = files.get(String(cf).replace(/^\/+/, ""));
+      if (cb) cssTexts.push(dec.decode(cb));
+    }
+    const jsTexts = [];
+    for (const jf of (cs.js || [])) {
+      const jb = files.get(String(jf).replace(/^\/+/, ""));
+      if (jb) jsTexts.push(dec.decode(jb));
+    }
+    if (cssTexts.length || jsTexts.length) {
+      contentScripts.push({
+        matches: cs.matches || ["<all_urls>"],
+        exclude_matches: cs.exclude_matches || [],
+        css: cssTexts.join("\n"),
+        js: jsTexts
+      });
+    }
+  }
+  const resources = {};
+  for (const [k, b] of files.entries()) {
+    if (b.length <= 120000 && /\.(png|svg|css|json|gif|webp)$/i.test(k)) {
+      const mime = k.endsWith(".svg") ? "image/svg+xml" : k.endsWith(".css") ? "text/css" : k.endsWith(".json") ? "application/json" : "image/png";
+      resources[k] = bytesToDataUrl(b, mime);
+    }
+  }
+  const id = idHint || ("zip_" + name.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 24) + "_" + Date.now().toString(36));
+  return {
+    id,
+    name,
+    version: manifest.version || "1.0",
+    description,
+    icon,
+    contentScripts,
+    messages,
+    resources,
+    manifest: { name, version: manifest.version || "1.0", manifest_version: manifest.manifest_version || 3 }
+  };
+}
+
+function setExtPageStatus(text, kind = "") {
+  const el = $("extp-status");
+  if (!el) return;
+  el.className = "extp-status" + (kind ? " " + kind : "");
+  el.textContent = text || "";
+}
+
+async function installChromeWebStoreExtension(rawInput) {
+  const id = parseCwsId(rawInput);
+  if (!id) {
+    setExtPageStatus("Paste a valid Chrome Web Store URL or 32-letter extension ID.", "bad");
+    return;
+  }
+  const btn = $("extp-install-btn");
+  if (btn) btn.disabled = true;
+  setExtPageStatus("Downloading " + id + " from Chrome Web Store via Wisp...");
+  try {
+    if (!window.__wavedStandalone || typeof window.__wavedStandalone.wispRequest !== "function") {
+      throw new Error("Wisp transport not ready yet — wait a second and retry.");
+    }
+    const crxUrl = "https://clients2.google.com/service/update2/crx?response=redirect&prodversion=131.0.0.0&acceptformat=crx2,crx3&x=id%3D" + id + "%26uc";
+    const res = await window.__wavedStandalone.wispRequest(crxUrl, { lane: "bulk", timeoutMs: 30000 });
+    if (!res || res.status < 200 || res.status >= 400 || !res.bodyBytes || res.bodyBytes.length < 32) {
+      throw new Error("Chrome Web Store returned status " + (res ? res.status : "error"));
+    }
+    setExtPageStatus("Unpacking CRX archive...");
+    const ext = await parseExtensionPackage(id, res.bodyBytes);
+    crxExtensions = [ext, ...crxExtensions.filter((x) => x.id !== ext.id)];
+    enabledExtensions["crx:" + ext.id] = true;
+    await crxSaveOne(ext);
+    saveExtensionState();
+    applyExtensionsToAllFrames();
+    renderExtensionsPage();
+    const csCount = ext.contentScripts.length;
+    setExtPageStatus(
+      "Installed " + ext.name + " v" + ext.version + (csCount ? " (" + csCount + " content script rule" + (csCount === 1 ? "" : "s") + ")" : " (no content scripts — popup-only extensions have limited support)"),
+      "ok"
+    );
+    const inp = $("extp-cws-input");
+    if (inp) inp.value = "";
+  } catch (err) {
+    setExtPageStatus(err && err.message ? err.message : "Failed to install extension", "bad");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function renderExtensionsPage() {
+  const grid = $("extp-installed-grid");
+  const feat = $("extp-featured-grid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  const allNative = getAllExtensions();
+  const total = crxExtensions.length + allNative.length;
+  if (!total) {
+    grid.innerHTML = '<div class="extp-card"><div class="extp-desc">No extensions installed yet.</div></div>';
+  }
+  for (const ext of crxExtensions) {
+    const key = "crx:" + ext.id;
+    const isOn = Boolean(enabledExtensions[key]);
+    const card = document.createElement("div");
+    card.className = "extp-card";
+    const top = document.createElement("div");
+    top.className = "extp-card-top";
+    const ico = document.createElement("div");
+    ico.className = "extp-ico";
+    if (ext.icon) {
+      const img = document.createElement("img");
+      img.src = ext.icon;
+      img.alt = "";
+      ico.appendChild(img);
+    } else {
+      ico.textContent = (ext.name || "E").charAt(0).toUpperCase();
+    }
+    const info = document.createElement("div");
+    info.className = "extp-info";
+    const nrow = document.createElement("div");
+    nrow.className = "extp-name-row";
+    const nm = document.createElement("span");
+    nm.className = "extp-name";
+    nm.textContent = ext.name || ext.id;
+    const ver = document.createElement("span");
+    ver.className = "extp-ver";
+    ver.textContent = "v" + (ext.version || "1.0");
+    nrow.append(nm, ver);
+    const desc = document.createElement("div");
+    desc.className = "extp-desc";
+    desc.textContent = ext.description || "Chrome Web Store extension";
+    info.append(nrow, desc);
+    top.append(ico, info);
+
+    const foot = document.createElement("div");
+    foot.className = "extp-foot";
+    const tag = document.createElement("span");
+    tag.className = "extp-tag";
+    tag.textContent = "Chrome Web Store · " + (ext.contentScripts?.length || 0) + " script" + ((ext.contentScripts?.length || 0) === 1 ? "" : "s");
+    const fr = document.createElement("div");
+    fr.className = "extp-foot-r";
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "extp-rm";
+    rm.textContent = "Remove";
+    rm.addEventListener("click", async () => {
+      crxExtensions = crxExtensions.filter((x) => x.id !== ext.id);
+      delete enabledExtensions[key];
+      await crxDeleteOne(ext.id);
+      saveExtensionState();
+      applyExtensionsToAllFrames();
+      renderExtensionsPage();
+    });
+    const sw = document.createElement("button");
+    sw.type = "button";
+    sw.className = "settings-switch";
+    sw.setAttribute("role", "switch");
+    sw.setAttribute("aria-checked", isOn ? "true" : "false");
+    sw.addEventListener("click", () => {
+      enabledExtensions[key] = !Boolean(enabledExtensions[key]);
+      saveExtensionState();
+      applyExtensionsToAllFrames();
+      renderExtensionsPage();
+    });
+    fr.append(rm, sw);
+    foot.append(tag, fr);
+    card.append(top, foot);
+    grid.appendChild(card);
+  }
+
+  for (const ext of allNative) {
+    const isOn = Boolean(enabledExtensions[ext.id]);
+    const card = document.createElement("div");
+    card.className = "extp-card";
+    const top = document.createElement("div");
+    top.className = "extp-card-top";
+    const ico = document.createElement("div");
+    ico.className = "extp-ico";
+    ico.textContent = (ext.name || ext.id).charAt(0).toUpperCase();
+    const info = document.createElement("div");
+    info.className = "extp-info";
+    const nrow = document.createElement("div");
+    nrow.className = "extp-name-row";
+    const nm = document.createElement("span");
+    nm.className = "extp-name";
+    nm.textContent = ext.name || ext.id;
+    nrow.append(nm);
+    const desc = document.createElement("div");
+    desc.className = "extp-desc";
+    desc.textContent = ext.description || (ext.css && ext.js ? "CSS + JS" : ext.css ? "CSS" : "JS");
+    info.append(nrow, desc);
+    top.append(ico, info);
+
+    const foot = document.createElement("div");
+    foot.className = "extp-foot";
+    const tag = document.createElement("span");
+    tag.className = "extp-tag";
+    tag.textContent = ext._custom ? "Custom JSON" : "Built-in Waved";
+    const fr = document.createElement("div");
+    fr.className = "extp-foot-r";
+    if (ext._custom) {
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "extp-rm";
+      rm.textContent = "Remove";
+      rm.addEventListener("click", () => {
+        customExtensions = customExtensions.filter((c) => c && c.id !== ext.id);
+        delete enabledExtensions[ext.id];
+        saveExtensionState();
+        applyExtensionsToAllFrames();
+        renderExtensionsPage();
+      });
+      fr.appendChild(rm);
+    }
+    const sw = document.createElement("button");
+    sw.type = "button";
+    sw.className = "settings-switch";
+    sw.setAttribute("role", "switch");
+    sw.setAttribute("aria-checked", isOn ? "true" : "false");
+    sw.addEventListener("click", () => {
+      enabledExtensions[ext.id] = !Boolean(enabledExtensions[ext.id]);
+      saveExtensionState();
+      applyExtensionsToAllFrames();
+      renderExtensionsPage();
+    });
+    fr.appendChild(sw);
+    foot.append(tag, fr);
+    card.append(top, foot);
+    grid.appendChild(card);
+  }
+
+  if (feat) {
+    feat.innerHTML = "";
+    for (const pick of CWS_FEATURED) {
+      const installed = crxExtensions.some((x) => x.id === pick.id);
+      const card = document.createElement("div");
+      card.className = "extp-card";
+      const top = document.createElement("div");
+      top.className = "extp-card-top";
+      const ico = document.createElement("div");
+      ico.className = "extp-ico";
+      ico.textContent = pick.name.charAt(0);
+      const info = document.createElement("div");
+      info.className = "extp-info";
+      const nm = document.createElement("span");
+      nm.className = "extp-name";
+      nm.textContent = pick.name;
+      const desc = document.createElement("div");
+      desc.className = "extp-desc";
+      desc.textContent = pick.desc;
+      info.append(nm, desc);
+      top.append(ico, info);
+      const foot = document.createElement("div");
+      foot.className = "extp-foot";
+      const tag = document.createElement("span");
+      tag.className = "extp-tag";
+      tag.textContent = pick.id;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "extp-btn" + (installed ? "" : " pri");
+      btn.style.height = "28px";
+      btn.style.padding = "0 11px";
+      btn.style.fontSize = "12px";
+      btn.textContent = installed ? "Installed" : "Install";
+      btn.disabled = installed;
+      btn.addEventListener("click", () => installChromeWebStoreExtension(pick.id));
+      foot.append(tag, btn);
+      card.append(top, foot);
+      feat.appendChild(card);
+    }
+  }
+}
+
+function openExtensionsTab() {
+  showBrowser();
+  const existing = browserTabs.find((t) => t.isExtPage);
+  if (existing) {
+    switchTab(existing.id);
+    fetchExtensionsList(false);
+    return;
+  }
+  const tab = { id: tabSeq++, url: "waved://extensions", title: "Extensions", frameEl: null, loaded: true, isExtPage: true };
+  browserTabs.push(tab);
+  activeTabId = tab.id;
+  showExtPagePanel();
+  renderTabs();
+  addressInput.value = "waved://extensions";
+  fetchExtensionsList(false);
+}
+
+crxLoadAll().then((list) => {
+  crxExtensions = list;
+  applyExtensionsToAllFrames();
+  if ($("ext-page-panel") && !$("ext-page-panel").hidden) renderExtensionsPage();
+});
+
+const extpInstallForm = $("extp-install-form");
+const extpCwsInput = $("extp-cws-input");
+const extpUploadBtn = $("extp-upload-btn");
+const extpFileInput = $("extp-file-input");
+const extpJsonBtn = $("extp-json-btn");
+const extpRefreshBtn = $("extp-refresh-btn");
+if (extpInstallForm && extpCwsInput) {
+  extpInstallForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    installChromeWebStoreExtension(extpCwsInput.value);
+  });
+}
+if (extpUploadBtn && extpFileInput) {
+  extpUploadBtn.addEventListener("click", () => {
+    extpFileInput.value = "";
+    extpFileInput.click();
+  });
+  extpFileInput.addEventListener("change", async () => {
+    const file = extpFileInput.files && extpFileInput.files[0];
+    if (!file) return;
+    setExtPageStatus("Unpacking " + file.name + "...");
+    try {
+      const ab = await file.arrayBuffer();
+      const idHint = parseCwsId(file.name) || "";
+      const ext = await parseExtensionPackage(idHint, new Uint8Array(ab));
+      crxExtensions = [ext, ...crxExtensions.filter((x) => x.id !== ext.id)];
+      enabledExtensions["crx:" + ext.id] = true;
+      await crxSaveOne(ext);
+      saveExtensionState();
+      applyExtensionsToAllFrames();
+      renderExtensionsPage();
+      setExtPageStatus("Installed " + ext.name + " v" + ext.version, "ok");
+    } catch (err) {
+      setExtPageStatus(err && err.message ? err.message : "Could not unpack file", "bad");
+    }
+  });
+}
+if (extpJsonBtn) extpJsonBtn.addEventListener("click", openExtensionsModal);
+if (extpRefreshBtn) extpRefreshBtn.addEventListener("click", () => fetchExtensionsList(true).then(() => renderExtensionsPage()));
+
+if (btnExtensions) btnExtensions.addEventListener("click", openExtensionsTab);
 if (btnExtensionsClose) btnExtensionsClose.addEventListener("click", closeExtensionsModal);
 if (btnExtensionsRefresh) btnExtensionsRefresh.addEventListener("click", () => fetchExtensionsList(true));
 if (btnExtensionsAdd && extAddDrawerEl) {
@@ -5382,6 +6387,9 @@ function buildAutocompleteItems(query) {
     const out = [];
     if (!slugQuery || "games".startsWith(slugQuery)) {
       out.push({ type: "game", title: "Games", label: "Games", url: "waved://games", icon: "", hint: "waved://games" });
+    }
+    if (!slugQuery || "extensions".startsWith(slugQuery)) {
+      out.push({ type: "url", title: "Extensions", label: "Extensions", url: "waved://extensions", icon: "", hint: "waved://extensions" });
     }
     const idx = getAutocompleteGameIndex();
     const prefix = [], sub = [];
