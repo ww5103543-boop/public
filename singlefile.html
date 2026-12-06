@@ -2061,6 +2061,38 @@ body {
   flex: none;
 }
 
+.mp-pl-play {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--w-soft);
+  color: var(--w-tx);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  padding: 0;
+  transition: background-color 0.1s ease, color 0.1s ease, transform 0.1s ease;
+}
+
+.mp-pl-play:hover {
+  background: var(--w-tx);
+  color: var(--w-bg);
+  transform: scale(1.06);
+}
+
+.mp-pl-play:disabled {
+  opacity: 0.35;
+  cursor: default;
+  transform: none;
+}
+
+.mp-pl-play:disabled:hover {
+  background: var(--w-soft);
+  color: var(--w-tx);
+}
+
 .mp-pl-del {
   width: 20px;
   height: 20px;
@@ -10736,6 +10768,7 @@ renderNewTabShortcuts();
     let prevNow = t0;
     let phaseTime = 0;
     let smBass = 0, smMid = 0, smHigh = 0;
+    let bassAvg = 0, beatJump = 0, lastBeatAt = 0;
     const draw = (now) => {
       requestAnimationFrame(draw);
       if (!newtabPanelEl || newtabPanelEl.hidden || document.hidden) return;
@@ -10749,10 +10782,21 @@ renderNewTabShortcuts();
       const targetBass = av && av.active ? av.bass : 0;
       const targetMid = av && av.active ? av.mid : 0;
       const targetHigh = av && av.active ? av.high : 0;
-      smBass += (targetBass - smBass) * (targetBass > smBass ? 0.18 : 0.08);
+      smBass += (targetBass - smBass) * (targetBass > smBass ? 0.22 : 0.08);
       smMid += (targetMid - smMid) * (targetMid > smMid ? 0.16 : 0.08);
       smHigh += (targetHigh - smHigh) * (targetHigh > smHigh ? 0.15 : 0.08);
-      phaseTime += dt * (1 + smBass * 1.45 + smMid * 0.65);
+      bassAvg += (targetBass - bassAvg) * 0.055;
+      const transient = Math.max(0, targetBass - bassAvg);
+      if (av && av.active && targetBass > 0.16 && targetBass > bassAvg * 1.16 + 0.035 && now - lastBeatAt > 170) {
+        lastBeatAt = now;
+        const punch = Math.min(1, 0.38 + transient * 2.4 + targetBass * 0.35);
+        beatJump = Math.min(1, Math.max(beatJump, punch));
+      } else if (av && av.active && transient > 0.03) {
+        beatJump = Math.min(1, beatJump + transient * 0.9);
+      }
+      beatJump *= Math.exp(-dt * 6.2);
+      if (!av || !av.active) beatJump *= Math.exp(-dt * 4);
+      phaseTime += dt * (1 + smBass * 1.45 + smMid * 0.65 + beatJump * 0.95);
       const cs = getComputedStyle(document.documentElement);
       const bg = hexToRgb(cs.getPropertyValue("--w-bg"), [16, 18, 25]);
       const surf = hexToRgb(cs.getPropertyValue("--w-surf"), [24, 28, 39]);
@@ -10765,9 +10809,9 @@ renderNewTabShortcuts();
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h);
 
-      const glowRad = Math.max(w, h) * (0.58 + smBass * 0.14);
-      const glowA0 = Math.min(0.42, 0.20 + smBass * 0.20);
-      const glowA1 = Math.min(0.16, 0.06 + smMid * 0.08);
+      const glowRad = Math.max(w, h) * (0.58 + smBass * 0.14 + beatJump * 0.09);
+      const glowA0 = Math.min(0.48, 0.20 + smBass * 0.18 + beatJump * 0.14);
+      const glowA1 = Math.min(0.20, 0.06 + smMid * 0.08 + beatJump * 0.05);
       const glow = ctx.createRadialGradient(w * 0.5, h * 0.72, 10, w * 0.5, h * 0.72, glowRad);
       glow.addColorStop(0, `rgba(${acc[0]},${acc[1]},${acc[2]},${glowA0.toFixed(3)})`);
       glow.addColorStop(0.48, `rgba(${acc[0]},${acc[1]},${acc[2]},${glowA1.toFixed(3)})`);
@@ -10811,8 +10855,9 @@ renderNewTabShortcuts();
       for (let li = 0; li < layers.length; li++) {
         const L = layers[li];
         const energy = li === 0 ? smBass : (li === 1 ? (smBass * 0.65 + smMid * 0.35) : (li === 2 ? smMid : (smMid * 0.5 + smHigh * 0.5)));
-        const dynAmp = L.amp + energy * L.react;
-        const baseY = h * L.y - energy * (22 - li * 4);
+        const depth = 0.55 + li * 0.28;
+        const dynAmp = L.amp + energy * L.react + beatJump * (16 + li * 9);
+        const baseY = h * L.y - energy * (22 - li * 4) - beatJump * (12 + depth * 18);
         const step = Math.max(24, Math.floor(w / 48));
         const pts = [];
         for (let x = 0; x <= w + step; x += step) {
@@ -10973,12 +11018,24 @@ renderNewTabShortcuts();
       for (const pl of playlists) {
         const row = document.createElement("div");
         row.className = "mp-pl-row";
+        const n = Array.isArray(pl.tracks) ? pl.tracks.length : 0;
+        const playBtnPl = document.createElement("button");
+        playBtnPl.type = "button";
+        playBtnPl.className = "mp-pl-play";
+        playBtnPl.title = n ? "Play playlist" : "Playlist is empty";
+        playBtnPl.disabled = !n;
+        playBtnPl.innerHTML = '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+        playBtnPl.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (!n) return;
+          openPlaylistView(pl.id);
+          playIndex(0);
+        });
         const nm = document.createElement("span");
         nm.className = "mp-pl-name";
         nm.textContent = pl.name;
         const cnt = document.createElement("span");
         cnt.className = "mp-pl-cnt";
-        const n = Array.isArray(pl.tracks) ? pl.tracks.length : 0;
         cnt.textContent = n + (n === 1 ? " song" : " songs");
         const del = document.createElement("button");
         del.type = "button";
@@ -10992,7 +11049,7 @@ renderNewTabShortcuts();
           if (activePlaylistId === pl.id && albumBackBtn) albumBackBtn.click();
           renderPlaylists();
         });
-        row.append(nm, cnt, del);
+        row.append(playBtnPl, nm, cnt, del);
         row.addEventListener("click", () => openPlaylistView(pl.id));
         plListEl.appendChild(row);
       }
