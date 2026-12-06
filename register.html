@@ -234,7 +234,37 @@ swapBtn.onclick=()=>{
   m.textContent="";
   u.focus();
 };
+let pendTimer=0;
+const stopPend=()=>{if(pendTimer){clearInterval(pendTimer);pendTimer=0}};
+const startPendingPoll=(tok,usr)=>{
+  stopPend();
+  const check=async()=>{
+    try{
+      const [c,did,fp]=await Promise.all([getK("a"),getDid(),getFp()]);
+      const body=new URLSearchParams({token:tok,deviceId:did,fp});
+      if(c&&c.e&&c.h)body.set("etag",c.e);
+      const r=await fetch(BASE+"/auth/session",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body});
+      if(r.status===204&&c&&c.h){
+        stopPend();
+        try{localStorage.setItem(TOK,tok);if(usr)localStorage.setItem(USR,usr)}catch{}
+        loader.hidden=false;loader.classList.remove("out");f.hidden=true;
+        return boot(c.h);
+      }
+      if(r.ok){
+        stopPend();
+        loader.hidden=false;loader.classList.remove("out");f.hidden=true;setP(88);
+        const h=await r.text(),e=r.headers.get("etag")||"";
+        try{localStorage.setItem(TOK,tok);if(usr)localStorage.setItem(USR,usr)}catch{}
+        if(e)await setK("a",{h,e});
+        return boot(h);
+      }
+      if(r.status===401){stopPend()}
+    }catch{}
+  };
+  pendTimer=setInterval(check,4000);
+};
 const sendAuth=async(endpoint,params,clearOnFail)=>{
+  stopPend();
   m.textContent="";
   loader.hidden=false;loader.classList.remove("out");f.hidden=true;setP(30);
   try{
@@ -254,9 +284,11 @@ const sendAuth=async(endpoint,params,clearOnFail)=>{
     setP(65);
     const r=await fetch(BASE+endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body});
     if(r.status===202){
-      let msg="Account created — waiting for admin approval";
-      try{msg=(await r.json()).message||msg}catch{}
-      return showAuth(msg,true);
+      let msg="Waiting for admin approval...",pt="",pu=params.username||"";
+      try{const d=await r.json();msg=d.message||msg;pt=d.token||"";pu=d.username||pu}catch{}
+      showAuth(msg,true);
+      if(pt)startPendingPoll(pt,pu);
+      return;
     }
     const tok=r.headers.get("x-waved-token")||params.token||"";
     const usr=r.headers.get("x-waved-user")||params.username||"";
