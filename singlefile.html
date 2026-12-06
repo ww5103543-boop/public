@@ -1314,10 +1314,69 @@ body {
   text-align: center;
   padding: 40px 16px;
   border-radius: 14px;
-  background: #1a1d28;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #9aa0a6;
+  background: var(--w-surf);
+  border: 1px solid var(--w-bd);
+  color: var(--w-mut);
   font-size: 13.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.w-spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2.2px solid rgba(255, 255, 255, 0.14);
+  border-top-color: var(--w-acc);
+  animation: wSpin 0.72s linear infinite;
+  flex: none;
+}
+
+@keyframes wSpin {
+  to { transform: rotate(360deg); }
+}
+
+#extp-popup-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 460;
+  background: rgba(6, 8, 12, 0.68);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.extp-popup-card {
+  width: min(440px, 100%);
+  height: min(560px, 84vh);
+  border-radius: 16px;
+  background: var(--w-surf);
+  border: 1px solid var(--w-bd-hi);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.extp-popup-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--w-bd);
+  font: 600 13.5px inherit;
+  color: var(--w-tx);
+}
+
+#extp-popup-frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #ffffff;
 }
 
 .newtab-shortcuts {
@@ -3181,6 +3240,15 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
               <div id="extp-installed-grid" class="extp-grid"></div>
               <div id="extp-search-grid" class="extp-grid" hidden></div>
               <div id="extp-featured-grid" class="extp-grid" hidden></div>
+            </div>
+          </div>
+          <div id="extp-popup-modal" hidden>
+            <div class="extp-popup-card">
+              <div class="extp-popup-bar">
+                <span id="extp-popup-title">Extension</span>
+                <button type="button" id="extp-popup-close" class="extp-rm">Close</button>
+              </div>
+              <iframe id="extp-popup-frame" sandbox="allow-scripts allow-forms allow-popups"></iframe>
             </div>
           </div>
           <div id="settings-page-panel" hidden>
@@ -5862,6 +5930,23 @@ async function parseExtensionPackage(idHint, rawBytes) {
       resources[k] = bytesToDataUrl(b, mime);
     }
   }
+  let popupHtml = "";
+  const popupPath = String((manifest.action && manifest.action.default_popup) || (manifest.browser_action && manifest.browser_action.default_popup) || "").replace(/^\/+/, "");
+  if (popupPath && files.get(popupPath)) {
+    const pDir = popupPath.includes("/") ? popupPath.slice(0, popupPath.lastIndexOf("/") + 1) : "";
+    let rawPopup = dec.decode(files.get(popupPath));
+    rawPopup = rawPopup.replace(/<link[^>]+rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/gi, (m, href) => {
+      const target = (href.startsWith("/") ? href.slice(1) : pDir + href).replace(/^\.\//, "");
+      const fb = files.get(target) || files.get(href.replace(/^\/+/, ""));
+      return fb ? "<style>" + dec.decode(fb) + "</style>" : m;
+    });
+    rawPopup = rawPopup.replace(/<script[^>]+src=["']([^"']+)["'][^>]*>\s*<\/script>/gi, (m, src) => {
+      const target = (src.startsWith("/") ? src.slice(1) : pDir + src).replace(/^\.\//, "");
+      const fb = files.get(target) || files.get(src.replace(/^\/+/, ""));
+      return fb ? "<script>" + dec.decode(fb).replace(/<\/script>/gi, "<\\/script>") + "<\/script>" : m;
+    });
+    popupHtml = rawPopup;
+  }
   const id = idHint || ("zip_" + name.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 24) + "_" + Date.now().toString(36));
   return {
     id,
@@ -5870,6 +5955,7 @@ async function parseExtensionPackage(idHint, rawBytes) {
     description,
     icon,
     contentScripts,
+    popupHtml,
     messages,
     resources,
     manifest: { name, version: manifest.version || "1.0", manifest_version: manifest.manifest_version || 3 }
@@ -5994,7 +6080,7 @@ async function searchChromeWebStore(rawQuery) {
   setExtSubTab("search");
   setExtPageStatus('Searching Chrome Web Store for "' + q + '"...');
   const gSrch = $("extp-search-grid");
-  if (gSrch) gSrch.innerHTML = '<div class="extp-empty">Searching Chrome Web Store...</div>';
+  if (gSrch) gSrch.innerHTML = '<div class="extp-empty"><span class="w-spinner"></span></div>';
   try {
     if (!window.__wavedStandalone || typeof window.__wavedStandalone.wispRequest !== "function") {
       throw new Error("Wisp transport not ready yet — wait a second and retry.");
@@ -6134,6 +6220,17 @@ function renderExtensionsPage() {
     });
     const fr = document.createElement("div");
     fr.className = "extp-foot-r";
+    if (ext.popupHtml) {
+      const useBtn = document.createElement("button");
+      useBtn.type = "button";
+      useBtn.className = "extp-btn";
+      useBtn.style.height = "28px";
+      useBtn.style.padding = "0 10px";
+      useBtn.style.fontSize = "12px";
+      useBtn.textContent = "Use";
+      useBtn.addEventListener("click", () => openCrxPopup(ext));
+      fr.appendChild(useBtn);
+    }
     const detBtn = document.createElement("button");
     detBtn.type = "button";
     detBtn.className = "extp-rm";
@@ -6319,6 +6416,37 @@ function renderExtensionsPage() {
       feat.appendChild(card);
     }
   }
+}
+
+function openCrxPopup(ext) {
+  const mod = $("extp-popup-modal");
+  const ttl = $("extp-popup-title");
+  const frm = $("extp-popup-frame");
+  if (!mod || !frm || !ext || !ext.popupHtml) return;
+  if (ttl) ttl.textContent = ext.name || ext.id;
+  const shimScript = "<script>" + buildCrxScriptBundle(ext, []).replace(/<\/script>/gi, "<\\/script>") + "<\/script>";
+  const html = /<head[^>]*>/i.test(ext.popupHtml)
+    ? ext.popupHtml.replace(/<head[^>]*>/i, (m) => m + shimScript)
+    : shimScript + ext.popupHtml;
+  frm.srcdoc = html;
+  mod.hidden = false;
+}
+
+const extpPopupClose = $("extp-popup-close");
+const extpPopupModal = $("extp-popup-modal");
+if (extpPopupClose && extpPopupModal) {
+  extpPopupClose.addEventListener("click", () => {
+    extpPopupModal.hidden = true;
+    const frm = $("extp-popup-frame");
+    if (frm) frm.srcdoc = "";
+  });
+  extpPopupModal.addEventListener("click", (e) => {
+    if (e.target === extpPopupModal) {
+      extpPopupModal.hidden = true;
+      const frm = $("extp-popup-frame");
+      if (frm) frm.srcdoc = "";
+    }
+  });
 }
 
 function openExtensionsTab() {
