@@ -4365,8 +4365,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         </div>
       </div>
       <form id="mp-search-form" class="mp-search" autocomplete="off">
-        <input id="mp-search-input" type="text" placeholder="Search songs or artists..." spellcheck="false" />
-        <button type="submit">Go</button>
+        <input id="mp-search-input" type="text" placeholder="Search songs, artists, or albums..." spellcheck="false" />
       </form>
       <div class="mp-now">
         <div class="mp-now-top">
@@ -10768,13 +10767,14 @@ renderNewTabShortcuts();
     };
 
     const hifiGet = async (path) => {
+      const hdrs = { Accept: "application/json, */*", Origin: "https://listen.tidal.com", Referer: "https://listen.tidal.com/" };
       if (activeHifiApi) {
-        const fast = await fetchJsonSmart(activeHifiApi + path, 3500);
+        const fast = await fetchJsonSmart(activeHifiApi + path, 3500, { headers: hdrs });
         if (fast && (fast.data || Array.isArray(fast) || fast.items || fast.OriginalTrackUrl)) return fast;
         activeHifiApi = "";
       }
       const probes = HIFI_APIS.map(async (base) => {
-        const d = await fetchJsonSmart(base + path, 3800);
+        const d = await fetchJsonSmart(base + path, 3800, { headers: hdrs });
         if (d && (d.data || Array.isArray(d) || d.items || d.OriginalTrackUrl)) {
           activeHifiApi = base;
           return d;
@@ -10930,65 +10930,118 @@ renderNewTabShortcuts();
       });
     };
 
+    const resolveYtmInnerTube = async (vid) => {
+      if (!window.__wavedStandalone || typeof window.__wavedStandalone.wispRequest !== "function") return "";
+      const clients = [
+        {
+          ua: "com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip",
+          client: { clientName: "ANDROID_VR", clientVersion: "1.60.19", androidSdkVersion: 32, hl: "en", gl: "US" }
+        },
+        {
+          ua: "com.google.ios.youtube/19.29.1 (iPhone16,2; U; CPU iOS 17_5_1 like Mac OS X;)",
+          client: { clientName: "IOS", clientVersion: "19.29.1", deviceModel: "iPhone16,2", hl: "en", gl: "US" }
+        }
+      ];
+      for (const c of clients) {
+        try {
+          const d = await fetchJsonWisp("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", 7000, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "User-Agent": c.ua },
+            body: JSON.stringify({ videoId: vid, context: { client: c.client }, contentCheckOk: true, racyCheckOk: true })
+          });
+          const af = (d && d.streamingData && Array.isArray(d.streamingData.adaptiveFormats))
+            ? d.streamingData.adaptiveFormats.filter((f) => f && f.url && /^audio\//i.test(f.mimeType || ""))
+            : [];
+          const pick = af.find((f) => /audio\/mp4/i.test(f.mimeType || "")) || af[0];
+          if (pick && pick.url) return pick.url;
+        } catch {}
+      }
+      return "";
+    };
+
     const resolveYtmAudioForQuery = async (q) => {
       const pd = await fetchJsonSmart("https://api.piped.private.coffee/search?q=" + encodeURIComponent(q) + "&filter=music_songs", 5000);
       const hit = pd && Array.isArray(pd.items) ? pd.items.find((x) => x && x.url && x.url.includes("v=")) : null;
-      if (!hit) return "";
+      if (!hit) return [];
       const vid = hit.url.split("v=")[1].split("&")[0];
-      const sd = await fetchJsonSmart("https://api.piped.private.coffee/streams/" + encodeURIComponent(vid), 4500);
+      const candidates = [];
+      const [itUrl, sd, inv] = await Promise.all([
+        resolveYtmInnerTube(vid).catch(() => ""),
+        fetchJsonSmart("https://api.piped.private.coffee/streams/" + encodeURIComponent(vid), 4500),
+        fetchJsonSmart("https://yt.chocolatemoo53.com/api/v1/videos/" + encodeURIComponent(vid) + "?local=true", 5500)
+      ]);
+      if (itUrl) candidates.push({ url: itUrl, viaWisp: true });
       const streams = (sd && Array.isArray(sd.audioStreams)) ? sd.audioStreams : [];
-      const best = streams.find((s) => /mp4|m4a/i.test(s.mimeType || "")) || streams[0];
-      if (best && best.url) return best.url;
-      const inv = await fetchJsonSmart("https://yt.chocolatemoo53.com/api/v1/videos/" + encodeURIComponent(vid), 6000);
+      const bestP = streams.find((s) => /mp4|m4a/i.test(s.mimeType || "")) || streams[0];
+      if (bestP && bestP.url) candidates.push({ url: bestP.url, viaWisp: false });
       const af = (inv && Array.isArray(inv.adaptiveFormats)) ? inv.adaptiveFormats.filter((f) => /^audio\//i.test(f.type || "")) : [];
-      const pick = af.find((f) => /mp4/i.test(f.type || "")) || af[0];
-      return (pick && pick.url) ? pick.url : "";
+      const pickI = af.find((f) => /mp4/i.test(f.type || "")) || af[0];
+      if (pickI && pickI.url) {
+        try {
+          const p = new URL(pickI.url, "https://yt.chocolatemoo53.com");
+          candidates.push({ url: "https://yt.chocolatemoo53.com" + p.pathname + p.search, viaWisp: true });
+        } catch {}
+      }
+      return candidates;
     };
 
-    const resolveTrackStream = async (tr) => {
-      if (tr.localUrl) return tr.localUrl;
-      if (tr.streamUrl) return tr.streamUrl;
-      if (tr.provider === "hifi") {
-        const d = await hifiGet("/track/?id=" + encodeURIComponent(tr.id) + "&quality=HIGH");
-        const u = extractHifiStreamUrl(d);
-        if (u) {
-          tr.streamUrl = u;
-          return u;
-        }
-        const ytmUrl = await resolveYtmAudioForQuery((tr.title || "") + " " + (tr.artist || ""));
-        if (ytmUrl) {
-          tr.streamUrl = ytmUrl;
-          return ytmUrl;
-        }
+    const playAudioCandidate = async (tr, cand) => {
+      if (!cand || !cand.url) return false;
+      if (!cand.viaWisp) {
+        try {
+          audio.src = cand.url;
+          await audio.play();
+          return true;
+        } catch {}
       }
-      return "";
+      if (window.__wavedStandalone && typeof window.__wavedStandalone.wispRequest === "function") {
+        try {
+          const res = await window.__wavedStandalone.wispRequest(cand.url, { lane: "bulk", timeoutMs: 30000 });
+          if (res && res.status >= 200 && res.status < 400 && res.bodyBytes && res.bodyBytes.byteLength > 2048) {
+            const ct = (res.headers && (res.headers["content-type"] || res.headers["Content-Type"])) || "audio/mp4";
+            const mime = (Array.isArray(ct) ? ct[0] : String(ct)).split(";")[0].trim();
+            if (/^text\/html/i.test(mime)) return false;
+            const bUrl = URL.createObjectURL(new Blob([res.bodyBytes], { type: mime || "audio/mp4" }));
+            tr.localUrl = bUrl;
+            audio.src = bUrl;
+            await audio.play();
+            return true;
+          }
+        } catch {}
+      }
+      return false;
     };
 
     const loadStreamUrl = async (tr) => {
-      const u = await resolveTrackStream(tr);
-      if (!u) return "";
       if (tr.localUrl) {
         audio.src = tr.localUrl;
         await audio.play();
-        return tr.localUrl;
+        return true;
       }
-      try {
-        audio.src = u;
-        await audio.play();
-        return u;
-      } catch {}
-      if (window.__wavedStandalone && typeof window.__wavedStandalone.wispRequest === "function") {
-        const res = await window.__wavedStandalone.wispRequest(u, { lane: "bulk", timeoutMs: 30000 });
-        if (res && res.status >= 200 && res.status < 400 && res.bodyBytes) {
-          const ct = (res.headers && (res.headers["content-type"] || res.headers["Content-Type"])) || "audio/mp4";
-          const bUrl = URL.createObjectURL(new Blob([res.bodyBytes], { type: Array.isArray(ct) ? ct[0] : String(ct) }));
-          tr.localUrl = bUrl;
-          audio.src = bUrl;
-          await audio.play();
-          return bUrl;
+      if (tr.streamUrl) {
+        if (await playAudioCandidate(tr, { url: tr.streamUrl, viaWisp: false })) return true;
+      }
+      if (tr.provider === "hifi") {
+        const [hiRes, loRes] = await Promise.all([
+          hifiGet("/track/?id=" + encodeURIComponent(tr.id) + "&quality=HIGH"),
+          hifiGet("/track/?id=" + encodeURIComponent(tr.id) + "&quality=LOW")
+        ]);
+        for (const r of [hiRes, loRes]) {
+          const u = extractHifiStreamUrl(r);
+          if (u && await playAudioCandidate(tr, { url: u, viaWisp: false })) {
+            tr.streamUrl = u;
+            return true;
+          }
+        }
+        const ytmCands = await resolveYtmAudioForQuery((tr.title || "") + " " + (tr.artist || ""));
+        for (const c of ytmCands) {
+          if (await playAudioCandidate(tr, c)) {
+            tr.streamUrl = c.url;
+            return true;
+          }
         }
       }
-      return "";
+      return false;
     };
 
     const playIndex = async (idx) => {
@@ -10996,8 +11049,12 @@ renderNewTabShortcuts();
       curIdx = idx;
       const tr = queue[idx];
       ensureAudioGraph();
+      audio.pause();
       if (nameEl) nameEl.textContent = tr.title || "Untitled";
-      if (artistEl) artistEl.textContent = tr.artist || "Unknown";
+      if (artistEl) artistEl.textContent = "Loading audio...";
+      if (durEl) durEl.textContent = tr.duration ? fmtTime(tr.duration) : "0:00";
+      if (curEl) curEl.textContent = "0:00";
+      if (seekEl) seekEl.value = "0";
       if (albumLinkEl) {
         if (tr.albumId && tr.albumTitle) {
           albumLinkEl.textContent = tr.albumTitle;
@@ -11020,9 +11077,13 @@ renderNewTabShortcuts();
         }
       }
       renderQueue();
+      let ok = false;
       try {
-        await loadStreamUrl(tr);
+        ok = await loadStreamUrl(tr);
       } catch {}
+      if (curIdx === idx && artistEl) {
+        artistEl.textContent = ok ? (tr.artist || "Unknown") : ((tr.artist || "Unknown") + " · Stream unavailable");
+      }
       syncPlayIcon();
     };
 
@@ -11144,9 +11205,17 @@ renderNewTabShortcuts();
       });
     }
     if (searchForm && searchInput) {
+      let mpDebounce = 0;
       searchForm.addEventListener("submit", (e) => {
         e.preventDefault();
+        clearTimeout(mpDebounce);
         searchTracks(searchInput.value);
+      });
+      searchInput.addEventListener("input", () => {
+        clearTimeout(mpDebounce);
+        const v = searchInput.value.trim();
+        if (!v) return;
+        mpDebounce = setTimeout(() => searchTracks(v), 420);
       });
     }
     if (closeBtn) {
