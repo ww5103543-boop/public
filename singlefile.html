@@ -640,9 +640,110 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.45rem 0;
+  padding: 0.5rem 0;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   flex-shrink: 0;
+}
+
+.sidebar-profile-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--w-bd);
+  background: var(--w-soft);
+  color: var(--w-tx);
+  font: 600 13px/1 inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  text-transform: uppercase;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.sidebar-profile-btn:hover {
+  border-color: var(--w-bd-hi);
+  background: var(--w-hover);
+}
+
+#profile-popover {
+  position: fixed;
+  left: 62px;
+  bottom: 10px;
+  z-index: 210;
+  width: 210px;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--w-surf);
+  border: 1px solid var(--w-bd);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.prof-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 6px 8px;
+  border-bottom: 1px solid var(--w-bd);
+}
+
+.prof-ava {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--w-soft);
+  color: var(--w-tx);
+  font: 600 13px/1 inherit;
+  display: grid;
+  place-items: center;
+  flex: none;
+  text-transform: uppercase;
+}
+
+.prof-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--w-tx);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.prof-sub {
+  font-size: 11px;
+  color: var(--w-mut);
+}
+
+.prof-btn {
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--w-tx);
+  font: 500 12.5px inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 0.1s ease;
+}
+
+.prof-btn:hover {
+  background: var(--w-soft);
+}
+
+.prof-btn.dan {
+  color: #f28b82;
+}
+
+.prof-btn.dan:hover {
+  background: rgba(242, 139, 130, 0.12);
 }
 
 .tab-list {
@@ -4250,7 +4351,11 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             </button>
           </div>
           <div id="tab-list" class="tab-list"></div>
-          
+          <div class="sidebar-foot">
+            <button type="button" id="btn-sidebar-profile" class="sidebar-profile-btn" title="Profile" aria-label="Profile">
+              <span id="sidebar-profile-ico"></span>
+            </button>
+          </div>
         </aside>
         <div id="frame-stage">
           <iframe id="frame" title="Proxy Content" allow="accelerometer *; autoplay *; clipboard-read *; clipboard-write *; encrypted-media *; fullscreen *; gyroscope *; picture-in-picture *; web-share *; cross-origin-isolated"></iframe>
@@ -4647,6 +4752,18 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       <div class="extpop-foot">
         <button type="button" id="btn-extpop-manage" class="extp-btn">Manage Extensions</button>
       </div>
+    </div>
+
+    <div id="profile-popover" hidden>
+      <div class="prof-head">
+        <div id="prof-ava" class="prof-ava"></div>
+        <div style="min-width:0;">
+          <div id="prof-name" class="prof-name">Guest</div>
+          <div id="prof-sub" class="prof-sub">Waved Profile</div>
+        </div>
+      </div>
+      <button type="button" id="prof-settings" class="prof-btn">Settings</button>
+      <button type="button" id="prof-signout" class="prof-btn dan">Sign out</button>
     </div>
 
     <div id="music-popover" hidden>
@@ -9908,47 +10025,96 @@ if (setpHistClear) {
     setDataMsg("Search history cleared.");
   });
 }
-const setpSignout = $("setp-signout");
+  const setpSignout = $("setp-signout");
 const setpSignoutSub = $("setp-signout-sub");
-if (setpSignoutSub) {
+const doWavedSignOut = () => {
   try {
-    const u = localStorage.getItem("waved_username_v1");
-    if (u) setpSignoutSub.textContent = "Signed in as " + u + " — sign out and clear cached bundle";
+    localStorage.removeItem("waved_session_token_v1");
+    localStorage.removeItem("waved_username_v1");
+    localStorage.removeItem("waved_access_key_v1");
   } catch {}
-}
-if (setpSignout) {
-  setpSignout.addEventListener("click", () => {
-    try {
-      localStorage.removeItem("waved_session_token_v1");
-      localStorage.removeItem("waved_username_v1");
-      localStorage.removeItem("waved_access_key_v1");
-    } catch {}
-    const finish = () => {
-      if (location.href === "about:blank") {
-        try { window.close(); } catch {}
-        document.body.innerHTML = '<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--w-bg,#101219);color:#e8eaed;font:14px -apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif;">Signed out. Re-open Waved to sign in again.</div>';
-      } else {
-        location.reload();
-      }
-    };
-    try {
-      const req = indexedDB.open("waved_c", 1);
-      req.onsuccess = () => {
-        try {
-          const db = req.result;
-          if (db.objectStoreNames.contains("s")) {
-            const tx = db.transaction("s", "readwrite");
-            tx.objectStore("s").delete("a");
-            tx.oncomplete = tx.onerror = finish;
-            return;
-          }
-        } catch {}
-        finish();
-      };
-      req.onerror = finish;
-    } catch {
-      finish();
+  const finish = () => {
+    if (location.href === "about:blank") {
+      try { window.close(); } catch {}
+      document.body.innerHTML = '<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--w-bg,#101219);color:#e8eaed;font:14px -apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif;">Signed out. Re-open Waved to sign in again.</div>';
+    } else {
+      location.reload();
     }
+  };
+  try {
+    const req = indexedDB.open("waved_c", 1);
+    req.onsuccess = () => {
+      try {
+        const db = req.result;
+        if (db.objectStoreNames.contains("s")) {
+          const tx = db.transaction("s", "readwrite");
+          tx.objectStore("s").delete("a");
+          tx.oncomplete = tx.onerror = finish;
+          return;
+        }
+      } catch {}
+      finish();
+    };
+    req.onerror = finish;
+  } catch {
+    finish();
+  }
+};
+let signedInUser = "";
+try { signedInUser = (localStorage.getItem("waved_username_v1") || "").trim(); } catch {}
+if (setpSignoutSub && signedInUser) {
+  setpSignoutSub.textContent = "Signed in as " + signedInUser + " — sign out and clear cached bundle";
+}
+if (setpSignout) setpSignout.addEventListener("click", doWavedSignOut);
+
+const btnSidebarProfile = $("btn-sidebar-profile");
+const sidebarProfileIco = $("sidebar-profile-ico");
+const profilePop = $("profile-popover");
+const profAva = $("prof-ava");
+const profName = $("prof-name");
+const profSub = $("prof-sub");
+const profSettings = $("prof-settings");
+const profSignout = $("prof-signout");
+if (btnSidebarProfile && sidebarProfileIco) {
+  const userSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"></path></svg>';
+  if (signedInUser) {
+    const init = signedInUser[0].toUpperCase();
+    sidebarProfileIco.textContent = init;
+    btnSidebarProfile.title = signedInUser;
+    if (profAva) profAva.textContent = init;
+    if (profName) profName.textContent = signedInUser;
+    if (profSub) profSub.textContent = "Signed in";
+  } else {
+    sidebarProfileIco.innerHTML = userSvg;
+    if (profAva) profAva.innerHTML = userSvg;
+    if (profName) profName.textContent = "Guest";
+    if (profSub) profSub.textContent = "Not signed in";
+  }
+  btnSidebarProfile.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!profilePop) return;
+    const ep = $("ext-popover"), wp = $("wisp-popover"), mp = $("music-popover");
+    if (ep) ep.hidden = true;
+    if (wp) wp.hidden = true;
+    if (mp) mp.hidden = true;
+    profilePop.hidden = !profilePop.hidden;
+  });
+  document.addEventListener("click", (e) => {
+    if (profilePop && !profilePop.hidden && !profilePop.contains(e.target) && !btnSidebarProfile.contains(e.target)) {
+      profilePop.hidden = true;
+    }
+  });
+}
+if (profSettings) {
+  profSettings.addEventListener("click", () => {
+    if (profilePop) profilePop.hidden = true;
+    openSettingsTab();
+  });
+}
+if (profSignout) {
+  profSignout.addEventListener("click", () => {
+    if (profilePop) profilePop.hidden = true;
+    doWavedSignOut();
   });
 }
 window.addEventListener("waved-wisp-change", () => {
