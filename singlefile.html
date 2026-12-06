@@ -6036,9 +6036,21 @@ function crxMatchesUrl(matches, excludes, url) {
 window.__WAVED_CRX_BRIDGE = {
   bgHandlers: new Map(),
   bgWindows: new Map(),
+  debugInfo: new Map(),
+  noteDebug(extId, key, val) {
+    let d = this.debugInfo.get(extId);
+    if (!d) { d = { bgErrs: [], popErrs: [], pings: 0, pongs: 0, bgLoaded: false, bgListeners: 0 }; this.debugInfo.set(extId, d); }
+    if (key === "bgErr") d.bgErrs.push(String(val));
+    else if (key === "popErr") d.popErrs.push(String(val));
+    else d[key] = val;
+  },
+  getDebug(extId) {
+    return this.debugInfo.get(extId) || { bgErrs: [], popErrs: [], pings: 0, pongs: 0, bgLoaded: false, bgListeners: 0 };
+  },
   registerBg(extId, handlers, win) {
     this.bgHandlers.set(extId, handlers);
     if (win) this.bgWindows.set(extId, win);
+    this.noteDebug(extId, "bgLoaded", true);
   },
   getBgWindow(extId) {
     return this.bgWindows.get(extId) || null;
@@ -6150,20 +6162,29 @@ window.__WAVED_CRX_BRIDGE = {
     if (!fromBg && tabId == null) {
       const bg = this.bgHandlers.get(extId);
       const bgWin = this.bgWindows.get(extId);
+      const dbg = this.getDebug(extId);
+      dbg.pings = (dbg.pings || 0) + 1;
       if (bg && typeof bg.onMessage === "function") {
+        dbg.bgListeners = typeof bg.listenerCount === "function" ? bg.listenerCount() : 1;
         const sender = this.makeSender(extId, senderPath, bgWin, false);
+        const wrappedFinish = (val) => {
+          if (val !== undefined) dbg.pongs = (dbg.pongs || 0) + 1;
+          finish(val);
+        };
         setTimeout(() => {
           try {
-            const ret = bg.onMessage(msg, sender, finish);
+            const ret = bg.onMessage(msg, sender, wrappedFinish);
             if (ret && typeof ret.then === "function") {
-              ret.then(finish, () => finish(undefined));
+              ret.then(wrappedFinish, () => wrappedFinish(undefined));
               return;
             }
             if (ret === true) {
-              setTimeout(() => finish(undefined), 4000);
+              setTimeout(() => wrappedFinish(undefined), 8000);
               return;
             }
-          } catch {}
+          } catch (e) {
+            this.noteDebug(extId, "bgErr", e && e.message ? e.message : String(e));
+          }
         }, 0);
         return;
       }
@@ -6262,7 +6283,7 @@ function buildCrxScriptBundle(ext, jsList, role = "content") {
     var __id=${idStr},__man=${manStr},__msgs=${msgStr},__res=${resStr},__pfx="waved_crx_st_"+__id+"_",__role=${roleStr},__pp=${pagePathStr};
     var __br=null;
     try{__br=(__role==="popup"||__role==="bg")?(window.parent&&window.parent.__WAVED_CRX_BRIDGE):null}catch{}
-    var __ev=function(){var ls=[];return{addListener:function(f){if(typeof f==="function"&&ls.indexOf(f)===-1)ls.push(f)},removeListener:function(f){ls=ls.filter(function(x){return x!==f})},hasListener:function(f){return ls.indexOf(f)!==-1},hasListeners:function(){return ls.length>0},_emit:function(){var a=arguments,ret;ls.slice().forEach(function(f){try{var r=f.apply(null,a);if(r!==undefined)ret=r}catch(e){console.warn("[Waved CRX ev]",e)}});return ret}}};
+    var __ev=function(){var ls=[];return{addListener:function(f){if(typeof f==="function"&&ls.indexOf(f)===-1)ls.push(f)},removeListener:function(f){ls=ls.filter(function(x){return x!==f})},hasListener:function(f){return ls.indexOf(f)!==-1},hasListeners:function(){return ls.length>0},_count:function(){return ls.length},_emit:function(){var a=arguments,ret;ls.slice().forEach(function(f){try{var r=f.apply(null,a);if(r!==undefined)ret=r}catch(e){console.warn("[Waved CRX ev]",e);try{if(__br)__br.noteDebug(__id,__role==="bg"?"bgErr":"popErr",e&&e.message||String(e))}catch{}}});return ret}}};
     var __onChanged=__ev(),__onMsg=__ev(),__onConn=__ev(),__onInst=__ev(),__onStart=__ev();
     var __ls=function(area){
       var p=__pfx+area+"_";
@@ -6309,7 +6330,8 @@ function buildCrxScriptBundle(ext, jsList, role = "content") {
           if(typeof prop==="string"&&/^on[A-Z]/.test(prop)){cache[prop]=__ev();return cache[prop]}
           cache[prop]=function(){
             var args=arguments,last=args.length?args[args.length-1]:null;
-            var def=prop==="getAll"||prop==="getFontList"||prop==="query"?[]:(prop==="contains"||prop==="request"?true:undefined);
+            var isList=/^(getAll|getFontList|query|getScripts|getDynamicRules|getSessionRules|getEnabledRulesets|getAvailableRulesets|getMatchedRules|getRegisteredContentScripts|getContexts)$/i.test(String(prop));
+            var def=isList?[]:(prop==="contains"||prop==="request"?true:(prop==="isRegexSupported"?{isSupported:true}:undefined));
             if(typeof last==="function"){setTimeout(function(){try{last(def)}catch{}},0)}
             return Promise.resolve(def);
           };
@@ -6437,11 +6459,29 @@ function buildCrxScriptBundle(ext, jsList, role = "content") {
       },
       commands:{getAll:function(cb){if(typeof cb==="function")cb([]);return Promise.resolve([])},onCommand:__ev()},
       fontSettings:{getFontList:function(cb){var f=[{fontId:"system-ui",displayName:"System UI"},{fontId:"Arial",displayName:"Arial"},{fontId:"Georgia",displayName:"Georgia"},{fontId:"monospace",displayName:"Monospace"}];if(typeof cb==="function")cb(f);return Promise.resolve(f)}},
-      management:{getSelf:function(cb){var s={id:__id,name:__man.name||__id,version:__man.version||"1.0",enabled:true,installType:"normal"};if(typeof cb==="function")cb(s);return Promise.resolve(s)}}
+      management:{getSelf:function(cb){var s={id:__id,name:__man.name||__id,version:__man.version||"1.0",enabled:true,installType:"normal"};if(typeof cb==="function")cb(s);return Promise.resolve(s)}},
+      declarativeNetRequest:{
+        getDynamicRules:function(cb){if(typeof cb==="function")cb([]);return Promise.resolve([])},
+        getSessionRules:function(cb){if(typeof cb==="function")cb([]);return Promise.resolve([])},
+        getEnabledRulesets:function(cb){if(typeof cb==="function")cb([]);return Promise.resolve([])},
+        updateDynamicRules:function(o,cb){if(typeof cb==="function")cb();return Promise.resolve()},
+        updateSessionRules:function(o,cb){if(typeof cb==="function")cb();return Promise.resolve()},
+        updateEnabledRulesets:function(o,cb){if(typeof cb==="function")cb();return Promise.resolve()},
+        isRegexSupported:function(o,cb){var r={isSupported:true};if(typeof cb==="function")cb(r);return Promise.resolve(r)},
+        onRuleMatchedDebug:__ev()
+      },
+      userScripts:{
+        getScripts:function(f,cb){var fn=typeof f==="function"?f:cb;if(typeof fn==="function")fn([]);return Promise.resolve([])},
+        register:function(s,cb){if(typeof cb==="function")cb();return Promise.resolve()},
+        unregister:function(f,cb){var fn=typeof f==="function"?f:cb;if(typeof fn==="function")fn();return Promise.resolve()},
+        update:function(s,cb){if(typeof cb==="function")cb();return Promise.resolve()},
+        configureWorld:function(p,cb){if(typeof cb==="function")cb();return Promise.resolve()},
+        resetWorldConfiguration:function(id,cb){var fn=typeof id==="function"?id:cb;if(typeof fn==="function")fn();return Promise.resolve()}
+      }
     };
     __raw.action=__stubNs();
     __raw.browserAction=__raw.action;
-    __raw.extension={getURL:__raw.runtime.getURL,getBackgroundPage:__raw.runtime.getBackgroundPage};
+    __raw.extension={getURL:__raw.runtime.getURL,getBackgroundPage:__raw.runtime.getBackgroundPage,inIncognitoContext:false};
     var __ch=new Proxy(__raw,{
       get:function(t,prop){
         if(prop in t)return t[prop];
@@ -6451,10 +6491,13 @@ function buildCrxScriptBundle(ext, jsList, role = "content") {
       }
     });
     if(__role==="bg"&&__br){
+      window.addEventListener("error",function(e){try{__br.noteDebug(__id,"bgErr",e.message||"bg error")}catch{}});
+      window.addEventListener("unhandledrejection",function(e){try{__br.noteDebug(__id,"bgErr",String(e.reason&&e.reason.message||e.reason||"bg rej"))}catch{}});
       __br.registerBg(__id,{
         onMessage:function(msg,sender,sendResp){return __onMsg._emit(msg,sender,sendResp)},
         onConnect:function(port){__onConn._emit(port)},
         onStorage:function(changes,area){__onChanged._emit(changes,area)},
+        listenerCount:function(){return __onMsg._count()},
         fireLifecycle:function(){try{__onInst._emit({reason:"install"});__onStart._emit()}catch{}}
       },window);
       try{
@@ -7371,7 +7414,7 @@ function inlineCrxDocument(ext, rawHtml, baseDir, role, pagePath = "", pageSuffi
   const baseCss = role === "popup" ? "<style>html,body{margin:0;min-width:280px;min-height:180px;font-family:system-ui,-apple-system,sans-serif;}</style>" : "";
   const shimScript = "<script>" + buildCrxScriptBundle(ext, [], role).replace(/<\/script>/gi, "<\\/script>") + "<\/script>";
   const watchdog = role === "popup"
-    ? `<script>(function(){var errs=[];window.addEventListener("error",function(e){errs.push(e.message||"Script error")});window.addEventListener("unhandledrejection",function(e){errs.push(String(e.reason&&e.reason.message||e.reason||"Async error"))});setTimeout(function(){try{var b=document.body;if(!b)return;var txt=(b.innerText||"").trim();var hasUi=b.querySelector("button,input,select,a,canvas,textarea,table,ul,li");if(!txt&&!hasUi){b.style.cssText="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:#12141a;color:#e8eaed;font:13px/1.5 system-ui,sans-serif;text-align:center;";b.innerHTML='<div style="max-width:300px;display:flex;flex-direction:column;gap:8px;align-items:center;"><div style="font-weight:600;font-size:14px;">Extension popup unavailable in web sandbox</div><div style="color:#9aa0a6;font-size:12px;">'+(errs.length?errs[0].replace(/</g,"&lt;"):"This extension requires Chrome-only background/userScripts APIs. Content scripts still run on proxied pages.")+'</div></div>'}}catch{}},5000);})();<\/script>`
+    ? `<script>(function(){var errs=[];window.addEventListener("error",function(e){errs.push(e.message||"Script error");try{window.parent.__WAVED_CRX_BRIDGE.noteDebug(${idJ},"popErr",e.message||"Script error")}catch{}});window.addEventListener("unhandledrejection",function(e){var m=String(e.reason&&e.reason.message||e.reason||"Async error");errs.push(m);try{window.parent.__WAVED_CRX_BRIDGE.noteDebug(${idJ},"popErr",m)}catch{}});setTimeout(function(){try{var b=document.body;if(!b)return;var txt=(b.innerText||"").trim();var hasUi=b.querySelector("button,input,select,a,canvas,textarea,table,ul,li");if(!txt&&!hasUi){var dbg={};try{dbg=window.parent.__WAVED_CRX_BRIDGE.getDebug(${idJ})}catch{}var diag="bg:"+(dbg.bgLoaded?"ok":"no")+" ls:"+(dbg.bgListeners||0)+" ping:"+(dbg.pings||0)+" pong:"+(dbg.pongs||0)+(dbg.bgErrs&&dbg.bgErrs.length?" | bgErr: "+dbg.bgErrs[0]:"")+(errs.length?" | popErr: "+errs[0]:"");b.style.cssText="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:#12141a;color:#e8eaed;font:13px/1.5 system-ui,sans-serif;text-align:center;";b.innerHTML='<div style="max-width:320px;display:flex;flex-direction:column;gap:8px;align-items:center;"><div style="font-weight:600;font-size:14px;">Extension popup could not finish loading</div><div style="color:#9aa0a6;font-size:11.5px;font-family:monospace;word-break:break-word;">'+diag.replace(/</g,"&lt;")+'</div></div>'}}catch{}},11500);})();<\/script>`
     : "";
   const injectHead = baseCss + fetchAndImportPatch + shimScript + watchdog;
   return /<head[^>]*>/i.test(raw)
