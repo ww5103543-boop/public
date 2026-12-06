@@ -7684,9 +7684,44 @@ function inlineCrxDocument(ext, rawHtml, baseDir, role, pagePath = "", pageSuffi
       }
     };
     var __of=window.fetch;
+    function __wispFetch(u,o){
+      var ws=window.parent&&window.parent.__wavedStandalone;
+      if(!ws||typeof ws.wispRequest!=="function")return __of.call(window,u,o);
+      var opts={lane:"bulk",timeoutMs:30000};
+      if(o&&o.method)opts.method=String(o.method).toUpperCase();
+      if(o&&o.headers){
+        var h={};
+        try{
+          if(o.headers instanceof Headers)o.headers.forEach(function(v,k){h[k]=v});
+          else if(Array.isArray(o.headers))o.headers.forEach(function(p){if(p&&p.length>=2)h[p[0]]=p[1]});
+          else Object.keys(o.headers).forEach(function(k){h[k]=o.headers[k]});
+        }catch{}
+        opts.headers=h;
+      }
+      if(o&&o.body!==undefined&&o.body!==null)opts.body=o.body;
+      return ws.wispRequest(u,opts).then(function(res){
+        var st=(res&&typeof res.status==="number"&&res.status>=200&&res.status<=599)?res.status:200;
+        var rh=new Headers();
+        try{
+          var srcH=res&&res.headers;
+          if(srcH&&typeof srcH==="object"){
+            Object.keys(srcH).forEach(function(k){
+              var v=srcH[k];
+              if(Array.isArray(v))v.forEach(function(x){try{rh.append(k,String(x))}catch{}});
+              else if(v!==undefined&&v!==null)try{rh.set(k,String(v))}catch{}
+            });
+          }
+        }catch{}
+        var body=(st===204||st===304)?null:(res&&res.bodyBytes?res.bodyBytes:new Uint8Array(0));
+        var resp=new Response(body,{status:st,headers:rh});
+        try{Object.defineProperty(resp,"url",{value:(res&&res.finalUrl)||u,configurable:true})}catch{}
+        return resp;
+      });
+    }
     window.fetch=function(r,o){
       try{
         var s=typeof r==="string"?r:(r&&r.url)||"";
+        if(s&&/^https?:/i.test(s))return __wispFetch(s,o);
         if(s&&!/^https?:/i.test(s)){
           var k=__norm(s);
           if(k&&k in __tx)return Promise.resolve(new Response(__tx[k],{status:200,headers:{"Content-Type":k.endsWith(".json")?"application/json":"text/plain"}}));
@@ -7695,13 +7730,23 @@ function inlineCrxDocument(ext, rawHtml, baseDir, role, pagePath = "", pageSuffi
       }catch{}
       return __of.call(window,r,o);
     };
-    var __xo=XMLHttpRequest.prototype.open,__xs=XMLHttpRequest.prototype.send;
+    var __xo=XMLHttpRequest.prototype.open,__xs=XMLHttpRequest.prototype.send,__xh=XMLHttpRequest.prototype.setRequestHeader;
     XMLHttpRequest.prototype.open=function(m,u){
-      this.__wCrxKey=!/^https?:/i.test(String(u||""))?__norm(u):"";
-      if(this.__wCrxKey)return;
+      var su=String(u||"");
+      this.__wCrxMethod=String(m||"GET").toUpperCase();
+      this.__wCrxHeaders={};
+      this.__wCrxUrl=/^https?:/i.test(su)?su:"";
+      this.__wCrxKey=!this.__wCrxUrl?__norm(su):"";
+      if(this.__wCrxKey||this.__wCrxUrl)return;
       return __xo.apply(this,arguments);
     };
-    XMLHttpRequest.prototype.send=function(){
+    XMLHttpRequest.prototype.setRequestHeader=function(k,v){
+      if(this.__wCrxUrl){this.__wCrxHeaders=this.__wCrxHeaders||{};this.__wCrxHeaders[String(k)]=String(v);return}
+      if(this.__wCrxKey)return;
+      return __xh.apply(this,arguments);
+    };
+    XMLHttpRequest.prototype.send=function(body){
+      var selfX=this;
       if(this.__wCrxKey){
         var txt=__tx[this.__wCrxKey]||"";
         try{
@@ -7710,12 +7755,64 @@ function inlineCrxDocument(ext, rawHtml, baseDir, role, pagePath = "", pageSuffi
           Object.defineProperty(this,"responseText",{value:txt,configurable:true});
           Object.defineProperty(this,"response",{value:txt,configurable:true});
         }catch{}
-        var selfX=this;
-        setTimeout(function(){try{if(selfX.onreadystatechange)selfX.onreadystatechange();if(selfX.onload)selfX.onload()}catch{}},0);
+        setTimeout(function(){try{if(selfX.onreadystatechange)selfX.onreadystatechange();if(selfX.onload)selfX.onload();selfX.dispatchEvent(new Event("load"));selfX.dispatchEvent(new Event("loadend"))}catch{}},0);
         return;
+      }
+      if(this.__wCrxUrl){
+        var ws=window.parent&&window.parent.__wavedStandalone;
+        if(ws&&typeof ws.wispRequest==="function"){
+          ws.wispRequest(this.__wCrxUrl,{method:this.__wCrxMethod||"GET",headers:this.__wCrxHeaders||{},body:body||undefined,lane:"bulk",timeoutMs:30000}).then(function(res){
+            var bytes=(res&&res.bodyBytes)?res.bodyBytes:new Uint8Array(0);
+            var txt=new TextDecoder("utf-8").decode(bytes);
+            var st=(res&&typeof res.status==="number")?res.status:200;
+            var hdrs=(res&&res.headers)||{};
+            var respVal=txt;
+            if(selfX.responseType==="arraybuffer")respVal=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
+            else if(selfX.responseType==="blob")respVal=new Blob([bytes]);
+            else if(selfX.responseType==="json"){try{respVal=JSON.parse(txt)}catch{respVal=null}}
+            try{
+              Object.defineProperty(selfX,"status",{value:st,configurable:true});
+              Object.defineProperty(selfX,"statusText",{value:st>=200&&st<300?"OK":"",configurable:true});
+              Object.defineProperty(selfX,"readyState",{value:4,configurable:true});
+              Object.defineProperty(selfX,"responseURL",{value:(res&&res.finalUrl)||selfX.__wCrxUrl,configurable:true});
+              Object.defineProperty(selfX,"responseText",{value:txt,configurable:true});
+              Object.defineProperty(selfX,"response",{value:respVal,configurable:true});
+              selfX.getAllResponseHeaders=function(){return Object.keys(hdrs).map(function(k){return k+": "+(Array.isArray(hdrs[k])?hdrs[k].join(", "):hdrs[k])}).join("\\r\\n")};
+              selfX.getResponseHeader=function(k){var lk=String(k||"").toLowerCase();for(var h in hdrs){if(h.toLowerCase()===lk)return Array.isArray(hdrs[h])?hdrs[h].join(", "):String(hdrs[h])}return null};
+            }catch{}
+            try{if(selfX.onreadystatechange)selfX.onreadystatechange();selfX.dispatchEvent(new Event("readystatechange"));if(selfX.onload)selfX.onload();selfX.dispatchEvent(new Event("load"));if(selfX.onloadend)selfX.onloadend();selfX.dispatchEvent(new Event("loadend"))}catch{}
+          }).catch(function(){
+            try{Object.defineProperty(selfX,"status",{value:0,configurable:true});Object.defineProperty(selfX,"readyState",{value:4,configurable:true})}catch{}
+            try{if(selfX.onreadystatechange)selfX.onreadystatechange();if(selfX.onerror)selfX.onerror(new Event("error"));selfX.dispatchEvent(new Event("error"));if(selfX.onloadend)selfX.onloadend();selfX.dispatchEvent(new Event("loadend"))}catch{}
+          });
+          return;
+        }
+        return __xo.call(this,this.__wCrxMethod||"GET",this.__wCrxUrl),__xs.apply(this,arguments);
       }
       return __xs.apply(this,arguments);
     };
+    window.open=function(u){
+      try{
+        var su=String(u||"").trim();
+        if(su&&window.parent&&window.parent.__WAVED_CRX_BRIDGE){
+          window.parent.__WAVED_CRX_BRIDGE.openTab(su);
+          return null;
+        }
+      }catch{}
+      return null;
+    };
+    document.addEventListener("click",function(e){
+      try{
+        var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;
+        if(!a)return;
+        var h=a.getAttribute("href")||"";
+        if(/^https?:/i.test(h)||/^chrome-extension:/i.test(h)){
+          e.preventDefault();
+          e.stopPropagation();
+          if(window.parent&&window.parent.__WAVED_CRX_BRIDGE)window.parent.__WAVED_CRX_BRIDGE.openTab(h);
+        }
+      }catch{}
+    },true);
     var __oa=Node.prototype.appendChild;
     Node.prototype.appendChild=function(el){
       try{
