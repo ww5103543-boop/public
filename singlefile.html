@@ -10364,11 +10364,10 @@ renderNewTabShortcuts();
       const targetBass = av && av.active ? av.bass : 0;
       const targetMid = av && av.active ? av.mid : 0;
       const targetHigh = av && av.active ? av.high : 0;
-      smBass += (targetBass - smBass) * (targetBass > smBass ? 0.34 : 0.14);
-      smMid += (targetMid - smMid) * (targetMid > smMid ? 0.30 : 0.14);
-      smHigh += (targetHigh - smHigh) * (targetHigh > smHigh ? 0.28 : 0.14);
-      phaseTime += dt * (1 + smBass * 1.9 + smMid * 0.9);
-      const bins = av && av.active ? av.bins : null;
+      smBass += (targetBass - smBass) * (targetBass > smBass ? 0.18 : 0.08);
+      smMid += (targetMid - smMid) * (targetMid > smMid ? 0.16 : 0.08);
+      smHigh += (targetHigh - smHigh) * (targetHigh > smHigh ? 0.15 : 0.08);
+      phaseTime += dt * (1 + smBass * 1.45 + smMid * 0.65);
       const cs = getComputedStyle(document.documentElement);
       const bg = hexToRgb(cs.getPropertyValue("--w-bg"), [16, 18, 25]);
       const surf = hexToRgb(cs.getPropertyValue("--w-surf"), [24, 28, 39]);
@@ -10400,59 +10399,67 @@ renderNewTabShortcuts();
           st.peak = 0.45 + Math.random() * 0.5;
         }
         st.prev = wave;
-        const a = Math.min(1, Math.pow(wave, 2.2) * st.peak + smHigh * 0.18);
+        const a = Math.min(1, Math.pow(wave, 2.2) * st.peak + smHigh * 0.16);
         if (a < 0.01) continue;
         ctx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(st.x * w, st.y * h, st.r * (1 + smHigh * 0.25), 0, Math.PI * 2);
+        ctx.arc(st.x * w, st.y * h, st.r * (1 + smHigh * 0.2), 0, Math.PI * 2);
         ctx.fill();
       }
 
       const layers = [
-        { y: 0.74, amp: 22, freq: 0.0026, speed: 0.34, alpha: 0.14, stroke: 0.24, react: 56 },
-        { y: 0.80, amp: 28, freq: 0.0033, speed: -0.44, alpha: 0.18, stroke: 0.28, react: 48 },
-        { y: 0.86, amp: 20, freq: 0.0041, speed: 0.52, alpha: 0.24, stroke: 0.32, react: 38 },
-        { y: 0.92, amp: 14, freq: 0.0052, speed: -0.60, alpha: 0.34, stroke: 0.38, react: 28 }
+        { y: 0.74, amp: 22, freq: 0.0025, speed: 0.34, alpha: 0.14, stroke: 0.24, react: 52 },
+        { y: 0.80, amp: 28, freq: 0.0031, speed: -0.42, alpha: 0.18, stroke: 0.28, react: 44 },
+        { y: 0.86, amp: 20, freq: 0.0038, speed: 0.50, alpha: 0.24, stroke: 0.32, react: 36 },
+        { y: 0.92, amp: 14, freq: 0.0046, speed: -0.56, alpha: 0.34, stroke: 0.38, react: 26 }
       ];
+      const traceSmooth = (pts) => {
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const mx = (pts[i][0] + pts[i + 1][0]) * 0.5;
+          const my = (pts[i][1] + pts[i + 1][1]) * 0.5;
+          ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+        }
+        const last = pts[pts.length - 1];
+        ctx.lineTo(last[0], last[1]);
+      };
       for (let li = 0; li < layers.length; li++) {
         const L = layers[li];
         const energy = li === 0 ? smBass : (li === 1 ? (smBass * 0.65 + smMid * 0.35) : (li === 2 ? smMid : (smMid * 0.5 + smHigh * 0.5)));
         const dynAmp = L.amp + energy * L.react;
-        const baseY = h * L.y - energy * (18 - li * 3);
-        const step = 18;
+        const baseY = h * L.y - energy * (22 - li * 4);
+        const step = Math.max(24, Math.floor(w / 48));
         const pts = [];
         for (let x = 0; x <= w + step; x += step) {
-          let spec = 0;
-          if (bins && bins.length) {
-            const nx = Math.min(1, Math.max(0, x / Math.max(1, w)));
-            const sym = 1 - Math.abs(nx * 2 - 1);
-            const bIdx = Math.min(bins.length - 1, Math.floor((nx * 0.65 + li * 0.08) * Math.min(40, bins.length)));
-            spec = ((bins[bIdx] || 0) / 255) * (16 + sym * 22) * (1 - li * 0.16);
-          }
+          const nx = Math.min(1, Math.max(0, x / Math.max(1, w)));
+          const env = 0.65 + 0.35 * Math.sin(nx * Math.PI);
           const y = baseY
-            + Math.sin(x * L.freq + phaseTime * L.speed + li * 1.4) * dynAmp
-            + Math.cos(x * L.freq * 0.55 - phaseTime * L.speed * 0.7 + li) * (dynAmp * 0.45)
-            - spec;
+            + Math.sin(x * L.freq + phaseTime * L.speed + li * 1.4) * dynAmp * env
+            + Math.cos(x * L.freq * 0.55 - phaseTime * L.speed * 0.72 + li) * (dynAmp * 0.44)
+            + Math.sin(x * L.freq * 1.45 + phaseTime * (L.speed * 1.3) + li * 2.1) * (smMid * 12 * env);
           pts.push([x, y]);
         }
         ctx.beginPath();
         ctx.moveTo(0, h);
-        for (let i = 0; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.lineTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const mx = (pts[i][0] + pts[i + 1][0]) * 0.5;
+          const my = (pts[i][1] + pts[i + 1][1]) * 0.5;
+          ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+        }
+        ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
         ctx.lineTo(w, h);
         ctx.closePath();
-        const wg = ctx.createLinearGradient(0, baseY - dynAmp - 24, 0, h);
-        wg.addColorStop(0, `rgba(${acc[0]},${acc[1]},${acc[2]},${Math.min(0.65, L.alpha + energy * 0.16).toFixed(3)})`);
+        const wg = ctx.createLinearGradient(0, baseY - dynAmp - 16, 0, h);
+        wg.addColorStop(0, `rgba(${acc[0]},${acc[1]},${acc[2]},${Math.min(0.62, L.alpha + energy * 0.16).toFixed(3)})`);
         wg.addColorStop(1, `rgba(${bg[0]},${bg[1]},${bg[2]},0.92)`);
         ctx.fillStyle = wg;
         ctx.fill();
 
         ctx.beginPath();
-        for (let i = 0; i < pts.length; i++) {
-          if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]);
-          else ctx.lineTo(pts[i][0], pts[i][1]);
-        }
-        ctx.strokeStyle = `rgba(${acc[0]},${acc[1]},${acc[2]},${Math.min(0.85, L.stroke + energy * 0.32).toFixed(3)})`;
-        ctx.lineWidth = 1.2 + energy * 0.9;
+        traceSmooth(pts);
+        ctx.strokeStyle = `rgba(${acc[0]},${acc[1]},${acc[2]},${Math.min(0.82, L.stroke + energy * 0.30).toFixed(3)})`;
+        ctx.lineWidth = 1.2 + energy * 0.8;
         ctx.stroke();
       }
     };
