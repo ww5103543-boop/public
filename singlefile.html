@@ -840,33 +840,6 @@ body {
   opacity: 0.88;
 }
 
-.legal-block {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
-  border-radius: 10px;
-  background: var(--w-surf);
-  border: 1px solid var(--w-bd);
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--w-mut);
-}
-
-.legal-block h3 {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--w-tx);
-  margin-bottom: 2px;
-}
-
-.legal-block h4 {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--w-tx);
-  margin-top: 4px;
-}
-
 .tab-list {
   flex: 1;
   width: 100%;
@@ -4592,7 +4565,6 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                   <button type="button" class="setp-tab" data-stab="proxy">Proxy</button>
                   <button type="button" class="setp-tab" data-stab="experimental">Experimental</button>
                   <button type="button" class="setp-tab" data-stab="data">Data</button>
-                  <button type="button" class="setp-tab" data-stab="legal">Legal</button>
                   <button type="button" class="setp-tab" data-stab="version">Version</button>
                 </div>
               </div>
@@ -4807,27 +4779,6 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                     <span id="setp-signout-sub" class="settings-row-sub">Sign out of your account and clear cached bundle</span>
                   </div>
                   <button type="button" id="setp-signout" class="extp-btn" style="color:#f28b82;border-color:rgba(242,139,130,.35);">Sign Out</button>
-                </div>
-              </div>
-
-              <div id="setp-pane-legal" class="setp-section" hidden>
-                <div class="legal-block">
-                  <h3>Terms &amp; Conditions</h3>
-                  <div><h4>1. Acceptance of Terms</h4>By creating an account or accessing Waved, you agree to be bound by these Terms &amp; Conditions and our Privacy Policy.</div>
-                  <div><h4>2. Account Eligibility &amp; Admin Approval</h4>Accounts require administrator approval before activation. Sharing accounts, impersonating others, or bypassing approval is prohibited.</div>
-                  <div><h4>3. Acceptable Use</h4>You agree not to use Waved for illegal activity, harassment, denial-of-service attacks, automated scraping, or attempts to disrupt our servers or relay infrastructure.</div>
-                  <div><h4>4. Service Availability &amp; Third-Party Sites</h4>Waved is provided "as is" without warranties. We do not control or endorse third-party websites, games, music sources, or extensions accessed through Waved.</div>
-                  <div><h4>5. Security &amp; Anti-Abuse</h4>Automated login/registration requests, brute-force attempts, token theft, and ban evasion are prohibited and may result in permanent termination.</div>
-                  <div><h4>6. Enforcement &amp; Device Restrictions</h4>Administrators may kick, suspend, or permanently ban accounts and associated device identifiers or browser fingerprints at their sole discretion.</div>
-                  <div><h4>7. Activity Logging, Diagnostics &amp; Administration</h4>By using Waved, you consent to Waved logging account activity (visited website URLs, page titles, online status, and proxy error diagnostics), storing device identifiers and browser fingerprints for security and moderation, allowing administrators to review activity logs and send system messages, and optionally syncing browser cookies to your account.</div>
-                </div>
-                <div class="legal-block">
-                  <h3>Privacy Policy</h3>
-                  <div><h4>1. Account Information</h4>We store your chosen username, a salted cryptographic SHA-256 hash of your password (never plaintext), account creation time, login count, and approval/ban status.</div>
-                  <div><h4>2. Local Storage &amp; Cloud Cookie Sync</h4>Waved uses browser localStorage, cookies, and IndexedDB to cache the app and remember your preferences. When "Save Cookies to Account" is enabled in Profile Settings, proxied site cookies are synced to your account so you can restore them across sessions.</div>
-                  <div><h4>3. Security &amp; Sessions</h4>Sessions use rotating, device-bound tokens that expire after 7 days of inactivity, protected by challenge proofs and rate limiting.</div>
-                  <div><h4>4. Proxy Error Diagnostics</h4>When a proxied page fails to load, Waved logs the failing URL, error message, relay endpoint, and timestamp to help administrators fix broken sites.</div>
-                  <div><h4>5. Activity Tracking, Device Identifiers &amp; Admin Access</h4>Waved collects and stores: (a) a persistent device ID and lightweight browser fingerprint hash to bind sessions and enforce device bans; (b) browsing activity within Waved (visited URLs, timestamps, and live current-page status) accessible to administrators; and (c) delivery of admin messages and moderation actions during active sessions.</div>
                 </div>
               </div>
 
@@ -9707,7 +9658,7 @@ function renderWavedThemeGrid() {
 
 applyWavedTheme(activeWavedTheme);
 
-const SETP_TAB_ORDER = ["cloaking", "proxy", "experimental", "data", "legal", "version"];
+const SETP_TAB_ORDER = ["cloaking", "proxy", "experimental", "data", "version"];
 let activeSettingsTab = "cloaking";
 
 function updateSettingsTabSlider() {
