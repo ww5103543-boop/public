@@ -4,59 +4,79 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="preconnect" href="https://token.idont.study" crossorigin />
+<link rel="icon" href="https://minecraft.wiki/images/Debug_Stick.gif?c7249" />
 <title>Waved</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-html,body{height:100%;background:#080a0f;color:#f8fafc;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center}
-#bar{position:fixed;top:0;left:0;right:0;height:2.5px;overflow:hidden;background:rgba(255,255,255,.06)}
-#bar::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:40%;background:#8ab4f8;animation:slide 1.05s cubic-bezier(.4,0,.2,1) infinite}
-@keyframes slide{0%{left:-40%}100%{left:100%}}
-#spin{width:30px;height:30px;border-radius:50%;border:2.5px solid rgba(255,255,255,.14);border-top-color:#8ab4f8;animation:rot .72s linear infinite}
+html,body{height:100%;background:#090b10;color:#f1f5f9;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+body{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(138,180,248,.1),transparent 65%),#090b10}
+.stage{display:flex;flex-direction:column;align-items:center;gap:18px;width:min(360px,calc(100vw - 32px));transition:opacity .24s ease,transform .24s ease}
+.stage.out{opacity:0;transform:scale(.97);pointer-events:none}
+.ico-box{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);box-shadow:0 12px 32px rgba(0,0,0,.45);display:grid;place-items:center;animation:flt 3.2s ease-in-out infinite}
+.ico-box img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated;display:block}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.brand{font-size:20px;font-weight:600;letter-spacing:-.025em;color:#f8fafc}
+.bar-track{width:210px;height:4px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden;position:relative}
+.bar-fill{height:100%;width:16%;border-radius:999px;background:#8ab4f8;transition:width .32s cubic-bezier(.16,1,.3,1)}
+.card{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 20px 20px;border-radius:20px;background:rgba(20,23,32,.78);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.sub{font-size:13px;color:#94a3b8;margin-top:-6px}
+.pill{width:100%;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 15px;border-radius:14px;background:rgba(10,12,18,.75);border:1px solid rgba(255,255,255,.11);transition:border-color .16s,box-shadow .16s}
+.pill:focus-within{border-color:#8ab4f8;box-shadow:0 0 0 1px #8ab4f8}
+input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#f8fafc;font:14.5px inherit;height:36px}
+input::placeholder{color:rgba(148,163,184,.58)}
+button{width:36px;height:36px;border-radius:10px;border:0;background:#f8fafc;color:#090b10;display:grid;place-items:center;cursor:pointer;flex:none;transition:opacity .15s,transform .15s}
+button:hover:not(:disabled){opacity:.9}
+button:active:not(:disabled){transform:scale(.96)}
+button:disabled{opacity:.45;cursor:default}
+.bspin{width:15px;height:15px;border-radius:50%;border:2px solid rgba(9,11,16,.22);border-top-color:#090b10;animation:rot .7s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
-.wrap{width:min(380px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:12px}
-.pill{width:100%;display:flex;align-items:center;gap:8px;padding:7px 8px 7px 18px;border-radius:999px;background:rgba(18,22,34,.56);backdrop-filter:blur(32px) saturate(200%);-webkit-backdrop-filter:blur(32px) saturate(200%);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 1.5px rgba(255,255,255,.32),0 20px 48px rgba(0,0,0,.6);transition:border-color .16s}
-.pill:focus-within{border-color:rgba(138,180,248,.75)}
-input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#f8fafc;font:15px inherit}
-input::placeholder{color:rgba(248,250,252,.42)}
-button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);color:#f8fafc;display:grid;place-items:center;cursor:pointer;transition:background .15s,opacity .15s}
-button:hover:not(:disabled){background:rgba(138,180,248,.32);border-color:rgba(147,197,253,.55)}
-button:disabled{opacity:.55;cursor:default}
-.bspin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;animation:rot .7s linear infinite}
-#m{min-height:1.1em;font-size:12.5px;color:#fca5a5}
+#m{min-height:1.1em;font-size:12.5px;color:#f28b82;text-align:center}
 </style>
 </head>
 <body>
-<div id="bar" hidden></div>
-<div id="spin" hidden></div>
-<form id="f" class="wrap" autocomplete="off" hidden>
-  <div class="pill">
-    <input id="k" type="text" placeholder="Enter key" spellcheck="false" required />
-    <button id="b" type="submit" aria-label="Unlock"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+<div id="loader" class="stage">
+  <div class="ico-box"><img src="https://minecraft.wiki/images/Debug_Stick.gif?c7249" alt="Waved" /></div>
+  <div class="brand">Waved</div>
+  <div class="bar-track"><div id="bar" class="bar-fill"></div></div>
+</div>
+<form id="f" class="stage" autocomplete="off" hidden>
+  <div class="card">
+    <div class="ico-box"><img src="https://minecraft.wiki/images/Debug_Stick.gif?c7249" alt="Waved" /></div>
+    <div class="brand">Waved</div>
+    <div class="sub">Enter your access key to continue</div>
+    <div class="pill">
+      <input id="k" type="text" placeholder="Access key" spellcheck="false" required />
+      <button id="b" type="submit" aria-label="Unlock"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    </div>
+    <div id="m"></div>
   </div>
-  <div id="m"></div>
 </form>
 <script>
-(()=>{const A="https://token.idont.study/unlock",K="waved_access_key_v1",D="waved_device_id_v1",f=document.getElementById("f"),k=document.getElementById("k"),b=document.getElementById("b"),m=document.getElementById("m"),bar=document.getElementById("bar"),spin=document.getElementById("spin"),ico=b.innerHTML;
+(()=>{const A="https://token.idont.study/unlock",K="waved_access_key_v1",D="waved_device_id_v1",loader=document.getElementById("loader"),bar=document.getElementById("bar"),f=document.getElementById("f"),k=document.getElementById("k"),b=document.getElementById("b"),m=document.getElementById("m"),ico=b.innerHTML;
+const setP=p=>{bar.style.width=Math.max(8,Math.min(100,p))+"%"};
 const did=()=>{try{let d=localStorage.getItem(D);if(d&&d.length>=16)return d;const u=new Uint8Array(16);crypto.getRandomValues(u);d=[...u].map(x=>x.toString(16).padStart(2,"0")).join("");localStorage.setItem(D,d);return d}catch{return"d_"+Math.random().toString(36).slice(2)+Date.now()}};
 const db=()=>new Promise((res,rej)=>{try{const r=indexedDB.open("waved_c",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>res(r.result);r.onerror=()=>rej()}catch{rej()}});
 const getC=()=>db().then(d=>new Promise(res=>{const r=d.transaction("s").objectStore("s").get("a");r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)})).catch(()=>null);
 const setC=v=>db().then(d=>new Promise(res=>{const t=d.transaction("s","readwrite");t.objectStore("s").put(v,"a");t.oncomplete=t.onerror=()=>res()})).catch(()=>{});
 const delC=()=>db().then(d=>new Promise(res=>{const t=d.transaction("s","readwrite");t.objectStore("s").delete("a");t.oncomplete=t.onerror=()=>res()})).catch(()=>{});
-const boot=h=>{document.open();document.write(h);document.close()};
-const showLogin=err=>{bar.hidden=spin.hidden=true;f.hidden=false;b.disabled=k.disabled=false;b.innerHTML=ico;m.textContent=err||"";k.focus()};
-const run=async(v,s)=>{v=String(v||"").trim();if(!v)return;bar.hidden=false;m.textContent="";
-if(s){f.hidden=true;spin.hidden=false}else{b.disabled=k.disabled=true;b.innerHTML='<span class="bspin"></span>'}
+const boot=h=>{setP(100);setTimeout(()=>{document.open();document.write(h);document.close()},140)};
+const showLogin=err=>{setP(100);loader.classList.add("out");setTimeout(()=>{loader.hidden=true;f.hidden=false;b.disabled=k.disabled=false;b.innerHTML=ico;m.textContent=err||"";k.focus()},200)};
+const run=async(v,s)=>{v=String(v||"").trim();if(!v)return;m.textContent="";
+if(s){loader.hidden=false;loader.classList.remove("out");f.hidden=true;setP(38)}else{b.disabled=k.disabled=true;b.innerHTML='<span class="bspin"></span>'}
 try{const c=await getC(),p=new URLSearchParams({key:v,deviceId:did()});if(c&&c.e&&c.h)p.set("etag",c.e);
+if(s)setP(65);
 const r=await fetch(A,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:p});
 if(r.status===204&&c&&c.h){try{localStorage.setItem(K,v)}catch{}return boot(c.h)}
 if(!r.ok){let t=r.status>=500?"Server restarting, retry in a moment":"Invalid key";try{t=(await r.json()).error||t}catch{}if(s&&(r.status===401||r.status===403)){try{localStorage.removeItem(K)}catch{}delC()}return showLogin(t)}
+if(s)setP(86);
 const h=await r.text(),e=r.headers.get("etag")||"";try{localStorage.setItem(K,v)}catch{}if(e)await setC({h,e});boot(h)}
 catch{showLogin("Server unreachable")}};
 f.onsubmit=e=>{e.preventDefault();run(k.value,false)};
 const cl=new URLSearchParams(location.search).get("claim");
-if(cl){bar.hidden=spin.hidden=false;fetch("https://token.idont.study/claim",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({code:cl})}).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{try{history.replaceState(null,"",location.pathname)}catch{}if(ok&&d.key){k.value=d.key;return run(d.key,true)}showLogin(d.error||"Invalid claim link")}).catch(()=>showLogin("Server unreachable"));return}
-try{const s=localStorage.getItem(K);if(s){k.value=s;return void run(s,true)}}catch{}showLogin("")})();
+if(cl){setP(32);fetch("https://token.idont.study/claim",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({code:cl})}).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{try{history.replaceState(null,"",location.pathname)}catch{}if(ok&&d.key){k.value=d.key;return run(d.key,true)}showLogin(d.error||"Invalid claim link")}).catch(()=>showLogin("Server unreachable"));return}
+let s="";try{s=localStorage.getItem(K)||""}catch{}
+if(s){k.value=s;run(s,true)}else{setP(70);setTimeout(()=>showLogin(""),220)}})();
 </script>
 </body>
 </html>
