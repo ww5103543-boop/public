@@ -872,6 +872,113 @@ body {
   overflow: hidden;
 }
 
+#home-music-pill {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(310px, calc(100vw - 40px));
+  padding: 7px 10px 7px 8px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--w-surf) 78%, transparent);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid var(--w-bd-hi);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  color: var(--w-tx);
+  animation: popEnter 0.14s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hmp-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+}
+
+.hmp-art {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--w-soft);
+  color: var(--w-acc);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex: none;
+}
+
+.hmp-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hmp-text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.hmp-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--w-tx);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hmp-artist {
+  font-size: 11px;
+  color: var(--w-mut);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hmp-btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.hmp-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--w-tx);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.12s ease, transform 0.12s ease;
+}
+
+.hmp-btn:hover {
+  background: var(--w-soft);
+}
+
+.hmp-btn.pri {
+  background: var(--w-acc);
+  color: var(--w-bg);
+}
+
+.hmp-btn.pri:hover {
+  opacity: 0.92;
+}
+
 #waved-bg-canvas {
   position: absolute;
   inset: 0;
@@ -3973,6 +4080,28 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           <iframe id="frame" title="Proxy Content" allow="accelerometer *; autoplay *; clipboard-read *; clipboard-write *; encrypted-media *; fullscreen *; gyroscope *; picture-in-picture *; web-share *; cross-origin-isolated"></iframe>
           <div id="newtab-panel" hidden>
             <canvas id="waved-bg-canvas" aria-hidden="true"></canvas>
+            <div id="home-music-pill" hidden>
+              <div id="hmp-info" class="hmp-info" title="Open Music Player">
+                <div id="hmp-art" class="hmp-art">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                </div>
+                <div class="hmp-text">
+                  <div id="hmp-title" class="hmp-title"></div>
+                  <div id="hmp-artist" class="hmp-artist"></div>
+                </div>
+              </div>
+              <div class="hmp-btns">
+                <button type="button" id="hmp-prev" class="hmp-btn" title="Previous" aria-label="Previous">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"></path></svg>
+                </button>
+                <button type="button" id="hmp-play" class="hmp-btn pri" title="Play / Pause" aria-label="Play / Pause">
+                  <svg id="hmp-play-ico" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                </button>
+                <button type="button" id="hmp-next" class="hmp-btn" title="Next" aria-label="Next">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"></path></svg>
+                </button>
+              </div>
+            </div>
             <div class="newtab-card">
               <div id="newtab-clock" class="newtab-clock"></div>
               <div id="newtab-date" class="newtab-date"></div>
@@ -10560,6 +10689,15 @@ renderNewTabShortcuts();
     const listEl = $("mp-list");
     const nowEl = $("mp-now");
     const secLabelEl = $("mp-sec-label");
+    const hmpEl = $("home-music-pill");
+    const hmpInfoEl = $("hmp-info");
+    const hmpArtEl = $("hmp-art");
+    const hmpTitleEl = $("hmp-title");
+    const hmpArtistEl = $("hmp-artist");
+    const hmpPrevBtn = $("hmp-prev");
+    const hmpPlayBtn = $("hmp-play");
+    const hmpPlayIco = $("hmp-play-ico");
+    const hmpNextBtn = $("hmp-next");
     const artEl = $("mp-art");
     const nameEl = $("mp-track-name");
     const artistEl = $("mp-track-artist");
@@ -10672,11 +10810,11 @@ renderNewTabShortcuts();
     const syncPlayIcon = () => {
       const playing = !audio.paused && !audio.ended;
       btnMusic.classList.toggle("playing", playing);
-      if (playIco) {
-        playIco.innerHTML = playing
-          ? '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>'
-          : '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
-      }
+      const icoSvg = playing
+        ? '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>'
+        : '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+      if (playIco) playIco.innerHTML = icoSvg;
+      if (hmpPlayIco) hmpPlayIco.innerHTML = icoSvg;
     };
 
     const fetchJsonDirect = async (url, timeoutMs = 4000, opts = {}) => {
@@ -11066,8 +11204,11 @@ renderNewTabShortcuts();
       ensureAudioGraph();
       audio.pause();
       if (nowEl) nowEl.hidden = false;
+      if (hmpEl) hmpEl.hidden = false;
       if (nameEl) nameEl.textContent = tr.title || "Untitled";
       if (artistEl) artistEl.textContent = "Loading audio...";
+      if (hmpTitleEl) hmpTitleEl.textContent = tr.title || "Untitled";
+      if (hmpArtistEl) hmpArtistEl.textContent = tr.artist || "Loading...";
       if (durEl) durEl.textContent = tr.duration ? fmtTime(tr.duration) : "0:00";
       if (curEl) curEl.textContent = "0:00";
       if (seekEl) seekEl.value = "0";
@@ -11092,6 +11233,18 @@ renderNewTabShortcuts();
           artEl.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>';
         }
       }
+      if (hmpArtEl) {
+        if (tr.art) {
+          hmpArtEl.innerHTML = "";
+          const im2 = document.createElement("img");
+          im2.src = tr.art;
+          im2.alt = "";
+          im2.referrerPolicy = "no-referrer";
+          hmpArtEl.appendChild(im2);
+        } else {
+          hmpArtEl.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>';
+        }
+      }
       renderQueue();
       let ok = false;
       try {
@@ -11099,6 +11252,9 @@ renderNewTabShortcuts();
       } catch {}
       if (curIdx === idx && artistEl) {
         artistEl.textContent = ok ? (tr.artist || "Unknown") : ((tr.artist || "Unknown") + " · Stream unavailable");
+      }
+      if (curIdx === idx && hmpArtistEl) {
+        hmpArtistEl.textContent = ok ? (tr.artist || "Unknown") : "Stream unavailable";
       }
       syncPlayIcon();
     };
@@ -11239,6 +11395,15 @@ renderNewTabShortcuts();
         mpDebounce = setTimeout(() => searchTracks(v), v ? 380 : 120);
       });
     }
+    if (hmpInfoEl) {
+      hmpInfoEl.addEventListener("click", (e) => {
+        e.stopPropagation();
+        pop.hidden = false;
+      });
+    }
+    if (hmpPlayBtn && playBtn) hmpPlayBtn.addEventListener("click", () => playBtn.click());
+    if (hmpPrevBtn && prevBtn) hmpPrevBtn.addEventListener("click", () => prevBtn.click());
+    if (hmpNextBtn && nextBtn) hmpNextBtn.addEventListener("click", () => nextBtn.click());
     if (closeBtn) {
       closeBtn.addEventListener("click", () => { pop.hidden = true; });
     }
