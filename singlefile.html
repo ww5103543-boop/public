@@ -1848,29 +1848,16 @@ body {
   gap: 11px;
 }
 
-.mp-head {
+.mp-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.mp-title {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.mp-head-btns {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
 .mp-ico-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
   border: 1px solid var(--w-bd);
   background: var(--w-bg);
   color: var(--w-mut);
@@ -1878,6 +1865,7 @@ body {
   place-items: center;
   cursor: pointer;
   padding: 0;
+  flex: none;
   transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 
@@ -1893,61 +1881,71 @@ body {
 }
 
 .mp-search {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 11px;
+  border: 1px solid var(--w-bd);
+  background: var(--w-bg);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.mp-search:focus-within {
+  border-color: var(--w-acc);
+  box-shadow: 0 0 0 1px var(--w-acc);
+}
+
+.mp-search svg {
+  color: var(--w-mut);
+  flex: none;
 }
 
 .mp-search input {
   flex: 1;
   min-width: 0;
-  height: 34px;
-  padding: 0 11px;
-  border-radius: 10px;
-  border: 1px solid var(--w-bd);
-  background: var(--w-bg);
+  height: 100%;
+  border: 0;
+  background: transparent;
   color: var(--w-tx);
   font: 13px inherit;
   outline: none;
 }
 
-.mp-search input:focus {
-  border-color: var(--w-acc);
-}
-
-.mp-search button {
-  height: 34px;
-  padding: 0 12px;
-  border-radius: 10px;
-  border: 0;
-  background: var(--w-acc);
-  color: var(--w-bg);
-  font: 600 12.5px inherit;
-  cursor: pointer;
-  flex: none;
+.mp-sec-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--w-mut);
+  padding: 0 4px;
 }
 
 .mp-now {
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  padding: 11px;
-  border-radius: 13px;
-  background: var(--w-bg);
-  border: 1px solid var(--w-bd);
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--w-acc) 9%, var(--w-bg)), var(--w-bg));
+  border: 1px solid color-mix(in srgb, var(--w-acc) 26%, var(--w-bd));
+  animation: paneEnter 0.15s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .mp-now-top {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   min-width: 0;
 }
 
 .mp-art {
-  width: 44px;
-  height: 44px;
-  border-radius: 9px;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
   object-fit: cover;
   background: var(--w-soft);
   flex: none;
@@ -1955,6 +1953,7 @@ body {
   place-items: center;
   color: var(--w-acc);
   overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
 }
 
 .mp-art img {
@@ -4352,29 +4351,27 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     </div>
 
     <div id="music-popover" hidden>
-      <div class="mp-head">
-        <div class="mp-title">Music</div>
-        <div class="mp-head-btns">
-          <button type="button" id="mp-upload-btn" class="mp-ico-btn" title="Upload audio file" aria-label="Upload audio">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-          </button>
-          <input type="file" id="mp-file-input" accept="audio/*" multiple hidden />
-          <button type="button" id="mp-close-btn" class="mp-ico-btn" title="Close" aria-label="Close">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
-          </button>
-        </div>
+      <div class="mp-top">
+        <form id="mp-search-form" class="mp-search" autocomplete="off">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <input id="mp-search-input" type="text" placeholder="Search songs, artists, or albums..." spellcheck="false" />
+        </form>
+        <button type="button" id="mp-upload-btn" class="mp-ico-btn" title="Upload audio file" aria-label="Upload audio">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+        <input type="file" id="mp-file-input" accept="audio/*" multiple hidden />
+        <button type="button" id="mp-close-btn" class="mp-ico-btn" title="Close" aria-label="Close">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+        </button>
       </div>
-      <form id="mp-search-form" class="mp-search" autocomplete="off">
-        <input id="mp-search-input" type="text" placeholder="Search songs, artists, or albums..." spellcheck="false" />
-      </form>
-      <div class="mp-now">
+      <div id="mp-now" class="mp-now" hidden>
         <div class="mp-now-top">
           <div id="mp-art" class="mp-art">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
           </div>
           <div class="mp-meta">
             <div id="mp-track-name" class="mp-track-name">Not playing</div>
-            <div id="mp-track-artist" class="mp-track-artist">Search any song, artist, or album</div>
+            <div id="mp-track-artist" class="mp-track-artist"></div>
             <div id="mp-track-album" class="mp-track-album" hidden></div>
           </div>
         </div>
@@ -4404,6 +4401,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           </div>
         </div>
       </div>
+      <div id="mp-sec-label" class="mp-sec-label">Recommended</div>
       <div id="mp-album-bar" class="mp-album-bar" hidden>
         <button type="button" id="mp-album-back" class="mp-ico-btn" title="Back to search" aria-label="Back">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -4415,7 +4413,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         </div>
       </div>
       <div id="mp-list" class="mp-list">
-        <div class="mp-status">Search any song or album above</div>
+        <div class="mp-status">Loading recommended...</div>
       </div>
     </div>
     <div id="crx-bg-host" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;"></div>
@@ -10560,6 +10558,8 @@ renderNewTabShortcuts();
     const searchForm = $("mp-search-form");
     const searchInput = $("mp-search-input");
     const listEl = $("mp-list");
+    const nowEl = $("mp-now");
+    const secLabelEl = $("mp-sec-label");
     const artEl = $("mp-art");
     const nameEl = $("mp-track-name");
     const artistEl = $("mp-track-artist");
@@ -10842,6 +10842,7 @@ renderNewTabShortcuts();
       if (!albumId) return;
       if (!inAlbumView) savedSearchQueue = queue.slice();
       inAlbumView = true;
+      if (secLabelEl) secLabelEl.hidden = true;
       if (albumBarEl) albumBarEl.hidden = false;
       if (albumTitleEl) albumTitleEl.textContent = albumTitle || "Album";
       if (albumSubEl) albumSubEl.textContent = artistHint || "Loading album...";
@@ -11064,6 +11065,7 @@ renderNewTabShortcuts();
       const tr = queue[idx];
       ensureAudioGraph();
       audio.pause();
+      if (nowEl) nowEl.hidden = false;
       if (nameEl) nameEl.textContent = tr.title || "Untitled";
       if (artistEl) artistEl.textContent = "Loading audio...";
       if (durEl) durEl.textContent = tr.duration ? fmtTime(tr.duration) : "0:00";
@@ -11104,8 +11106,13 @@ renderNewTabShortcuts();
     const searchTracks = async (q) => {
       inAlbumView = false;
       if (albumBarEl) albumBarEl.hidden = true;
-      if (listEl) listEl.innerHTML = '<div class="mp-status">Searching...</div>';
-      const query = String(q || "").trim() || "top hits";
+      const rawQ = String(q || "").trim();
+      if (secLabelEl) {
+        secLabelEl.textContent = rawQ ? "Results" : "Recommended";
+        secLabelEl.hidden = false;
+      }
+      if (listEl) listEl.innerHTML = '<div class="mp-status">' + (rawQ ? "Searching..." : "Loading recommended...") + '</div>';
+      const query = rawQ || "Juice WRLD The Weeknd Travis Scott SZA";
       let tracks = [];
 
       const td = await tidalApi("/v1/search/tracks", { query, limit: 20 });
@@ -11132,6 +11139,7 @@ renderNewTabShortcuts();
       albumBackBtn.addEventListener("click", () => {
         inAlbumView = false;
         if (albumBarEl) albumBarEl.hidden = true;
+        if (secLabelEl) secLabelEl.hidden = false;
         queue = savedSearchQueue.slice();
         curIdx = -1;
         renderQueue();
@@ -11228,8 +11236,7 @@ renderNewTabShortcuts();
       searchInput.addEventListener("input", () => {
         clearTimeout(mpDebounce);
         const v = searchInput.value.trim();
-        if (!v) return;
-        mpDebounce = setTimeout(() => searchTracks(v), 420);
+        mpDebounce = setTimeout(() => searchTracks(v), v ? 380 : 120);
       });
     }
     if (closeBtn) {
