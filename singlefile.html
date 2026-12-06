@@ -11828,29 +11828,43 @@ renderNewTabShortcuts();
       });
     };
 
-    const resolveYtVideoId = async (q) => {
+    const resolveCherriYtmVideoId = async (q) => {
+      if (!window.__wavedStandalone || typeof window.__wavedStandalone.wispRequest !== "function") return "";
+      const ytmUa = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36";
       try {
-        const pd = await fetchJsonSmart("https://api.piped.private.coffee/search?q=" + encodeURIComponent(q) + "&filter=music_songs", 3500);
-        const hit = pd && Array.isArray(pd.items) ? pd.items.find((x) => x && x.url && x.url.includes("v=")) : null;
-        if (hit) return hit.url.split("v=")[1].split("&")[0];
+        const res = await window.__wavedStandalone.wispRequest("https://music.youtube.com/youtubei/v1/search?prettyPrint=false", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Origin": "https://music.youtube.com",
+            "Referer": "https://music.youtube.com/",
+            "User-Agent": ytmUa,
+            "X-Youtube-Client-Name": "67",
+            "X-Youtube-Client-Version": "1.20260927.17.00"
+          },
+          body: JSON.stringify({
+            context: {
+              client: {
+                clientName: "WEB_REMIX",
+                clientVersion: "1.20260927.17.00",
+                hl: "en",
+                gl: "US",
+                userAgent: ytmUa,
+                platform: "DESKTOP"
+              }
+            },
+            query: q,
+            params: "EgWKAQIIAWoKEAkQBRALEAoQBA=="
+          }),
+          lane: "fast",
+          timeoutMs: 7000
+        });
+        if (res && res.bodyBytes) {
+          const txt = new TextDecoder().decode(res.bodyBytes);
+          const mv = txt.match(/"videoId":"([a-zA-Z0-9_-]{11})"/);
+          if (mv && mv[1]) return mv[1];
+        }
       } catch {}
-      if (window.__wavedStandalone && typeof window.__wavedStandalone.wispRequest === "function") {
-        try {
-          const ua = "com.google.ios.youtube/20.42.3 (iPhone16,2; U; CPU iOS 18_7 like Mac OS X;)";
-          const res = await window.__wavedStandalone.wispRequest("https://www.youtube.com/youtubei/v1/search?prettyPrint=false", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "User-Agent": ua },
-            body: JSON.stringify({ query: q + " audio", context: { client: { clientName: "IOS", clientVersion: "20.42.3", deviceModel: "iPhone16,2", hl: "en", gl: "US" } } }),
-            lane: "fast",
-            timeoutMs: 7000
-          });
-          if (res && res.bodyBytes) {
-            const txt = new TextDecoder().decode(res.bodyBytes);
-            const mv = txt.match(/"videoId":"([a-zA-Z0-9_-]{11})"/);
-            if (mv && mv[1]) return mv[1];
-          }
-        } catch {}
-      }
       return "";
     };
 
@@ -11864,10 +11878,6 @@ renderNewTabShortcuts();
         {
           ua: "com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)",
           client: { clientName: "IOS", clientVersion: "20.10.4", deviceModel: "iPhone16,2", hl: "en", gl: "US" }
-        },
-        {
-          ua: "com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip",
-          client: { clientName: "ANDROID_VR", clientVersion: "1.65.10", androidSdkVersion: 32, hl: "en", gl: "US" }
         }
       ];
       for (const c of clients) {
@@ -11887,52 +11897,20 @@ renderNewTabShortcuts();
       return null;
     };
 
-    const resolveYtmDirect = async (q) => {
-      const vid = await resolveYtVideoId(q);
-      if (!vid) throw new Error("no yt vid");
-      const res = await resolveYtmInnerTube(vid);
-      if (!res || !res.url) throw new Error("no it audio");
-      return res;
-    };
-
-    const resolveInvidiousDirect = async (q) => {
-      const vid = await resolveYtVideoId(q);
-      if (!vid) throw new Error("no yt hit");
-      const inv = await fetchJsonSmart("https://yt.chocolatemoo53.com/api/v1/videos/" + encodeURIComponent(vid) + "?local=true", 4500);
-      const af = (inv && Array.isArray(inv.adaptiveFormats)) ? inv.adaptiveFormats.filter((f) => /^audio\//i.test(f.type || "")) : [];
-      const pickI = af.find((f) => /audio\/mp4/i.test(f.type || "")) || af[0];
-      if (!pickI || !pickI.url) throw new Error("no inv audio");
-      const p = new URL(pickI.url, "https://yt.chocolatemoo53.com");
-      const qs = p.search.includes("local=") ? p.search : (p.search ? p.search + "&local=true" : "?local=true");
-      return { url: "https://yt.chocolatemoo53.com" + p.pathname + qs, viaWisp: false };
-    };
-
-    const resolveHifiDirect = async (id) => {
-      if (!id) throw new Error("no hifi id");
-      const d = await hifiGet("/track/?id=" + encodeURIComponent(id) + "&quality=HIGH");
-      const u = extractHifiStreamUrl(d);
-      if (!u) throw new Error("no hifi url");
-      return { url: u, viaWisp: false };
-    };
-
     const resolveFastStreamUrl = async (tr) => {
-      if (tr.streamUrl) return { url: tr.streamUrl, ua: tr.streamUa || "", viaWisp: Boolean(tr.streamViaWisp) };
+      if (tr.streamUrl) return { url: tr.streamUrl, ua: tr.streamUa || "", viaWisp: true };
       if (tr._resolveJob) return tr._resolveJob;
       tr._resolveJob = (async () => {
-        const q = (tr.title || "") + " " + (tr.artist || "");
-        try {
-          const winner = await Promise.any([
-            resolveHifiDirect(tr.id),
-            resolveYtmDirect(q),
-            resolveInvidiousDirect(q)
-          ]);
-          if (winner && winner.url) {
-            tr.streamUrl = winner.url;
-            tr.streamUa = winner.ua || "";
-            tr.streamViaWisp = Boolean(winner.viaWisp);
-            return winner;
-          }
-        } catch {}
+        const q = ((tr.artist || "") + " " + (tr.title || "")).trim();
+        const vid = await resolveCherriYtmVideoId(q);
+        if (!vid) return null;
+        const res = await resolveYtmInnerTube(vid);
+        if (res && res.url) {
+          tr.streamUrl = res.url;
+          tr.streamUa = res.ua || "";
+          tr.streamViaWisp = true;
+          return res;
+        }
         return null;
       })().finally(() => { tr._resolveJob = null; });
       return tr._resolveJob;
