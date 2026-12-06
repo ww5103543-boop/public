@@ -671,7 +671,7 @@ body {
   background: color-mix(in srgb, var(--w-soft) 72%, transparent);
   color: var(--w-mut);
   cursor: pointer;
-  transition: background-color 0.18s ease, box-shadow 0.2s ease, color 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+  transition: background-color 0.12s ease, box-shadow 0.13s ease, color 0.12s ease, transform 0.13s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.11s ease;
 }
 
 .tab-item::before {
@@ -685,7 +685,7 @@ body {
   background: var(--w-acc);
   transform: translateY(-50%);
   opacity: 0;
-  transition: height 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+  transition: height 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.12s ease;
 }
 
 .tab-item:hover {
@@ -710,11 +710,11 @@ body {
 }
 
 .tab-item.tab-enter {
-  animation: tabEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tabEnter 0.15s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .tab-item.tab-leave {
-  animation: tabLeave 0.16s cubic-bezier(0.4, 0, 1, 1) both;
+  animation: tabLeave 0.11s cubic-bezier(0.4, 0, 1, 1) both;
   pointer-events: none;
 }
 
@@ -744,13 +744,13 @@ body {
 }
 
 .w-view-enter {
-  animation: viewEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: viewEnter 0.14s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes viewEnter {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.992);
+    transform: translateY(5px) scale(0.994);
   }
   to {
     opacity: 1;
@@ -760,13 +760,13 @@ body {
 
 .setp-section:not([hidden]),
 .extp-grid:not([hidden]) {
-  animation: paneEnter 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: paneEnter 0.12s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes paneEnter {
   from {
     opacity: 0;
-    transform: translateY(5px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -777,7 +777,7 @@ body {
 #ext-popover:not([hidden]),
 #wisp-popover:not([hidden]),
 #extp-popup-modal:not([hidden]) {
-  animation: popEnter 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: popEnter 0.12s cubic-bezier(0.16, 1, 0.3, 1) both;
   transform-origin: top left;
 }
 
@@ -3693,7 +3693,6 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                   </div>
                   <div id="setp-engine-seg" class="settings-seg" style="flex-wrap:wrap;">
                     <button type="button" class="settings-seg-btn" data-engine="duckduckgo">DuckDuckGo</button>
-                    <button type="button" class="settings-seg-btn" data-engine="google">Google</button>
                     <button type="button" class="settings-seg-btn" data-engine="brave">Brave</button>
                     <button type="button" class="settings-seg-btn" data-engine="bing">Bing</button>
                     <button type="button" class="settings-seg-btn" data-engine="startpage">Startpage</button>
@@ -3960,7 +3959,6 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             </div>
             <div id="select-search-engine" class="settings-seg" role="radiogroup" aria-label="Search Engine">
               <button type="button" class="settings-seg-btn" data-engine="duckduckgo">DuckDuckGo</button>
-              <button type="button" class="settings-seg-btn" data-engine="google">Google</button>
               <button type="button" class="settings-seg-btn" data-engine="brave">Brave</button>
             </div>
           </div>
@@ -4154,7 +4152,6 @@ function createHistoryFixPlugin(ManagedPlugin) {
 
 const SEARCH_ENGINES = {
   duckduckgo: "https://duckduckgo.com/?q=%s",
-  google: "https://www.google.com/search?q=%s",
   brave: "https://search.brave.com/search?q=%s",
   bing: "https://www.bing.com/search?q=%s",
   startpage: "https://www.startpage.com/do/dsearch?query=%s",
@@ -5929,7 +5926,7 @@ function closeTab(id) {
     setTimeout(() => {
       closingTabIds.delete(id);
       finalizeCloseTab(id);
-    }, 150);
+    }, 100);
     return;
   }
   finalizeCloseTab(id);
