@@ -439,6 +439,9 @@ body {
   cursor: pointer;
   display: flex;
   flex-direction: column;
+  content-visibility: auto;
+  contain-intrinsic-size: 172px 218px;
+  contain: layout style paint;
   transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.18s ease;
 }
 
@@ -5761,9 +5764,109 @@ function recordRecentGame(id) {
   try { localStorage.setItem(GAMES_RECENT_KEY, JSON.stringify(recentGameIds)); } catch {}
 }
 
-function renderGamesGrid() {
+const gamePlayIconTpl = (() => {
+  const s = document.createElement("span");
+  s.className = "game-card-play";
+  s.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.8-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14Z"/></svg>';
+  return s;
+})();
+
+let gamesFilteredPool = [];
+let gamesRenderedCount = 0;
+let gamesRenderKey = "";
+let gamesSentinelEl = null;
+let gamesMoreObserver = null;
+let gamesGridBound = false;
+const GAMES_BATCH_SIZE = 48;
+
+function ensureGamesGridDelegation() {
+  if (!gamesGridEl || gamesGridBound) return;
+  gamesGridBound = true;
+  gamesGridEl.addEventListener("click", (e) => {
+    const card = e.target.closest(".game-card");
+    if (!card) return;
+    const idx = Number(card.dataset.gidx);
+    const game = gamesFilteredPool[idx];
+    if (game) launchGame(game);
+  });
+  gamesGridEl.addEventListener("pointerover", (e) => {
+    const card = e.target.closest(".game-card");
+    if (!card || card.dataset.prefetched) return;
+    const idx = Number(card.dataset.gidx);
+    const game = gamesFilteredPool[idx];
+    if (game && !game.inPlayer && !/^https?:/i.test(game.url || "")) {
+      card.dataset.prefetched = "1";
+      fetchGameHtmlFast(game).catch(() => {});
+    }
+  });
+}
+
+function appendGamesBatch() {
+  if (!gamesGridEl || gamesRenderedCount >= gamesFilteredPool.length) return;
+  if (gamesSentinelEl && gamesSentinelEl.parentNode) gamesSentinelEl.remove();
+  const start = gamesRenderedCount;
+  const end = Math.min(gamesFilteredPool.length, start + GAMES_BATCH_SIZE);
+  const frag = document.createDocumentFragment();
+  const newImgs = [];
+  for (let i = start; i < end; i++) {
+    const game = gamesFilteredPool[i];
+    const card = document.createElement("div");
+    card.className = "game-card";
+    card.dataset.gidx = String(i);
+
+    const thumb = document.createElement("div");
+    thumb.className = "game-card-thumb";
+    const img = document.createElement("img");
+    img.dataset.src = resolveGameAssetUrl(game.cover);
+    img.alt = game.name || "Game";
+    img.loading = "lazy";
+    img.decoding = "async";
+    newImgs.push(img);
+    thumb.append(img, gamePlayIconTpl.cloneNode(true));
+
+    const title = document.createElement("div");
+    title.className = "game-card-title";
+    title.textContent = game.name || "Untitled";
+
+    card.append(thumb, title);
+    frag.appendChild(card);
+  }
+  gamesGridEl.appendChild(frag);
+  gamesRenderedCount = end;
+
+  if (!gamesImgObserver) observeGameImages();
+  if (gamesImgObserver) {
+    for (const img of newImgs) gamesImgObserver.observe(img);
+  }
+
+  if (gamesRenderedCount < gamesFilteredPool.length) {
+    if (!gamesSentinelEl) {
+      gamesSentinelEl = document.createElement("div");
+      gamesSentinelEl.style.cssText = "grid-column:1/-1;height:1px;";
+    }
+    gamesGridEl.appendChild(gamesSentinelEl);
+    if (!gamesMoreObserver) {
+      gamesMoreObserver = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            appendGamesBatch();
+            break;
+          }
+        }
+      }, { root: gamesGridEl.parentElement, rootMargin: "500px" });
+    }
+    gamesMoreObserver.observe(gamesSentinelEl);
+  }
+}
+
+function renderGamesGrid(forceRender = false) {
   if (!gamesGridEl) return;
+  ensureGamesGridDelegation();
   const query = (gamesSearchEl ? gamesSearchEl.value : "").trim().toLowerCase();
+  const key = activeGamesFilter + "|" + query + "|" + gamesList.length + "|" + (activeGamesFilter === "recent" ? recentGameIds.join(",") : "");
+  if (!forceRender && key === gamesRenderKey && gamesGridEl.childElementCount > 0) return;
+  gamesRenderKey = key;
+
   let pool = gamesList;
   if (activeGamesFilter === "recent") {
     const byId = new Map(gamesList.map((g) => [g.id, g]));
@@ -5774,7 +5877,12 @@ function renderGamesGrid() {
     : pool;
 
   if (gamesCountEl) gamesCountEl.textContent = String(filtered.length);
+  if (gamesMoreObserver && gamesSentinelEl) {
+    try { gamesMoreObserver.unobserve(gamesSentinelEl); } catch {}
+  }
   gamesGridEl.innerHTML = "";
+  gamesFilteredPool = filtered;
+  gamesRenderedCount = 0;
 
   if (!filtered.length) {
     const empty = document.createElement("div");
@@ -5786,37 +5894,7 @@ function renderGamesGrid() {
     return;
   }
 
-  const frag = document.createDocumentFragment();
-  for (const game of filtered) {
-    const card = document.createElement("div");
-    card.className = "game-card";
-    card.addEventListener("click", () => launchGame(game));
-    if (!game.inPlayer && !/^https?:/i.test(game.url || "")) {
-      card.addEventListener("pointerenter", () => {
-        fetchGameHtmlFast(game).catch(() => {});
-      }, { once: true });
-    }
-
-    const thumb = document.createElement("div");
-    thumb.className = "game-card-thumb";
-    const img = document.createElement("img");
-    img.dataset.src = resolveGameAssetUrl(game.cover);
-    img.alt = game.name || "Game";
-    img.loading = "lazy";
-    const play = document.createElement("span");
-    play.className = "game-card-play";
-    play.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.8-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14Z"/></svg>';
-    thumb.append(img, play);
-
-    const title = document.createElement("div");
-    title.className = "game-card-title";
-    title.textContent = game.name || "Untitled";
-
-    card.append(thumb, title);
-    frag.appendChild(card);
-  }
-  gamesGridEl.appendChild(frag);
-  observeGameImages();
+  appendGamesBatch();
 }
 
 const gamesFilterTabsEl = $("games-filter-tabs");
@@ -5834,7 +5912,7 @@ if (gamesFilterTabsEl) {
 
 async function fetchAllGames(force = false) {
   if (gamesLoaded && !force && gamesList.length) {
-    renderGamesGrid();
+    renderGamesGrid(false);
     return;
   }
   let showedCache = false;
@@ -5862,7 +5940,7 @@ async function fetchAllGames(force = false) {
     const changed = !showedCache || fetched.length + CUSTOM_GAMES.length !== gamesList.length;
     gamesList = [...CUSTOM_GAMES, ...fetched];
     gamesLoaded = true;
-    if (changed || force) renderGamesGrid();
+    if (changed || force) renderGamesGrid(true);
   } catch (err) {
     if (!showedCache && gamesGridEl) {
       gamesGridEl.innerHTML = "";
