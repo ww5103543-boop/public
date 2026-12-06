@@ -1957,9 +1957,174 @@ body {
 }
 
 .mp-top {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+.mp-add-menu {
+  position: absolute;
+  top: 38px;
+  right: 32px;
+  z-index: 20;
+  min-width: 148px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--w-surf);
+  border: 1px solid var(--w-bd-hi);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: popEnter 0.12s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mp-add-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--w-tx);
+  font: 12.5px inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mp-add-opt:hover {
+  background: var(--w-soft);
+}
+
+.mp-pl-create {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mp-pl-create input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--w-bd);
+  background: var(--w-bg);
+  color: var(--w-tx);
+  font: 12.5px inherit;
+  outline: none;
+}
+
+.mp-pl-create input:focus {
+  border-color: var(--w-bd-hi);
+}
+
+.mp-pl-create button {
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--w-tx);
+  color: var(--w-bg);
+  font: 500 12px inherit;
+  cursor: pointer;
+}
+
+.mp-pl-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mp-pl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 112px;
+  overflow-y: auto;
+}
+
+.mp-pl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--w-bg);
+  color: var(--w-tx);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background-color 0.1s ease;
+}
+
+.mp-pl-row:hover {
+  background: var(--w-soft);
+}
+
+.mp-pl-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-pl-cnt {
+  font-size: 11px;
+  color: var(--w-mut);
+  flex: none;
+}
+
+.mp-pl-del {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--w-mut);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  padding: 0;
+}
+
+.mp-pl-row:hover .mp-pl-del {
+  opacity: 1;
+}
+
+.mp-pl-del:hover {
+  color: #f28b82;
+}
+
+.mp-item-add {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--w-mut);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  flex: none;
+  padding: 0;
+  transition: opacity 0.1s ease, background-color 0.1s ease, color 0.1s ease;
+}
+
+.mp-item:hover .mp-item-add {
+  opacity: 1;
+}
+
+.mp-item-add:hover {
+  background: var(--w-bg);
+  color: var(--w-tx);
 }
 
 .mp-ico-btn {
@@ -4495,9 +4660,19 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
           <input id="mp-search-input" type="text" placeholder="Search songs, artists, or albums..." spellcheck="false" />
         </form>
-        <button type="button" id="mp-upload-btn" class="mp-ico-btn" title="Upload audio file" aria-label="Upload audio">
+        <button type="button" id="mp-upload-btn" class="mp-ico-btn" title="Add" aria-label="Add">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
         </button>
+        <div id="mp-add-menu" class="mp-add-menu" hidden>
+          <button type="button" id="mp-menu-newpl" class="mp-add-opt">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+            <span>New playlist</span>
+          </button>
+          <button type="button" id="mp-menu-upload" class="mp-add-opt">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <span>Upload audio</span>
+          </button>
+        </div>
         <input type="file" id="mp-file-input" accept="audio/*" multiple hidden />
         <button type="button" id="mp-close-btn" class="mp-ico-btn" title="Close" aria-label="Close">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
@@ -4539,6 +4714,14 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             <input id="mp-vol" class="mp-range" type="range" min="0" max="100" value="80" />
           </div>
         </div>
+      </div>
+      <div id="mp-pl-wrap" class="mp-pl-wrap" hidden>
+        <div class="mp-sec-label">Playlists</div>
+        <form id="mp-pl-form" class="mp-pl-create" autocomplete="off" hidden>
+          <input id="mp-pl-input" type="text" placeholder="Playlist name..." spellcheck="false" />
+          <button type="submit">Add</button>
+        </form>
+        <div id="mp-pl-list" class="mp-pl-list"></div>
       </div>
       <div id="mp-sec-label" class="mp-sec-label">Recommended</div>
       <div id="mp-album-bar" class="mp-album-bar" hidden>
@@ -10693,6 +10876,13 @@ renderNewTabShortcuts();
     const pop = $("music-popover");
     const closeBtn = $("mp-close-btn");
     const uploadBtn = $("mp-upload-btn");
+    const addMenuEl = $("mp-add-menu");
+    const menuNewPlBtn = $("mp-menu-newpl");
+    const menuUploadBtn = $("mp-menu-upload");
+    const plWrapEl = $("mp-pl-wrap");
+    const plFormEl = $("mp-pl-form");
+    const plInputEl = $("mp-pl-input");
+    const plListEl = $("mp-pl-list");
     const fileInput = $("mp-file-input");
     const searchForm = $("mp-search-form");
     const searchInput = $("mp-search-input");
@@ -10784,6 +10974,93 @@ renderNewTabShortcuts();
     let loadedInitial = false;
     let loopOne = false;
     let inAlbumView = false;
+    let activePlaylistId = "";
+    const PLAYLISTS_KEY = "waved_playlists_v1";
+    let playlists = [];
+    try {
+      const savedPl = JSON.parse(localStorage.getItem(PLAYLISTS_KEY) || "[]");
+      if (Array.isArray(savedPl)) playlists = savedPl.filter((p) => p && p.id && p.name);
+    } catch {}
+    const savePlaylists = () => {
+      try { localStorage.setItem(PLAYLISTS_KEY, JSON.stringify(playlists)); } catch {}
+    };
+
+    const renderPlaylists = () => {
+      if (!plWrapEl || !plListEl) return;
+      const formOpen = plFormEl && !plFormEl.hidden;
+      plWrapEl.hidden = !playlists.length && !formOpen;
+      plListEl.innerHTML = "";
+      for (const pl of playlists) {
+        const row = document.createElement("div");
+        row.className = "mp-pl-row";
+        const nm = document.createElement("span");
+        nm.className = "mp-pl-name";
+        nm.textContent = pl.name;
+        const cnt = document.createElement("span");
+        cnt.className = "mp-pl-cnt";
+        const n = Array.isArray(pl.tracks) ? pl.tracks.length : 0;
+        cnt.textContent = n + (n === 1 ? " song" : " songs");
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "mp-pl-del";
+        del.title = "Delete playlist";
+        del.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+        del.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          playlists = playlists.filter((x) => x.id !== pl.id);
+          savePlaylists();
+          if (activePlaylistId === pl.id && albumBackBtn) albumBackBtn.click();
+          renderPlaylists();
+        });
+        row.append(nm, cnt, del);
+        row.addEventListener("click", () => openPlaylistView(pl.id));
+        plListEl.appendChild(row);
+      }
+    };
+
+    const openPlaylistView = (plId) => {
+      const pl = playlists.find((x) => x.id === plId);
+      if (!pl) return;
+      if (!inAlbumView) savedSearchQueue = queue.slice();
+      inAlbumView = true;
+      activePlaylistId = pl.id;
+      if (secLabelEl) secLabelEl.hidden = true;
+      if (albumBarEl) albumBarEl.hidden = false;
+      if (albumArtEl) albumArtEl.hidden = true;
+      if (albumTitleEl) albumTitleEl.textContent = pl.name;
+      const trs = Array.isArray(pl.tracks) ? pl.tracks : [];
+      if (albumSubEl) albumSubEl.textContent = trs.length + (trs.length === 1 ? " song" : " songs");
+      queue = trs.slice();
+      curIdx = -1;
+      renderQueue();
+    };
+
+    const addTrackToPlaylist = (tr) => {
+      if (!playlists.length) {
+        if (plWrapEl) plWrapEl.hidden = false;
+        if (plFormEl) plFormEl.hidden = false;
+        if (plInputEl) plInputEl.focus();
+        return;
+      }
+      const pl = playlists[0];
+      pl.tracks = Array.isArray(pl.tracks) ? pl.tracks : [];
+      if (!pl.tracks.some((x) => x.id === tr.id)) {
+        pl.tracks.push({
+          id: tr.id,
+          provider: tr.provider || "hifi",
+          title: tr.title,
+          artist: tr.artist,
+          albumId: tr.albumId || "",
+          albumTitle: tr.albumTitle || "",
+          duration: tr.duration || 0,
+          art: tr.art || "",
+          streamUrl: ""
+        });
+        savePlaylists();
+        renderPlaylists();
+      }
+    };
+    renderPlaylists();
 
     const HIFI_APIS = [
       "https://hifi.geeked.wtf",
@@ -11070,10 +11347,34 @@ renderNewTabShortcuts();
         }
         info.append(t, a);
         row.appendChild(info);
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "mp-item-add";
+        if (activePlaylistId) {
+          addBtn.title = "Remove from playlist";
+          addBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+          addBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            const pl = playlists.find((x) => x.id === activePlaylistId);
+            if (pl && Array.isArray(pl.tracks)) {
+              pl.tracks = pl.tracks.filter((x) => x.id !== tr.id);
+              savePlaylists();
+              renderPlaylists();
+              openPlaylistView(pl.id);
+            }
+          });
+        } else {
+          addBtn.title = playlists.length ? ("Add to " + playlists[0].name) : "Create playlist";
+          addBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>';
+          addBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            addTrackToPlaylist(tr);
+          });
+        }
         const d = document.createElement("div");
         d.className = "mp-item-d";
         d.textContent = tr.duration ? fmtTime(tr.duration) : "";
-        row.appendChild(d);
+        row.append(addBtn, d);
         row.addEventListener("pointerenter", () => {
           if (!tr.streamUrl && !tr.localUrl && !tr._prefetching && tr.provider === "hifi") {
             tr._prefetching = true;
@@ -11304,6 +11605,7 @@ renderNewTabShortcuts();
     if (albumBackBtn) {
       albumBackBtn.addEventListener("click", () => {
         inAlbumView = false;
+        activePlaylistId = "";
         if (albumBarEl) albumBarEl.hidden = true;
         if (secLabelEl) secLabelEl.hidden = false;
         queue = savedSearchQueue.slice();
@@ -11373,8 +11675,40 @@ renderNewTabShortcuts();
         loopBtn.classList.toggle("on", loopOne);
       });
     }
-    if (uploadBtn && fileInput) {
-      uploadBtn.addEventListener("click", () => fileInput.click());
+    if (uploadBtn && addMenuEl) {
+      uploadBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        addMenuEl.hidden = !addMenuEl.hidden;
+      });
+    }
+    if (menuNewPlBtn && plFormEl && plInputEl) {
+      menuNewPlBtn.addEventListener("click", () => {
+        if (addMenuEl) addMenuEl.hidden = true;
+        if (plWrapEl) plWrapEl.hidden = false;
+        plFormEl.hidden = false;
+        plInputEl.value = "";
+        plInputEl.focus();
+      });
+    }
+    if (plFormEl && plInputEl) {
+      plFormEl.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nm = plInputEl.value.trim();
+        if (!nm) return;
+        playlists.unshift({ id: "pl_" + Date.now(), name: nm, tracks: [] });
+        savePlaylists();
+        plFormEl.hidden = true;
+        plInputEl.value = "";
+        renderPlaylists();
+      });
+    }
+    if (menuUploadBtn && fileInput) {
+      menuUploadBtn.addEventListener("click", () => {
+        if (addMenuEl) addMenuEl.hidden = true;
+        fileInput.click();
+      });
+    }
+    if (fileInput) {
       fileInput.addEventListener("change", () => {
         const files = Array.from(fileInput.files || []);
         if (!files.length) return;
@@ -11430,6 +11764,9 @@ renderNewTabShortcuts();
       }
     });
     document.addEventListener("click", (e) => {
+      if (addMenuEl && !addMenuEl.hidden && !addMenuEl.contains(e.target) && e.target !== uploadBtn && !uploadBtn?.contains(e.target)) {
+        addMenuEl.hidden = true;
+      }
       if (!pop.hidden && !pop.contains(e.target) && e.target !== btnMusic && !btnMusic.contains(e.target)) {
         pop.hidden = true;
       }
