@@ -1484,23 +1484,21 @@ body {
 
 #extp-popup-modal {
   position: fixed;
-  inset: 0;
+  top: 54px;
+  left: 64px;
   z-index: 460;
-  background: rgba(6, 8, 12, 0.68);
-  backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
+  width: min(370px, calc(100vw - 24px));
+  height: min(470px, calc(100vh - 76px));
+  pointer-events: auto;
 }
 
 .extp-popup-card {
-  width: min(440px, 100%);
-  height: min(560px, 84vh);
-  border-radius: 16px;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
   background: var(--w-surf);
   border: 1px solid var(--w-bd-hi);
-  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.58);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1510,9 +1508,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--w-bd);
-  font: 600 13.5px inherit;
+  font: 600 13px inherit;
   color: var(--w-tx);
 }
 
@@ -7436,21 +7434,12 @@ async function ensureCrxBackground(ext) {
   bf.src = "about:blank";
   host.appendChild(bf);
   crxBgFrames.set(ext.id, bf);
+  writeIframeHtml(bf, html);
   await new Promise((res) => {
-    let settled = false;
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      setTimeout(() => {
-        try { window.__WAVED_CRX_BRIDGE.bgHandlers.get(ext.id)?.fireLifecycle?.(); } catch {}
-        setTimeout(res, 220);
-      }, 150);
-    };
-    bf.addEventListener("load", () => { writeIframeHtml(bf, html); finish(); }, { once: true });
     setTimeout(() => {
-      try { if (bf.contentDocument && !bf.contentDocument.body?.children?.length) writeIframeHtml(bf, html); } catch {}
-      finish();
-    }, 250);
+      try { window.__WAVED_CRX_BRIDGE.bgHandlers.get(ext.id)?.fireLifecycle?.(); } catch {}
+      setTimeout(res, 180);
+    }, 120);
   });
 }
 
@@ -7597,8 +7586,10 @@ if (extpPopupClose && extpPopupModal) {
     revokePopupBlobs();
   };
   extpPopupClose.addEventListener("click", closeCrxModal);
-  extpPopupModal.addEventListener("click", (e) => {
-    if (e.target === extpPopupModal) closeCrxModal();
+  document.addEventListener("mousedown", (e) => {
+    if (!extpPopupModal.hidden && !extpPopupModal.contains(e.target) && !e.target.closest("#ext-popover") && e.target !== btnExtensions && !btnExtensions?.contains(e.target)) {
+      closeCrxModal();
+    }
   });
 }
 
@@ -7620,6 +7611,11 @@ function openExtensionsTab() {
 crxLoadAll().then((list) => {
   crxExtensions = list;
   applyExtensionsToAllFrames();
+  for (const ext of crxExtensions) {
+    if (ext && enabledExtensions["crx:" + ext.id] && Array.isArray(ext.bgScripts) && ext.bgScripts.length) {
+      ensureCrxBackground(ext).catch(() => {});
+    }
+  }
   if ($("ext-page-panel") && !$("ext-page-panel").hidden) renderExtensionsPage();
 });
 
