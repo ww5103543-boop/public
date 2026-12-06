@@ -4308,9 +4308,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       <header id="toolbar">
         <div class="nav-controls">
           <button type="button" id="btn-extensions" class="nav-btn" title="Extensions" aria-label="Extensions">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20.5 11H19V7a2 2 0 0 0-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4a2 2 0 0 0-2 2v3.8h1.5a2.7 2.7 0 0 1 0 5.4H2V20a2 2 0 0 0 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17a2 2 0 0 0 2-2v-4h1.5a2.5 2.5 0 0 0 0-5Z"/>
-            </svg>
+            <img src="https://minecraft.wiki/images/Enchanted_Book.gif?b21c4" width="18" height="18" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;" />
           </button>
           <button type="button" id="btn-back" class="nav-btn" title="Back">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -4343,10 +4341,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             <span id="wisp-pill-text">Wisp</span>
           </button>
           <button type="button" id="btn-toolbar-settings" class="nav-btn" title="Settings" aria-label="Settings">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-            </svg>
+            <img src="https://minecraft.wiki/images/Lodestone_Compass_JE2_BE2.gif?bf28b" width="18" height="18" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;" />
           </button>
           <button type="button" id="btn-cloak-window" class="nav-btn cloak-win-btn" title="Open in about:blank" aria-label="Open in about:blank">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -6845,17 +6840,23 @@ function renderTabs() {
 
     const favCandidates = t.icon ? [t.icon] : getTabFaviconCandidates(t.url, t.pageIcon);
     if (t.isExtPage) {
-      const ico = document.createElement("span");
-      ico.style.display = "grid";
-      ico.style.placeItems = "center";
-      ico.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11H19V7a2 2 0 0 0-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4a2 2 0 0 0-2 2v3.8h1.5a2.7 2.7 0 0 1 0 5.4H2V20a2 2 0 0 0 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17a2 2 0 0 0 2-2v-4h1.5a2.5 2.5 0 0 0 0-5Z"/></svg>';
-      row.appendChild(ico);
+      const im = document.createElement("img");
+      im.className = "tab-icon";
+      im.src = "https://minecraft.wiki/images/Enchanted_Book.gif?b21c4";
+      im.alt = "";
+      im.referrerPolicy = "no-referrer";
+      im.style.imageRendering = "pixelated";
+      im.onerror = () => im.replaceWith(makeTabFallbackIcon());
+      row.appendChild(im);
     } else if (t.isSettingsPage) {
-      const ico = document.createElement("span");
-      ico.style.display = "grid";
-      ico.style.placeItems = "center";
-      ico.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>';
-      row.appendChild(ico);
+      const im = document.createElement("img");
+      im.className = "tab-icon";
+      im.src = "https://minecraft.wiki/images/Lodestone_Compass_JE2_BE2.gif?bf28b";
+      im.alt = "";
+      im.referrerPolicy = "no-referrer";
+      im.style.imageRendering = "pixelated";
+      im.onerror = () => im.replaceWith(makeTabFallbackIcon());
+      row.appendChild(im);
     } else if (t.isGamesPage) {
       const ico = document.createElement("span");
       ico.style.display = "grid";
@@ -10521,16 +10522,16 @@ function buildAutocompleteItems(query) {
     const slugQuery = q.slice(8).replace(/[^a-z0-9]/g, "");
     const out = [];
     if (!slugQuery || "home".startsWith(slugQuery)) {
-      out.push({ type: "url", title: "Home", label: "Home", url: "waved://home", icon: "", hint: "waved://home" });
+      out.push({ type: "url", title: "Home", label: "Home", url: "waved://home", icon: "https://minecraft.wiki/images/Debug_Stick.gif?c7249", hint: "waved://home" });
     }
     if (!slugQuery || "games".startsWith(slugQuery)) {
       out.push({ type: "game", title: "Games", label: "Games", url: "waved://games", icon: "", hint: "waved://games" });
     }
     if (!slugQuery || "extensions".startsWith(slugQuery)) {
-      out.push({ type: "url", title: "Extensions", label: "Extensions", url: "waved://extensions", icon: "", hint: "waved://extensions" });
+      out.push({ type: "url", title: "Extensions", label: "Extensions", url: "waved://extensions", icon: "https://minecraft.wiki/images/Enchanted_Book.gif?b21c4", hint: "waved://extensions" });
     }
     if (!slugQuery || "settings".startsWith(slugQuery)) {
-      out.push({ type: "url", title: "Settings", label: "Settings", url: "waved://settings", icon: "", hint: "waved://settings" });
+      out.push({ type: "url", title: "Settings", label: "Settings", url: "waved://settings", icon: "https://minecraft.wiki/images/Lodestone_Compass_JE2_BE2.gif?bf28b", hint: "waved://settings" });
     }
     const idx = getAutocompleteGameIndex();
     const prefix = [], sub = [];
@@ -12488,8 +12489,8 @@ if (document.readyState === "loading") {
     { id: "home", name: "Home", sub: "waved://newtab", group: "Waved", icon: "https://minecraft.wiki/images/Debug_Stick.gif?c7249", run: () => { if (typeof openNewTabHome === "function") openNewTabHome(); else if (typeof navigate === "function") navigate("waved://newtab"); } },
     { id: "games", name: "Games", sub: "waved://games", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4"></path><circle cx="15" cy="12" r="0.8" fill="currentColor"></circle><circle cx="17.5" cy="10" r="0.8" fill="currentColor"></circle><path d="M16.5 6h-9C4.7 6 3 8.1 2.4 11.4l-.8 4.4c-.3 1.7.9 3.2 2.6 3.2 1 0 1.9-.5 2.4-1.4L8 15.5h8l1.4 2.1c.5.9 1.4 1.4 2.4 1.4 1.7 0 2.9-1.5 2.6-3.2l-.8-4.4C21 8.1 19.3 6 16.5 6z"></path></svg>', run: () => { const b = document.getElementById("btn-sidebar-games"); if (b) b.click(); else if (typeof navigate === "function") navigate("waved://games"); } },
     { id: "music", name: "Music", sub: "Music", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>', run: () => { const b = document.getElementById("btn-sidebar-music"); if (b) b.click(); } },
-    { id: "extensions", name: "Extensions", sub: "waved://extensions", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a2.2 2.2 0 1 0-3.4 0H7a1 1 0 0 0-1 1v4.3a2.2 2.2 0 1 1 0 3.4V19a1 1 0 0 0 1 1h4.3a2.2 2.2 0 1 0 3.4 0H19a1 1 0 0 0 1-1v-4.3a2.2 2.2 0 1 1 0-3.4V7.3a1 1 0 0 0-1-1h-4.3z"></path></svg>', run: () => { if (typeof openExtensionsTab === "function") openExtensionsTab(); else if (typeof navigate === "function") navigate("waved://extensions"); } },
-    { id: "settings", name: "Settings", sub: "waved://settings", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>', run: () => { if (typeof openSettingsTab === "function") openSettingsTab(); else if (typeof navigate === "function") navigate("waved://settings"); } },
+    { id: "extensions", name: "Extensions", sub: "waved://extensions", group: "Waved", icon: "https://minecraft.wiki/images/Enchanted_Book.gif?b21c4", run: () => { if (typeof openExtensionsTab === "function") openExtensionsTab(); else if (typeof navigate === "function") navigate("waved://extensions"); } },
+    { id: "settings", name: "Settings", sub: "waved://settings", group: "Waved", icon: "https://minecraft.wiki/images/Lodestone_Compass_JE2_BE2.gif?bf28b", run: () => { if (typeof openSettingsTab === "function") openSettingsTab(); else if (typeof navigate === "function") navigate("waved://settings"); } },
     { id: "wisp", name: "Wisp Network", sub: "Network", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>', run: () => { const b = document.getElementById("btn-wisp-pill"); if (b) b.click(); } },
     { id: "cloak", name: "Cloak Tab", sub: "about:blank", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>', run: () => { const b = document.getElementById("btn-cloak-window"); if (b) b.click(); } },
     { id: "newtab", name: "New Tab", sub: "Tab", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>', run: () => { const b = document.getElementById("btn-new-tab"); if (b) b.click(); } }
@@ -12587,6 +12588,7 @@ if (document.readyState === "loading") {
           im.src = item.icon;
           im.alt = "";
           im.referrerPolicy = "no-referrer";
+          if (item.icon.includes("minecraft.wiki")) im.style.imageRendering = "pixelated";
           ico.appendChild(im);
         }
         const meta = document.createElement("div");
