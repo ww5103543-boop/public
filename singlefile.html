@@ -3815,7 +3815,15 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                       </svg>
                     </button>
                   </div>
-                  <button type="button" id="btn-games-random" class="extp-btn" title="Random game">Random</button>
+                  <button type="button" id="btn-games-random" class="nav-btn" title="Random game" aria-label="Random game">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="16 3 21 3 21 8"></polyline>
+                      <line x1="4" y1="20" x2="21" y2="3"></line>
+                      <polyline points="21 16 21 21 16 21"></polyline>
+                      <line x1="15" y1="15" x2="21" y2="21"></line>
+                      <line x1="4" y1="4" x2="9" y2="9"></line>
+                    </svg>
+                  </button>
                   <button type="button" id="btn-games-refresh" class="nav-btn" title="Refresh games" aria-label="Refresh games">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
