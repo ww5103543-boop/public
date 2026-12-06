@@ -1496,116 +1496,92 @@ body {
   top: 54px;
   left: 64px;
   z-index: 75;
-  width: min(330px, calc(100vw - 28px));
+  min-width: 190px;
+  max-width: min(320px, calc(100vw - 28px));
   background: color-mix(in srgb, var(--w-surf) 95%, transparent);
   backdrop-filter: blur(24px) saturate(170%);
   -webkit-backdrop-filter: blur(24px) saturate(170%);
   border: 1px solid var(--w-bd-hi);
   border-radius: 16px;
-  padding: 12px;
+  padding: 10px;
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
   color: var(--w-tx);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-
-.extpop-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 2px 2px 6px;
-  border-bottom: 1px solid var(--w-bd);
-}
-
-.extpop-title {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--w-tx);
+  gap: 10px;
 }
 
 .extpop-list {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 300px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-height: 200px;
   overflow-y: auto;
 }
 
-.extpop-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 9px;
+.extpop-tile {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  padding: 0;
   border-radius: 11px;
   background: var(--w-bg);
   border: 1px solid var(--w-bd);
-  transition: background-color 0.14s ease, border-color 0.14s ease;
-}
-
-.extpop-row:hover {
-  background: var(--w-soft);
-  border-color: var(--w-bd-hi);
-}
-
-.extpop-ico {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  background: var(--w-soft);
-  border: 1px solid var(--w-bd);
+  color: var(--w-acc);
   display: grid;
   place-items: center;
+  cursor: pointer;
   flex: none;
-  overflow: hidden;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
-  color: var(--w-acc);
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
 }
 
-.extpop-ico img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.extpop-tile:hover {
+  background: var(--w-soft);
+  border-color: var(--w-acc);
+  transform: translateY(-1px);
+}
+
+.extpop-tile img {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  object-fit: contain;
   display: block;
 }
 
-.extpop-main {
-  flex: 1;
-  min-width: 0;
+.extpop-tile.on::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--w-acc);
+}
+
+.extpop-foot {
+  border-top: 1px solid var(--w-bd);
+  padding-top: 8px;
   display: flex;
-  flex-direction: column;
-  gap: 1px;
-  cursor: pointer;
 }
 
-.extpop-name {
+.extpop-foot button {
+  width: 100%;
+  height: 30px;
   font-size: 12.5px;
-  font-weight: 600;
-  color: var(--w-tx);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.extpop-meta {
-  font-size: 11px;
-  color: var(--w-mut);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .extpop-empty {
-  padding: 18px 10px;
+  width: 100%;
+  padding: 10px 6px;
   text-align: center;
   font-size: 12.5px;
   color: var(--w-mut);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
 }
 
 .newtab-shortcuts {
@@ -3643,12 +3619,12 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     <div id="ac-dropdown" class="ac-dropdown" hidden></div>
 
     <div id="ext-popover" hidden>
-      <div class="extpop-head">
-        <span class="extpop-title">Extensions</span>
-        <button type="button" id="btn-extpop-manage" class="extp-btn" style="height:26px;padding:0 10px;font-size:12px;">Manage</button>
-      </div>
       <div id="extpop-list" class="extpop-list"></div>
+      <div class="extpop-foot">
+        <button type="button" id="btn-extpop-manage" class="extp-btn">Manage Extensions</button>
+      </div>
     </div>
+    <div id="crx-bg-host" hidden></div>
 
     <div id="wisp-popover" hidden>
       <div class="session-head">
@@ -6017,28 +5993,40 @@ function crxMatchesUrl(matches, excludes, url) {
 }
 
 window.__WAVED_CRX_BRIDGE = {
+  bgHandlers: new Map(),
+  registerBg(extId, handlers) {
+    this.bgHandlers.set(extId, handlers);
+  },
   getActiveTab() {
-    let tab = browserTabs.find((t) => t.id === activeTabId && !t.isExtPage && !t.isSettingsPage && !t.isGame && t.url && t.frameEl);
+    let tab = browserTabs.find((t) => t.id === activeTabId && !t.isExtPage && !t.isSettingsPage && !t.isGamesPage && !t.isGame && t.url && t.frameEl);
     if (!tab) {
       for (let i = browserTabs.length - 1; i >= 0; i--) {
         const t = browserTabs[i];
-        if (t && !t.isExtPage && !t.isSettingsPage && !t.isGame && t.url && t.frameEl) { tab = t; break; }
+        if (t && !t.isExtPage && !t.isSettingsPage && !t.isGamesPage && !t.isGame && t.url && t.frameEl) { tab = t; break; }
       }
     }
     if (!tab) return null;
-    return { id: tab.id, active: true, currentWindow: true, windowId: 1, url: tab.url || "", title: tab.title || tab.url || "Tab", status: "complete", _frame: tab.frameEl };
+    return { id: tab.id, index: 0, active: true, highlighted: true, currentWindow: true, windowId: 1, url: tab.url || "", title: tab.title || tab.url || "Tab", status: "complete", incognito: false, _frame: tab.frameEl };
   },
-  queryTabs() {
+  queryTabs(q) {
     const out = [];
+    let idx = 0;
     for (const t of browserTabs) {
-      if (!t || t.isExtPage || t.isSettingsPage || t.isGame || !t.url) continue;
-      out.push({ id: t.id, active: t.id === activeTabId, currentWindow: true, windowId: 1, url: t.url, title: t.title || t.url, status: "complete" });
+      if (!t || t.isExtPage || t.isSettingsPage || t.isGamesPage || t.isGame || !t.url) continue;
+      out.push({ id: t.id, index: idx++, active: t.id === activeTabId, highlighted: t.id === activeTabId, currentWindow: true, windowId: 1, url: t.url, title: t.title || t.url, status: "complete", incognito: false });
     }
     if (!out.length) {
-      const a = this.getActiveTab();
-      if (a) out.push({ id: a.id, active: true, currentWindow: true, windowId: 1, url: a.url, title: a.title, status: "complete" });
+      out.push({ id: 1, index: 0, active: true, highlighted: true, currentWindow: true, windowId: 1, url: "https://example.com/", title: "Waved", status: "complete", incognito: false });
+    }
+    if (q && q.active) {
+      const act = out.filter((t) => t.active);
+      return act.length ? act : [out[0]];
     }
     return out;
+  },
+  getTab(tabId) {
+    const all = this.queryTabs();
+    return all.find((t) => t.id === tabId) || all[0] || null;
   },
   getFrame(tabId) {
     if (tabId != null) {
@@ -6048,20 +6036,76 @@ window.__WAVED_CRX_BRIDGE = {
     const a = this.getActiveTab();
     return a ? a._frame : null;
   },
-  sendMessage(extId, tabId, msg, cb) {
-    const f = this.getFrame(tabId);
+  connectPort(extId, info, sender) {
+    const name = (info && info.name) || "";
+    const cMsg = [];
+    const cDisc = [];
+    const bMsg = [];
+    const bDisc = [];
+    const clientPort = {
+      name,
+      sender: sender || { id: extId },
+      onMessage: { addListener(f) { if (typeof f === "function") cMsg.push(f); }, removeListener(f) { const i = cMsg.indexOf(f); if (i >= 0) cMsg.splice(i, 1); }, hasListener(f) { return cMsg.includes(f); } },
+      onDisconnect: { addListener(f) { if (typeof f === "function") cDisc.push(f); }, removeListener(f) { const i = cDisc.indexOf(f); if (i >= 0) cDisc.splice(i, 1); }, hasListener(f) { return cDisc.includes(f); } },
+      postMessage(msg) {
+        let cloned = msg;
+        try { cloned = JSON.parse(JSON.stringify(msg)); } catch {}
+        setTimeout(() => { bMsg.slice().forEach((f) => { try { f(cloned, bgPort); } catch {} }); }, 0);
+      },
+      disconnect() {
+        setTimeout(() => { bDisc.slice().forEach((f) => { try { f(bgPort); } catch {} }); }, 0);
+      }
+    };
+    const bgPort = {
+      name,
+      sender: sender || { id: extId, tab: this.getActiveTab() || undefined },
+      onMessage: { addListener(f) { if (typeof f === "function") bMsg.push(f); }, removeListener(f) { const i = bMsg.indexOf(f); if (i >= 0) bMsg.splice(i, 1); }, hasListener(f) { return bMsg.includes(f); } },
+      onDisconnect: { addListener(f) { if (typeof f === "function") bDisc.push(f); }, removeListener(f) { const i = bDisc.indexOf(f); if (i >= 0) bDisc.splice(i, 1); }, hasListener(f) { return bDisc.includes(f); } },
+      postMessage(msg) {
+        let cloned = msg;
+        try { cloned = JSON.parse(JSON.stringify(msg)); } catch {}
+        setTimeout(() => { cMsg.slice().forEach((f) => { try { f(cloned, clientPort); } catch {} }); }, 0);
+      },
+      disconnect() {
+        setTimeout(() => { cDisc.slice().forEach((f) => { try { f(clientPort); } catch {} }); }, 0);
+      }
+    };
+    const bg = this.bgHandlers.get(extId);
+    if (bg && typeof bg.onConnect === "function") {
+      setTimeout(() => { try { bg.onConnect(bgPort); } catch {} }, 0);
+    }
+    return clientPort;
+  },
+  sendMessage(extId, tabId, msg, cb, fromBg = false) {
     let responded = false;
     const finish = (val) => {
       if (responded) return;
       responded = true;
       if (typeof cb === "function") { try { cb(val); } catch {} }
     };
+    if (!fromBg && tabId == null) {
+      const bg = this.bgHandlers.get(extId);
+      if (bg && typeof bg.onMessage === "function") {
+        try {
+          const ret = bg.onMessage(msg, { id: extId, tab: this.getActiveTab() || undefined }, finish);
+          if (ret && typeof ret.then === "function") {
+            ret.then(finish, () => finish(undefined));
+            return;
+          }
+          if (ret === true) {
+            setTimeout(() => finish(undefined), 2500);
+            return;
+          }
+        } catch {}
+      }
+    }
+    const f = this.getFrame(tabId);
     try {
       const cw = f && f.contentWindow;
       const rec = cw && cw.__WAVED_CRX_RECEIVERS && cw.__WAVED_CRX_RECEIVERS[extId];
       if (typeof rec === "function") {
-        rec(msg, { id: extId, tab: this.getActiveTab() }, finish);
-        setTimeout(() => finish(undefined), 1200);
+        rec(msg, { id: extId, tab: this.getActiveTab() || undefined }, finish);
+        setTimeout(() => finish(undefined), 1500);
         return;
       }
     } catch {}
@@ -6071,7 +6115,6 @@ window.__WAVED_CRX_BRIDGE = {
     const f = this.getFrame(tabId);
     if (!f || !f.contentWindow || !f.contentDocument) return Promise.resolve([]);
     try {
-      const cw = f.contentWindow;
       const doc = f.contentDocument;
       if (opts && typeof opts.func === "function") {
         const argsJson = JSON.stringify(Array.isArray(opts.args) ? opts.args : []);
@@ -6110,6 +6153,10 @@ window.__WAVED_CRX_BRIDGE = {
     openNewTabHome();
     navigate(url, false, true);
   },
+  reloadTab(tabId) {
+    const f = this.getFrame(tabId);
+    try { f?.contentWindow?.location?.reload(); } catch {}
+  },
   broadcastStorage(extId, area, changes) {
     for (const t of browserTabs) {
       try {
@@ -6117,32 +6164,37 @@ window.__WAVED_CRX_BRIDGE = {
         if (typeof fn === "function") fn(changes, area);
       } catch {}
     }
+    const bg = this.bgHandlers.get(extId);
+    if (bg && typeof bg.onStorage === "function") {
+      try { bg.onStorage(changes, area); } catch {}
+    }
   }
 };
 
-function buildCrxScriptBundle(ext, jsList, isPopup = false) {
+function buildCrxScriptBundle(ext, jsList, role = "content") {
   const idStr = JSON.stringify(ext.id);
   const manStr = JSON.stringify(ext.manifest || { name: ext.name, version: ext.version || "1.0", manifest_version: 3 });
   const msgStr = JSON.stringify(ext.messages || {});
   const resStr = JSON.stringify(ext.resources || {});
+  const roleStr = JSON.stringify(role === true ? "popup" : (role || "content"));
   const shim = `(function(){
-    var __id=${idStr},__man=${manStr},__msgs=${msgStr},__res=${resStr},__pfx="waved_crx_st_"+__id+"_",__isPop=${isPopup ? "true" : "false"};
+    var __id=${idStr},__man=${manStr},__msgs=${msgStr},__res=${resStr},__pfx="waved_crx_st_"+__id+"_",__role=${roleStr};
     var __br=null;
-    try{__br=__isPop?(window.parent&&window.parent.__WAVED_CRX_BRIDGE):null}catch{}
-    var __ev=function(){var ls=[];return{addListener:function(f){if(typeof f==="function")ls.push(f)},removeListener:function(f){ls=ls.filter(function(x){return x!==f})},hasListener:function(f){return ls.indexOf(f)!==-1},_emit:function(){var a=arguments;ls.forEach(function(f){try{f.apply(null,a)}catch{}})}}};
-    var __onChanged=__ev();
-    var __onMsg=__ev();
+    try{__br=(__role==="popup"||__role==="bg")?(window.parent&&window.parent.__WAVED_CRX_BRIDGE):null}catch{}
+    var __ev=function(){var ls=[];return{addListener:function(f){if(typeof f==="function"&&ls.indexOf(f)===-1)ls.push(f)},removeListener:function(f){ls=ls.filter(function(x){return x!==f})},hasListener:function(f){return ls.indexOf(f)!==-1},hasListeners:function(){return ls.length>0},_emit:function(){var a=arguments,ret;ls.slice().forEach(function(f){try{var r=f.apply(null,a);if(r!==undefined)ret=r}catch{}});return ret}}};
+    var __onChanged=__ev(),__onMsg=__ev(),__onConn=__ev();
     var __ls=function(area){
       var p=__pfx+area+"_";
       var readAll=function(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(p)===0){try{o[k.slice(p.length)]=JSON.parse(localStorage.getItem(k))}catch{o[k.slice(p.length)]=localStorage.getItem(k)}}}}catch{}return o};
       return {
+        QUOTA_BYTES:5242880,
         get:function(keys,cb){
           var all=readAll(),out={};
           if(keys==null){out=all}
           else if(typeof keys==="string"){if(keys in all)out[keys]=all[keys]}
           else if(Array.isArray(keys)){keys.forEach(function(k){if(k in all)out[k]=all[k]})}
           else if(typeof keys==="object"){Object.keys(keys).forEach(function(k){out[k]=(k in all)?all[k]:keys[k]})}
-          if(typeof cb==="function"){try{cb(out)}catch{}}
+          if(typeof cb==="function"){setTimeout(function(){try{cb(out)}catch{}},0)}
           return Promise.resolve(out);
         },
         set:function(items,cb){
@@ -6150,42 +6202,71 @@ function buildCrxScriptBundle(ext, jsList, isPopup = false) {
           try{Object.keys(items||{}).forEach(function(k){changes[k]={oldValue:oldAll[k],newValue:items[k]};localStorage.setItem(p+k,JSON.stringify(items[k]))})}catch{}
           __onChanged._emit(changes,area);
           try{if(__br)__br.broadcastStorage(__id,area,changes)}catch{}
-          if(typeof cb==="function"){try{cb()}catch{}}
+          if(typeof cb==="function"){setTimeout(function(){try{cb()}catch{}},0)}
           return Promise.resolve();
         },
         remove:function(keys,cb){
           var arr=Array.isArray(keys)?keys:[keys];
           try{arr.forEach(function(k){localStorage.removeItem(p+k)})}catch{}
-          if(typeof cb==="function"){try{cb()}catch{}}
+          if(typeof cb==="function"){setTimeout(function(){try{cb()}catch{}},0)}
           return Promise.resolve();
         },
         clear:function(cb){
           try{Object.keys(readAll()).forEach(function(k){localStorage.removeItem(p+k)})}catch{}
-          if(typeof cb==="function"){try{cb()}catch{}}
+          if(typeof cb==="function"){setTimeout(function(){try{cb()}catch{}},0)}
           return Promise.resolve();
-        }
+        },
+        getBytesInUse:function(k,cb){var f=typeof k==="function"?k:cb;if(typeof f==="function")f(0);return Promise.resolve(0)}
       };
     };
-    var __ch={
+    var __stubNs=function(){
+      var cache={};
+      return new Proxy({},{
+        get:function(t,prop){
+          if(typeof prop==="symbol")return undefined;
+          if(prop in cache)return cache[prop];
+          if(typeof prop==="string"&&/^on[A-Z]/.test(prop)){cache[prop]=__ev();return cache[prop]}
+          cache[prop]=function(){
+            var args=arguments,last=args.length?args[args.length-1]:null;
+            var def=prop==="getAll"||prop==="getFontList"||prop==="query"?[]:(prop==="contains"||prop==="request"?true:undefined);
+            if(typeof last==="function"){setTimeout(function(){try{last(def)}catch{}},0)}
+            return Promise.resolve(def);
+          };
+          return cache[prop];
+        }
+      });
+    };
+    var __raw={
       runtime:{
         id:__id,
         lastError:null,
         getManifest:function(){return __man},
-        getURL:function(path){var k=String(path||"").replace(/^\\/+/,"");return __res[k]||("chrome-extension://"+__id+"/"+k)},
+        getURL:function(path){var k=String(path||"").replace(/^\\/+/,"");return (window.__WAVED_URL_MAP&&window.__WAVED_URL_MAP[k])||__res[k]||("chrome-extension://"+__id+"/"+k)},
+        getPlatformInfo:function(cb){var info={os:"linux",arch:"x86-64",nacl_arch:"x86-64"};if(typeof cb==="function")cb(info);return Promise.resolve(info)},
+        getBrowserInfo:function(cb){var info={name:"Chrome",vendor:"Google",version:"131.0.0.0",buildID:""};if(typeof cb==="function")cb(info);return Promise.resolve(info)},
+        openOptionsPage:function(cb){if(typeof cb==="function")cb();return Promise.resolve()},
+        getBackgroundPage:function(cb){if(typeof cb==="function")cb(window);return Promise.resolve(window)},
         sendMessage:function(a,b,c){
           var msg=typeof a==="string"&&b!==undefined&&typeof b!=="function"?b:a;
           var cb=typeof b==="function"?b:(typeof c==="function"?c:null);
           return new Promise(function(res){
             var done=function(v){if(cb){try{cb(v)}catch{}}res(v)};
-            if(__br){__br.sendMessage(__id,null,msg,done)}else{setTimeout(function(){done(undefined)},0)}
+            if(__br){__br.sendMessage(__id,null,msg,done,__role==="bg")}else{setTimeout(function(){done(undefined)},0)}
           });
         },
-        connect:function(){return{name:"",onMessage:__ev(),onDisconnect:__ev(),postMessage:function(){},disconnect:function(){}}},
+        connect:function(a,b){
+          var info=typeof a==="string"?(b||{name:a}):(a||{});
+          if(__br&&__role!=="bg")return __br.connectPort(__id,info,{id:__id});
+          return{name:info.name||"",onMessage:__ev(),onDisconnect:__ev(),postMessage:function(){},disconnect:function(){}};
+        },
         onMessage:__onMsg,
-        onConnect:__ev(),
-        onInstalled:__ev()
+        onConnect:__onConn,
+        onInstalled:__ev(),
+        onStartup:__ev(),
+        onSuspend:__ev(),
+        onUpdateAvailable:__ev()
       },
-      storage:{local:__ls("local"),sync:__ls("sync"),session:__ls("session"),onChanged:__onChanged},
+      storage:{local:__ls("local"),sync:__ls("sync"),session:__ls("session"),managed:__ls("managed"),onChanged:__onChanged},
       i18n:{
         getMessage:function(k,subs){
           var e=__msgs[k]||__msgs[String(k||"").toLowerCase()];
@@ -6193,27 +6274,38 @@ function buildCrxScriptBundle(ext, jsList, isPopup = false) {
           if(m&&subs){var arr=Array.isArray(subs)?subs:[subs];arr.forEach(function(s,i){m=m.replace(new RegExp("\\\\$"+(i+1),"g"),String(s))})}
           return m;
         },
-        getUILanguage:function(){return navigator.language||"en"}
+        getUILanguage:function(){return navigator.language||"en"},
+        getAcceptLanguages:function(cb){var a=[navigator.language||"en"];if(typeof cb==="function")cb(a);return Promise.resolve(a)}
       },
       tabs:{
         query:function(q,cb){
-          var res=__br?__br.queryTabs():[{id:1,active:true,currentWindow:true,windowId:1,url:location.href,title:document.title,status:"complete"}];
-          if(q&&q.active&&res.length>1){var act=res.filter(function(t){return t.active});if(act.length)res=act}
-          if(typeof cb==="function"){try{cb(res)}catch{}}
+          var res=__br?__br.queryTabs(q):[{id:1,index:0,active:true,currentWindow:true,windowId:1,url:location.href,title:document.title,status:"complete"}];
+          if(typeof cb==="function"){setTimeout(function(){try{cb(res)}catch{}},0)}
           return Promise.resolve(res);
+        },
+        get:function(id,cb){
+          var t=__br?__br.getTab(id):{id:1,index:0,active:true,currentWindow:true,windowId:1,url:location.href,title:document.title,status:"complete"};
+          if(typeof cb==="function"){setTimeout(function(){try{cb(t)}catch{}},0)}
+          return Promise.resolve(t);
         },
         sendMessage:function(id,msg,opts,cb){
           if(typeof opts==="function"){cb=opts}
           return new Promise(function(res){
             var done=function(v){if(typeof cb==="function"){try{cb(v)}catch{}}res(v)};
-            if(__br){__br.sendMessage(__id,id,msg,done)}else{setTimeout(function(){done(undefined)},0)}
+            if(__br){__br.sendMessage(__id,id,msg,done,__role==="bg")}else{setTimeout(function(){done(undefined)},0)}
           });
         },
         create:function(props,cb){
           if(__br&&props&&props.url)__br.openTab(props.url);
           var t={id:Date.now(),url:(props&&props.url)||""};
-          if(typeof cb==="function"){try{cb(t)}catch{}}
+          if(typeof cb==="function")cb(t);
           return Promise.resolve(t);
+        },
+        reload:function(id,opts,cb){
+          if(__br)__br.reloadTab(typeof id==="number"?id:null);
+          var f=typeof id==="function"?id:(typeof opts==="function"?opts:cb);
+          if(typeof f==="function")f();
+          return Promise.resolve();
         },
         executeScript:function(id,opts,cb){
           if(typeof id==="object"){cb=opts;opts=id;id=null}
@@ -6227,8 +6319,14 @@ function buildCrxScriptBundle(ext, jsList, isPopup = false) {
           if(typeof cb==="function")p.then(cb);
           return p;
         },
-        onUpdated:__ev(),
-        onActivated:__ev()
+        onUpdated:__ev(),onActivated:__ev(),onRemoved:__ev(),onCreated:__ev(),onReplaced:__ev(),onZoomChange:__ev()
+      },
+      windows:{
+        WINDOW_ID_CURRENT:-2,
+        getCurrent:function(o,cb){var f=typeof o==="function"?o:cb;var w={id:1,focused:true,type:"normal",state:"normal",tabs:__br?__br.queryTabs():[]};if(typeof f==="function")f(w);return Promise.resolve(w)},
+        getLastFocused:function(o,cb){var f=typeof o==="function"?o:cb;var w={id:1,focused:true,type:"normal",state:"normal",tabs:__br?__br.queryTabs():[]};if(typeof f==="function")f(w);return Promise.resolve(w)},
+        getAll:function(o,cb){var f=typeof o==="function"?o:cb;var w=[{id:1,focused:true,type:"normal",state:"normal",tabs:__br?__br.queryTabs():[]}];if(typeof f==="function")f(w);return Promise.resolve(w)},
+        onFocusChanged:__ev(),onCreated:__ev(),onRemoved:__ev()
       },
       scripting:{
         executeScript:function(opts,cb){
@@ -6242,17 +6340,39 @@ function buildCrxScriptBundle(ext, jsList, isPopup = false) {
           var p=__br?__br.insertCSS(__id,tid,opts):Promise.resolve();
           if(typeof cb==="function")p.then(cb);
           return p;
-        }
+        },
+        removeCSS:function(o,cb){if(typeof cb==="function")cb();return Promise.resolve()},
+        registerContentScripts:function(o,cb){if(typeof cb==="function")cb();return Promise.resolve()},
+        getRegisteredContentScripts:function(o,cb){var f=typeof o==="function"?o:cb;if(typeof f==="function")f([]);return Promise.resolve([])}
       },
-      action:{setBadgeText:function(){return Promise.resolve()},setBadgeBackgroundColor:function(){return Promise.resolve()},setIcon:function(){return Promise.resolve()},setTitle:function(){return Promise.resolve()}},
       permissions:{
         contains:function(p,cb){if(typeof cb==="function")cb(true);return Promise.resolve(true)},
-        request:function(p,cb){if(typeof cb==="function")cb(true);return Promise.resolve(true)}
-      }
+        request:function(p,cb){if(typeof cb==="function")cb(true);return Promise.resolve(true)},
+        getAll:function(cb){var r={permissions:[],origins:["<all_urls>"]};if(typeof cb==="function")cb(r);return Promise.resolve(r)},
+        onAdded:__ev(),onRemoved:__ev()
+      },
+      commands:{getAll:function(cb){if(typeof cb==="function")cb([]);return Promise.resolve([])},onCommand:__ev()},
+      fontSettings:{getFontList:function(cb){var f=[{fontId:"system-ui",displayName:"System UI"},{fontId:"Arial",displayName:"Arial"},{fontId:"Georgia",displayName:"Georgia"},{fontId:"monospace",displayName:"Monospace"}];if(typeof cb==="function")cb(f);return Promise.resolve(f)}},
+      management:{getSelf:function(cb){var s={id:__id,name:__man.name||__id,version:__man.version||"1.0",enabled:true,installType:"normal"};if(typeof cb==="function")cb(s);return Promise.resolve(s)}}
     };
-    __ch.browserAction=__ch.action;
-    __ch.extension={getURL:__ch.runtime.getURL};
-    if(!__isPop){
+    __raw.action=__stubNs();
+    __raw.browserAction=__raw.action;
+    __raw.extension={getURL:__raw.runtime.getURL,getBackgroundPage:__raw.runtime.getBackgroundPage};
+    var __ch=new Proxy(__raw,{
+      get:function(t,prop){
+        if(prop in t)return t[prop];
+        if(typeof prop==="symbol")return undefined;
+        t[prop]=__stubNs();
+        return t[prop];
+      }
+    });
+    if(__role==="bg"&&__br){
+      __br.registerBg(__id,{
+        onMessage:function(msg,sender,sendResp){return __onMsg._emit(msg,sender,sendResp)},
+        onConnect:function(port){__onConn._emit(port)},
+        onStorage:function(changes,area){__onChanged._emit(changes,area)}
+      });
+    } else if(__role==="content"){
       try{
         window.__WAVED_CRX_RECEIVERS=window.__WAVED_CRX_RECEIVERS||{};
         window.__WAVED_CRX_RECEIVERS[__id]=function(msg,sender,sendResp){__onMsg._emit(msg,sender,sendResp)};
@@ -6449,12 +6569,35 @@ async function parseExtensionPackage(idHint, rawBytes) {
   const popupFiles = {};
   for (const [k, b] of files.entries()) {
     const mime = mimeFor(k);
-    if (b.length <= 120000 && /\.(png|svg|css|json|gif|webp)$/i.test(k)) {
+    if (b.length <= 180000 && /\.(png|svg|css|json|gif|webp)$/i.test(k)) {
       resources[k] = bytesToDataUrl(b, mime);
     }
-    if (b.length <= 650000 && /\.(html|htm|js|mjs|css|json|svg|png|jpg|jpeg|gif|webp|woff2?)$/i.test(k)) {
+    if (b.length <= 4500000 && /\.(html|htm|js|mjs|css|json|svg|png|jpg|jpeg|gif|webp|woff2?)$/i.test(k)) {
       const isText = /\.(html|htm|js|mjs|css|json|svg)$/i.test(k);
       popupFiles[k] = isText ? { t: 1, m: mime, d: dec.decode(b) } : { t: 0, m: mime, d: bytesToDataUrl(b, mime) };
+    }
+  }
+  const bgScripts = [];
+  let bgType = "";
+  if (manifest.background && typeof manifest.background === "object") {
+    if (manifest.background.service_worker) {
+      bgScripts.push(String(manifest.background.service_worker).replace(/^\/+/, ""));
+      bgType = manifest.background.type || "";
+    } else if (Array.isArray(manifest.background.scripts)) {
+      for (const s of manifest.background.scripts) bgScripts.push(String(s).replace(/^\/+/, ""));
+    } else if (manifest.background.page) {
+      const bp = String(manifest.background.page).replace(/^\/+/, "");
+      const bpb = files.get(bp);
+      if (bpb) {
+        const bDir = bp.includes("/") ? bp.slice(0, bp.lastIndexOf("/") + 1) : "";
+        const bHtml = dec.decode(bpb);
+        let sm;
+        const srx = /<script\b[^>]*src=["']([^"']+)["'][^>]*>/gi;
+        while ((sm = srx.exec(bHtml)) !== null) {
+          const r = resolveCrxRelPath(bDir, sm[1]);
+          if (r) bgScripts.push(r);
+        }
+      }
     }
   }
   const popupPath = String((manifest.action && manifest.action.default_popup) || (manifest.browser_action && manifest.browser_action.default_popup) || "").replace(/^\/+/, "");
@@ -6462,12 +6605,14 @@ async function parseExtensionPackage(idHint, rawBytes) {
   const id = idHint || ("zip_" + name.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 24) + "_" + Date.now().toString(36));
   return {
     id,
-    crxVer: 2,
+    crxVer: 3,
     name,
     version: manifest.version || "1.0",
     description,
     icon,
     contentScripts,
+    bgScripts,
+    bgType,
     popupPath,
     popupHtml,
     popupFiles,
@@ -6936,6 +7081,7 @@ function runCrxOnActiveTab(ext) {
 }
 
 let activePopupBlobUrls = [];
+const crxBgFrames = new Map();
 function revokePopupBlobs() {
   for (const u of activePopupBlobUrls) {
     try { URL.revokeObjectURL(u); } catch {}
@@ -6954,6 +7100,71 @@ function resolveCrxRelPath(baseDir, rel) {
     else out.push(part);
   }
   return out.join("/");
+}
+
+function buildCrxBlobEnv(ext, baseDir, trackArr) {
+  const pf = ext.popupFiles || {};
+  const urlMap = {};
+  const imports = {};
+  for (const [k, entry] of Object.entries(pf)) {
+    let url = "";
+    if (entry.t === 0) {
+      url = entry.d;
+    } else if (entry.m === "text/css") {
+      const cDir = k.includes("/") ? k.slice(0, k.lastIndexOf("/") + 1) : "";
+      const rewrittenCss = entry.d.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi, (m, q, ref) => {
+        const tgt = resolveCrxRelPath(cDir, ref);
+        const hit = tgt && (pf[tgt] || pf[ref.replace(/^\/+/, "")]);
+        if (hit && hit.t === 0) return 'url("' + hit.d + '")';
+        return m;
+      });
+      url = URL.createObjectURL(new Blob([rewrittenCss], { type: "text/css" }));
+      if (trackArr) trackArr.push(url);
+    } else {
+      url = URL.createObjectURL(new Blob([entry.d], { type: entry.m }));
+      if (trackArr) trackArr.push(url);
+    }
+    urlMap[k] = url;
+    if (entry.m === "application/javascript") {
+      imports["/" + k] = url;
+      imports["./" + k] = url;
+      imports[k] = url;
+      if (baseDir && k.startsWith(baseDir)) {
+        const subK = k.slice(baseDir.length);
+        imports["./" + subK] = url;
+        imports[subK] = url;
+      }
+    }
+  }
+  const importMapTag = Object.keys(imports).length
+    ? '<script type="importmap">' + JSON.stringify({ imports }) + "<\/script>"
+    : "";
+  const fetchPatch = `<script>(function(){var __u=${JSON.stringify(urlMap)},__d=${JSON.stringify(baseDir)};window.__WAVED_URL_MAP=__u;var __of=window.fetch;function __map(s){if(!s||/^(https?:|blob:|data:)/i.test(s))return "";var c=String(s).replace(/^chrome-extension:\\/\\/[^/]+\\//i,"").split(/[?#]/)[0].replace(/^\\/?/,"");if(__u[c])return __u[c];if(__d&&__u[__d+c])return __u[__d+c];return ""}window.fetch=function(r,o){try{var s=typeof r==="string"?r:(r&&r.url)||"";var u=__map(s);if(u)return __of.call(window,u,o)}catch{}return __of.call(window,r,o)};var __xo=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){try{var mu=__map(u);if(mu)arguments[1]=mu}catch{}return __xo.apply(this,arguments)};})();<\/script>`;
+  return { urlMap, importMapTag, fetchPatch };
+}
+
+async function ensureCrxBackground(ext) {
+  if (!ext || !ext.id || crxBgFrames.has(ext.id)) return;
+  const host = $("crx-bg-host");
+  if (!host || !Array.isArray(ext.bgScripts) || !ext.bgScripts.length) return;
+  const first = ext.bgScripts[0];
+  const bDir = first.includes("/") ? first.slice(0, first.lastIndexOf("/") + 1) : "";
+  const env = buildCrxBlobEnv(ext, bDir, null);
+  const shim = "<script>" + buildCrxScriptBundle(ext, [], "bg").replace(/<\/script>/gi, "<\\/script>") + "<\/script>";
+  const tags = ext.bgScripts.map((p) => {
+    const u = env.urlMap[p];
+    if (!u) return "";
+    return ext.bgType === "module" ? `<script type="module" src="${u}"><\/script>` : `<script src="${u}"><\/script>`;
+  }).join("");
+  if (!tags) return;
+  const html = "<!doctype html><html><head>" + env.importMapTag + env.fetchPatch + shim + "</head><body>" + tags + "</body></html>";
+  const docUrl = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  const bf = document.createElement("iframe");
+  bf.setAttribute("sandbox", "allow-scripts allow-same-origin");
+  bf.src = docUrl;
+  host.appendChild(bf);
+  crxBgFrames.set(ext.id, bf);
+  await new Promise((r) => setTimeout(r, 150));
 }
 
 async function openCrxPopup(ext) {
@@ -6988,7 +7199,7 @@ async function openCrxPopup(ext) {
   }
   mod.hidden = false;
 
-  if (!ext.popupFiles && /^[a-p]{32}$/i.test(ext.id) && window.__wavedStandalone?.wispRequest) {
+  if ((ext.crxVer || 0) < 3 && /^[a-p]{32}$/i.test(ext.id) && window.__wavedStandalone?.wispRequest) {
     frm.removeAttribute("src");
     frm.srcdoc = '<!doctype html><html><body style="margin:0;height:100vh;display:grid;place-items:center;background:#12141a;color:#9aa0a6;font:13px system-ui,sans-serif;"><div style="display:flex;flex-direction:column;align-items:center;gap:12px;"><div style="width:24px;height:24px;border-radius:50%;border:2.5px solid rgba(255,255,255,.15);border-top-color:#8ab4f8;animation:s .7s linear infinite"></div><div>Updating extension runtime...</div></div><style>@keyframes s{to{transform:rotate(360deg)}}</style></body></html>';
     try {
@@ -7003,43 +7214,12 @@ async function openCrxPopup(ext) {
     } catch {}
   }
 
+  await ensureCrxBackground(ext);
+
   revokePopupBlobs();
-  const pf = ext.popupFiles || {};
   const pPath = ext.popupPath || "";
   const pDir = pPath.includes("/") ? pPath.slice(0, pPath.lastIndexOf("/") + 1) : "";
-  const urlMap = {};
-  const imports = {};
-
-  for (const [k, entry] of Object.entries(pf)) {
-    let url = "";
-    if (entry.t === 0) {
-      url = entry.d;
-    } else if (entry.m === "text/css") {
-      const cDir = k.includes("/") ? k.slice(0, k.lastIndexOf("/") + 1) : "";
-      const rewrittenCss = entry.d.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi, (m, q, ref) => {
-        const tgt = resolveCrxRelPath(cDir, ref);
-        const hit = tgt && (pf[tgt] || pf[ref.replace(/^\/+/, "")]);
-        if (hit && hit.t === 0) return 'url("' + hit.d + '")';
-        return m;
-      });
-      url = URL.createObjectURL(new Blob([rewrittenCss], { type: "text/css" }));
-      activePopupBlobUrls.push(url);
-    } else {
-      url = URL.createObjectURL(new Blob([entry.d], { type: entry.m }));
-      activePopupBlobUrls.push(url);
-    }
-    urlMap[k] = url;
-    if (entry.m === "application/javascript") {
-      imports["/" + k] = url;
-      imports["./" + k] = url;
-      imports[k] = url;
-      if (pDir && k.startsWith(pDir)) {
-        const subK = k.slice(pDir.length);
-        imports["./" + subK] = url;
-        imports[subK] = url;
-      }
-    }
-  }
+  const env = buildCrxBlobEnv(ext, pDir, activePopupBlobUrls);
 
   let raw = String(ext.popupHtml || "");
   raw = raw.replace(/<meta[^>]+http-equiv=["']Content-Security-Policy["'][^>]*>/gi, "");
@@ -7048,27 +7228,24 @@ async function openCrxPopup(ext) {
     const hm = m.match(/href=["']([^"']+)["']/i);
     if (!hm) return m;
     const tgt = resolveCrxRelPath(pDir, hm[1]);
-    const u = (tgt && urlMap[tgt]) || urlMap[hm[1].replace(/^\/+/, "")];
+    const u = (tgt && env.urlMap[tgt]) || env.urlMap[hm[1].replace(/^\/+/, "")];
     return u ? m.replace(hm[1], u) : m;
   });
   raw = raw.replace(/<script\b([^>]*)src=["']([^"']+)["']([^>]*)>/gi, (m, pre, src, post) => {
     const tgt = resolveCrxRelPath(pDir, src);
-    const u = (tgt && urlMap[tgt]) || urlMap[src.replace(/^\/+/, "")];
+    const u = (tgt && env.urlMap[tgt]) || env.urlMap[src.replace(/^\/+/, "")];
     return u ? `<script${pre}src="${u}"${post}>` : m;
   });
   raw = raw.replace(/(<(?:img|source|video|audio)\b[^>]*\bsrc=["'])([^"']+)(["'])/gi, (m, a, src, c) => {
     const tgt = resolveCrxRelPath(pDir, src);
-    const u = (tgt && urlMap[tgt]) || urlMap[src.replace(/^\/+/, "")];
+    const u = (tgt && env.urlMap[tgt]) || env.urlMap[src.replace(/^\/+/, "")];
     return u ? (a + u + c) : m;
   });
 
-  const importMapTag = Object.keys(imports).length
-    ? '<script type="importmap">' + JSON.stringify({ imports }) + "<\/script>"
-    : "";
-  const fetchPatch = `<script>(function(){var __u=${JSON.stringify(urlMap)},__d=${JSON.stringify(pDir)},__of=window.fetch;window.fetch=function(r,o){try{var s=typeof r==="string"?r:(r&&r.url)||"";if(s&&!/^(https?:|blob:|data:)/i.test(s)){var c=s.replace(/^chrome-extension:\\/\\/[^/]+\\//i,"").replace(/^\\/?/,"");var k=__u[c]?c:(__u[__d+c]?(__d+c):"");if(k)return __of.call(window,__u[k],o)}}catch{}return __of.call(window,r,o)};})();<\/script>`;
   const baseCss = "<style>html,body{margin:0;min-width:280px;min-height:180px;font-family:system-ui,-apple-system,sans-serif;}</style>";
-  const shimScript = "<script>" + buildCrxScriptBundle(ext, [], true).replace(/<\/script>/gi, "<\\/script>") + "<\/script>";
-  const injectHead = baseCss + importMapTag + fetchPatch + shimScript;
+  const shimScript = "<script>" + buildCrxScriptBundle(ext, [], "popup").replace(/<\/script>/gi, "<\\/script>") + "<\/script>";
+  const watchdog = `<script>(function(){var errs=[];window.addEventListener("error",function(e){errs.push(e.message||"Script error")});window.addEventListener("unhandledrejection",function(e){errs.push(String(e.reason&&e.reason.message||e.reason||"Async error"))});setTimeout(function(){try{var b=document.body;if(!b)return;var txt=(b.innerText||"").trim();var hasUi=b.querySelector("button,input,select,a,canvas,svg,img,iframe");if(!txt&&!hasUi){b.style.cssText="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:#12141a;color:#e8eaed;font:13px/1.5 system-ui,sans-serif;text-align:center;";b.innerHTML='<div style="max-width:300px;display:flex;flex-direction:column;gap:8px;align-items:center;"><div style="font-weight:600;font-size:14px;">Popup could not render in web sandbox</div><div style="color:#9aa0a6;font-size:12px;">'+(errs.length?errs[0].replace(/</g,"&lt;"):"This extension requires Chrome-only background APIs. Its content scripts still run automatically on proxied pages.")+'</div></div>'}}catch{}},2200);})();<\/script>`;
+  const injectHead = baseCss + env.importMapTag + env.fetchPatch + shimScript + watchdog;
   const finalHtml = /<head[^>]*>/i.test(raw)
     ? raw.replace(/<head[^>]*>/i, (m) => m + injectHead)
     : "<!doctype html><html><head>" + injectHead + "</head><body>" + raw + "</body></html>";
@@ -7087,101 +7264,44 @@ function renderExtPopover() {
   if (!crxExtensions.length && !allCustom.length) {
     const emp = document.createElement("div");
     emp.className = "extpop-empty";
-    emp.innerHTML = '<span>No extensions installed yet</span>';
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "extp-btn pri";
-    b.style.height = "30px";
-    b.style.fontSize = "12px";
-    b.textContent = "Browse Extensions";
-    b.addEventListener("click", () => {
-      const pop = $("ext-popover");
-      if (pop) pop.hidden = true;
-      openExtensionsTab();
-    });
-    emp.appendChild(b);
+    emp.textContent = "No extensions installed";
     list.appendChild(emp);
     return;
   }
   for (const ext of crxExtensions) {
     const key = "crx:" + ext.id;
     const isOn = Boolean(enabledExtensions[key]);
-    const row = document.createElement("div");
-    row.className = "extpop-row";
-    const ico = document.createElement("div");
-    ico.className = "extpop-ico";
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "extpop-tile" + (isOn ? " on" : "");
+    tile.title = ext.name || ext.id;
+    tile.setAttribute("aria-label", ext.name || ext.id);
     if (ext.icon) {
       const img = document.createElement("img");
       img.src = ext.icon;
       img.alt = "";
-      ico.appendChild(img);
+      tile.appendChild(img);
     } else {
-      ico.textContent = (ext.name || "E").charAt(0).toUpperCase();
+      tile.textContent = (ext.name || "E").charAt(0).toUpperCase();
     }
-    const main = document.createElement("div");
-    main.className = "extpop-main";
-    const nm = document.createElement("div");
-    nm.className = "extpop-name";
-    nm.textContent = ext.name || ext.id;
-    const meta = document.createElement("div");
-    meta.className = "extpop-meta";
-    meta.textContent = ext.popupHtml ? "Click to open popup" : "Click to run on active tab";
-    main.append(nm, meta);
-    main.addEventListener("click", () => openCrxPopup(ext));
-    const sw = document.createElement("button");
-    sw.type = "button";
-    sw.className = "waved-switch";
-    sw.setAttribute("role", "switch");
-    sw.setAttribute("aria-checked", isOn ? "true" : "false");
-    sw.addEventListener("click", (e) => {
-      e.stopPropagation();
-      enabledExtensions[key] = !enabledExtensions[key];
-      saveExtensionState();
-      applyExtensionsToAllFrames();
-      renderExtPopover();
-      if ($("ext-page-panel") && !$("ext-page-panel").hidden) renderExtensionsPage();
-    });
-    row.append(ico, main, sw);
-    list.appendChild(row);
+    tile.addEventListener("click", () => openCrxPopup(ext));
+    list.appendChild(tile);
   }
   for (const ext of allCustom) {
     const isOn = Boolean(enabledExtensions[ext.id]);
-    const row = document.createElement("div");
-    row.className = "extpop-row";
-    const ico = document.createElement("div");
-    ico.className = "extpop-ico";
-    ico.textContent = (ext.name || ext.id).charAt(0).toUpperCase();
-    const main = document.createElement("div");
-    main.className = "extpop-main";
-    const nm = document.createElement("div");
-    nm.className = "extpop-name";
-    nm.textContent = ext.name || ext.id;
-    const meta = document.createElement("div");
-    meta.className = "extpop-meta";
-    meta.textContent = "Custom script";
-    main.append(nm, meta);
-    main.addEventListener("click", () => {
-      enabledExtensions[ext.id] = true;
-      saveExtensionState();
-      applyExtensionsToAllFrames();
-      const pop = $("ext-popover");
-      if (pop) pop.hidden = true;
-    });
-    const sw = document.createElement("button");
-    sw.type = "button";
-    sw.className = "waved-switch";
-    sw.setAttribute("role", "switch");
-    sw.setAttribute("aria-checked", isOn ? "true" : "false");
-    sw.addEventListener("click", (e) => {
-      e.stopPropagation();
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "extpop-tile" + (isOn ? " on" : "");
+    tile.title = ext.name || ext.id;
+    tile.setAttribute("aria-label", ext.name || ext.id);
+    tile.textContent = (ext.name || ext.id).charAt(0).toUpperCase();
+    tile.addEventListener("click", () => {
       enabledExtensions[ext.id] = !enabledExtensions[ext.id];
       saveExtensionState();
       applyExtensionsToAllFrames();
       renderExtPopover();
-      if ($("ext-page-panel") && !$("ext-page-panel").hidden) renderExtensionsPage();
     });
-    row.append(ico, main, sw);
-    list.appendChild(row);
+    list.appendChild(tile);
   }
 }
 
