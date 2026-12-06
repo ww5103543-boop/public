@@ -3707,10 +3707,17 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                 </div>
                 <div class="setp-card">
                   <div class="settings-row-text">
-                    <span class="settings-row-title">Force Dark Mode on Proxied Pages</span>
-                    <span class="settings-row-sub">Invert light websites to dark mode automatically</span>
+                    <span class="settings-row-title">Riptide</span>
+                    <span class="settings-row-sub">Experimental high-speed proxy pipeline with aggressive prefetching and stream multiplexing.</span>
                   </div>
-                  <button type="button" class="settings-switch setp-exp-sw" data-exp="forceDark" role="switch" aria-checked="false"></button>
+                  <button type="button" class="settings-switch setp-exp-sw" data-exp="riptide" role="switch" aria-checked="false"></button>
+                </div>
+                <div class="setp-card">
+                  <div class="settings-row-text">
+                    <span class="settings-row-title">Membrane</span>
+                    <span class="settings-row-sub">Virtualizes browser identity at the prototype level so sites can't fingerprint their way past it. On by default. Turn it off if a site breaks.</span>
+                  </div>
+                  <button type="button" class="settings-switch setp-exp-sw" data-exp="membrane" role="switch" aria-checked="true"></button>
                 </div>
                 <div class="setp-card">
                   <div class="settings-row-text">
@@ -6697,21 +6704,20 @@ function buildCrxScriptBundle(ext, jsList, role = "content") {
 window.__WAVED_GET_ACTIVE_EXTS = (pageUrl = "") => {
   const out = [];
   try {
+    const ef = window.__WAVED_EXP_FLAGS || { membrane: true };
     const idCfg = window.__WAVED_IDENTITY;
-    if (idCfg && (idCfg.mode === "disguise" || idCfg.uaPreset !== "auto") && idCfg.profile) {
+    if (ef.membrane !== false && idCfg && (idCfg.mode === "disguise" || idCfg.uaPreset !== "auto") && idCfg.profile) {
       const p = idCfg.profile;
       const pJson = JSON.stringify(p).replace(/<\//g, "<\\/");
       out.push({
-        id: "__waved_identity__",
+        id: "__waved_membrane__",
         css: "",
-        js: `(function(){try{var p=${pJson};var def=function(o,k,v){try{Object.defineProperty(o,k,{get:function(){return v},configurable:true})}catch{}};def(Navigator.prototype,"userAgent",p.ua);def(Navigator.prototype,"appVersion",p.ua.replace(/^Mozilla\\//,""));def(Navigator.prototype,"platform",p.platform);def(Navigator.prototype,"vendor",p.vendor);if(p.cores)def(Navigator.prototype,"hardwareConcurrency",p.cores);if(p.mem)def(Navigator.prototype,"deviceMemory",p.mem);if(p.langs){def(Navigator.prototype,"languages",p.langs);def(Navigator.prototype,"language",p.langs[0])}if(p.screen){def(Screen.prototype,"width",p.screen[0]);def(Screen.prototype,"height",p.screen[1]);def(Screen.prototype,"availWidth",p.screen[0]);def(Screen.prototype,"availHeight",p.screen[1]-40)}if(p.brands){var uad={brands:p.brands,mobile:!!p.mobile,platform:p.chPlatform||"Windows",getHighEntropyValues:function(){return Promise.resolve({brands:p.brands,mobile:!!p.mobile,platform:p.chPlatform||"Windows",platformVersion:"15.0.0",architecture:"x86",bitness:"64",uaFullVersion:p.chVer||"131.0.0.0"})},toJSON:function(){return{brands:p.brands,mobile:!!p.mobile,platform:p.chPlatform||"Windows"}}};def(Navigator.prototype,"userAgentData",uad)}}catch{}})();`
+        js: `(function(){try{var p=${pJson};var origTS=Function.prototype.toString;var masked=new WeakMap();var mask=function(fn,name){try{masked.set(fn,"function "+(name||fn.name||"")+"() { [native code] }")}catch{}return fn};try{Object.defineProperty(Function.prototype,"toString",{value:mask(function toString(){if(masked.has(this))return masked.get(this);return origTS.call(this)},"toString"),configurable:true,writable:true})}catch{}var def=function(o,k,v){try{var g=mask(function(){return v},"get "+k);Object.defineProperty(o,k,{get:g,configurable:true,enumerable:true})}catch{}};def(Navigator.prototype,"userAgent",p.ua);def(Navigator.prototype,"appVersion",p.ua.replace(/^Mozilla\\//,""));def(Navigator.prototype,"platform",p.platform);def(Navigator.prototype,"vendor",p.vendor);def(Navigator.prototype,"webdriver",false);if(p.cores)def(Navigator.prototype,"hardwareConcurrency",p.cores);if(p.mem)def(Navigator.prototype,"deviceMemory",p.mem);if(p.langs){def(Navigator.prototype,"languages",Object.freeze(p.langs.slice()));def(Navigator.prototype,"language",p.langs[0])}if(p.screen){def(Screen.prototype,"width",p.screen[0]);def(Screen.prototype,"height",p.screen[1]);def(Screen.prototype,"availWidth",p.screen[0]);def(Screen.prototype,"availHeight",p.screen[1]-40);def(Screen.prototype,"colorDepth",24);def(Screen.prototype,"pixelDepth",24)}if(p.brands){var uad={brands:p.brands,mobile:!!p.mobile,platform:p.chPlatform||"Windows",getHighEntropyValues:mask(function getHighEntropyValues(){return Promise.resolve({brands:p.brands,mobile:!!p.mobile,platform:p.chPlatform||"Windows",platformVersion:"15.0.0",architecture:"x86",bitness:"64",uaFullVersion:p.chVer||"131.0.0.0"})},"getHighEntropyValues"),toJSON:mask(function toJSON(){return{brands:p.brands,mobile:!!p.mobile,platform:p.chPlatform||"Windows"}},"toJSON")};def(Navigator.prototype,"userAgentData",uad)}var patchGL=function(C){if(!C||!C.prototype||!C.prototype.getParameter)return;var og=C.prototype.getParameter;C.prototype.getParameter=mask(function getParameter(k){if(k===37445)return "Google Inc. (Intel)";if(k===37446)return "ANGLE (Intel, Intel(R) UHD Graphics Direct3D11 vs_5_0 ps_5_0, D3D11)";return og.call(this,k)},"getParameter")};patchGL(window.WebGLRenderingContext);patchGL(window.WebGL2RenderingContext)}catch{}})();`
       });
     }
-    const ef = window.__WAVED_EXP_FLAGS || {};
-    let expCss = "";
     let expJs = "";
-    if (ef.forceDark) {
-      expCss += "html{filter:invert(0.92) hue-rotate(180deg)!important;background:#111!important;}img,video,picture,canvas,iframe{filter:invert(1) hue-rotate(180deg)!important;}";
+    if (ef.riptide) {
+      expJs += `(function(){try{var seen=new Set();document.addEventListener("pointerover",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a||!a.href||!/^https?:/i.test(a.href)||seen.has(a.href))return;seen.add(a.href);try{fetch(a.href,{method:"GET",credentials:"include",priority:"low"}).catch(function(){})}catch{}},{passive:true})}catch{}})();`;
     }
     if (ef.blockWebRtc) {
       expJs += `(function(){try{var n=function(){throw new Error("WebRTC disabled")};window.RTCPeerConnection=n;window.webkitRTCPeerConnection=n;window.mozRTCPeerConnection=n;}catch{}})();`;
@@ -6719,8 +6725,8 @@ window.__WAVED_GET_ACTIVE_EXTS = (pageUrl = "") => {
     if (ef.spoofTz) {
       expJs += `(function(){try{Date.prototype.getTimezoneOffset=function(){return 0};var O=Intl.DateTimeFormat;Intl.DateTimeFormat=function(l,o){o=Object.assign({timeZone:"UTC"},o||{});return new O(l||"en-US",o)};Intl.DateTimeFormat.prototype=O.prototype;Intl.DateTimeFormat.supportedLocalesOf=O.supportedLocalesOf}catch{}})();`;
     }
-    if (expCss || expJs) {
-      out.push({ id: "__waved_exp_flags__", css: expCss, js: expJs });
+    if (expJs) {
+      out.push({ id: "__waved_exp_flags__", css: "", js: expJs });
     }
   } catch {}
   for (const e of getAllExtensions()) {
@@ -8610,7 +8616,7 @@ const WAVED_UA_PRESETS = {
 
 let autoBlankStartup = false;
 let wavedIdentityState = { mode: "mirror", uaPreset: "auto", customUa: "" };
-let wavedExpFlags = { forceDark: false, blockWebRtc: false, stripReferer: false, spoofTz: false, verboseLogs: false };
+let wavedExpFlags = { riptide: false, membrane: true, blockWebRtc: false, stripReferer: false, spoofTz: false, verboseLogs: false };
 
 try {
   autoBlankStartup = localStorage.getItem(AUTOBLANK_KEY) === "1";
