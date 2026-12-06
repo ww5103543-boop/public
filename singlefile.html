@@ -710,36 +710,17 @@ body {
 }
 
 .tab-item.tab-enter {
-  animation: tabEnter 0.15s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.tab-item.tab-leave {
-  animation: tabLeave 0.11s cubic-bezier(0.4, 0, 1, 1) both;
-  pointer-events: none;
+  animation: tabEnter 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes tabEnter {
   from {
     opacity: 0;
-    transform: scale(0.68) translateY(-6px);
+    transform: scale(0.75) translateY(-4px);
   }
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
-  }
-}
-
-@keyframes tabLeave {
-  from {
-    opacity: 1;
-    transform: scale(1);
-    max-height: 44px;
-  }
-  to {
-    opacity: 0;
-    transform: scale(0.68);
-    max-height: 0;
-    margin-top: -6px;
   }
 }
 
@@ -6603,7 +6584,6 @@ function makeTabFallbackIcon() {
 }
 
 const renderedTabIds = new Set();
-const closingTabIds = new Set();
 
 function renderTabs() {
   if (!tabListEl) return;
@@ -6742,35 +6722,36 @@ function switchTab(id) {
   }
 }
 
-function closeTab(id) {
-  if (closingTabIds.has(id)) return;
-  const idx = browserTabs.findIndex((t) => t.id === id);
-  if (idx === -1) return;
-  const rowEl = tabListEl ? tabListEl.querySelector(`.tab-item[data-tab-id="${id}"]`) : null;
-  if (rowEl && !rowEl.classList.contains("tab-leave")) {
-    closingTabIds.add(id);
-    rowEl.classList.add("tab-leave");
-    setTimeout(() => {
-      closingTabIds.delete(id);
-      finalizeCloseTab(id);
-    }, 100);
-    return;
-  }
-  finalizeCloseTab(id);
+function teardownClosedTabFrame(closed) {
+  const f = closed && closed.frameEl;
+  if (!f) return;
+  f.hidden = true;
+  const shouldCleanupProxy = !closed.isGame || closed.inPlayer;
+  const isBase = f === frameElement;
+  const run = () => {
+    if (isBase && browserTabs.some((t) => t.frameEl === frameElement)) return;
+    if (shouldCleanupProxy) {
+      try { window.__wavedStandalone?.cleanup?.(f); } catch {}
+    }
+    if (!isBase) {
+      try { f.src = "about:blank"; } catch {}
+      try { f.removeAttribute("srcdoc"); } catch {}
+      try { f.remove(); } catch {}
+    } else {
+      try { f.removeAttribute("srcdoc"); } catch {}
+      try { f.src = "about:blank"; } catch {}
+      f.hidden = true;
+    }
+  };
+  requestAnimationFrame(() => setTimeout(run, 0));
 }
 
-function finalizeCloseTab(id) {
+function closeTab(id) {
   const idx = browserTabs.findIndex((t) => t.id === id);
   if (idx === -1) return;
   const [closed] = browserTabs.splice(idx, 1);
   if (closed && closed.frameEl) {
-    if (!closed.isGame || closed.inPlayer) window.__wavedStandalone?.cleanup?.(closed.frameEl);
-    if (closed.frameEl !== frameElement) {
-      closed.frameEl.remove();
-    } else {
-      closed.frameEl.src = "about:blank";
-      closed.frameEl.hidden = true;
-    }
+    closed.frameEl.hidden = true;
   }
   if (activeTabId === id) {
     const next = browserTabs[idx] || browserTabs[idx - 1] || null;
@@ -6780,48 +6761,47 @@ function finalizeCloseTab(id) {
         showExtPagePanel();
         renderTabs();
         addressInput.value = "waved://extensions";
-        return;
-      }
-      if (next.isSettingsPage) {
+      } else if (next.isSettingsPage) {
         showSettingsPagePanel();
         renderTabs();
         addressInput.value = "waved://settings";
-        return;
-      }
-      if (next.isGamesPage) {
+      } else if (next.isGamesPage) {
         showGamesPagePanel();
         renderTabs();
         addressInput.value = "waved://games";
-        return;
-      }
-      hideExtPagePanel();
-      hideSettingsPagePanel();
-      hideGamesPagePanel();
-      showOnlyTabFrame(next.frameEl);
-      renderTabs();
-      if (next.isGame) {
-        hideNewTabPanel();
-        addressInput.value = next.displayUrl || formatGameWavedUrl(next.title);
-        try { next.frameEl?.focus(); next.frameEl?.contentWindow?.focus(); } catch {}
-      } else if (next.url && next.loaded) {
-        hideNewTabPanel();
-        addressInput.value = next.url;
-      } else if (next.url) {
-        hideNewTabPanel();
-        navigate(next.url, isFullscreen, false);
       } else {
-        addressInput.value = "waved://home";
-        showNewTabPanel();
+        hideExtPagePanel();
+        hideSettingsPagePanel();
+        hideGamesPagePanel();
+        showOnlyTabFrame(next.frameEl);
+        renderTabs();
+        if (next.isGame) {
+          hideNewTabPanel();
+          addressInput.value = next.displayUrl || formatGameWavedUrl(next.title);
+          try { next.frameEl?.focus(); next.frameEl?.contentWindow?.focus(); } catch {}
+        } else if (next.url && next.loaded) {
+          hideNewTabPanel();
+          addressInput.value = next.url;
+        } else if (next.url) {
+          hideNewTabPanel();
+          navigate(next.url, isFullscreen, false);
+        } else {
+          addressInput.value = "waved://home";
+          showNewTabPanel();
+        }
       }
+      teardownClosedTabFrame(closed);
       return;
     }
     activeTabId = null;
     renderTabs();
     hideNewTabPanel();
-    showHome(true);
+    showHome(true, true);
+    teardownClosedTabFrame(closed);
     return;
   }
   renderTabs();
+  teardownClosedTabFrame(closed);
 }
 
 const EXTENSIONS_KEY = "waved_extensions_v4";
