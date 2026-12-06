@@ -4308,7 +4308,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       <header id="toolbar">
         <div class="nav-controls">
           <button type="button" id="btn-extensions" class="nav-btn" title="Extensions" aria-label="Extensions">
-            <img src="https://minecraft.wiki/images/Enchanted_Book.gif?b21c4" width="18" height="18" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;" />
+            <img src="https://minecraft.wiki/images/Enchanted_Book.gif?b21c4" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />
           </button>
           <button type="button" id="btn-back" class="nav-btn" title="Back">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -4341,7 +4341,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             <span id="wisp-pill-text">Wisp</span>
           </button>
           <button type="button" id="btn-toolbar-settings" class="nav-btn" title="Settings" aria-label="Settings">
-            <img src="https://minecraft.wiki/images/Lodestone_Compass_JE2_BE2.gif?bf28b" width="18" height="18" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;" />
+            <img src="https://minecraft.wiki/images/Lodestone_Compass_JE2_BE2.gif?bf28b" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />
           </button>
           <button type="button" id="btn-cloak-window" class="nav-btn cloak-win-btn" title="Open in about:blank" aria-label="Open in about:blank">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -4390,10 +4390,10 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
               </svg>
             </button>
             <button type="button" id="btn-sidebar-games" class="nav-btn" title="Games" aria-label="Games">
-              <img src="https://minecraft.wiki/images/Breeze_Rod_JE1_BE1.png?28670" width="18" height="18" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;" />
+              <img src="https://minecraft.wiki/images/Breeze_Rod_JE1_BE1.png?28670" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />
             </button>
             <button type="button" id="btn-sidebar-music" class="nav-btn" title="Music Player" aria-label="Music Player">
-              <img src="https://minecraft.wiki/images/Music_Disc_11_JE2_BE2.png?daaef" width="18" height="18" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;" />
+              <img src="https://minecraft.wiki/images/Music_Disc_11_JE2_BE2.png?daaef" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />
             </button>
           </div>
           <div id="tab-list" class="tab-list"></div>
@@ -12582,7 +12582,11 @@ if (document.readyState === "loading") {
           im.src = item.icon;
           im.alt = "";
           im.referrerPolicy = "no-referrer";
-          if (item.icon.includes("minecraft.wiki")) im.style.imageRendering = "pixelated";
+          if (item.icon.includes("minecraft.wiki")) {
+            im.style.imageRendering = "pixelated";
+            im.style.width = "20px";
+            im.style.height = "20px";
+          }
           ico.appendChild(im);
         }
         const meta = document.createElement("div");
