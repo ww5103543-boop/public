@@ -6319,10 +6319,11 @@ function buildCrxScriptBundle(ext, jsList, role = "content") {
         getBytesInUse:function(k,cb){var f=typeof k==="function"?k:cb;if(typeof f==="function")f(0);return Promise.resolve(0)}
       };
     };
-    var __stubNs=function(){
+    var __wrapNs=function(base){
       var cache={};
-      return new Proxy({},{
+      return new Proxy(base||{},{
         get:function(t,prop){
+          if(prop in t)return t[prop];
           if(typeof prop==="symbol")return undefined;
           if(prop in cache)return cache[prop];
           if(typeof prop==="string"&&/^on[A-Z]/.test(prop)){cache[prop]=__ev();return cache[prop]}
@@ -6337,6 +6338,7 @@ function buildCrxScriptBundle(ext, jsList, role = "content") {
         }
       });
     };
+    var __stubNs=function(){return __wrapNs({})};
     var __raw={
       runtime:{
         id:__id,
@@ -6480,6 +6482,7 @@ function buildCrxScriptBundle(ext, jsList, role = "content") {
     __raw.action=__stubNs();
     __raw.browserAction=__raw.action;
     __raw.extension={getURL:__raw.runtime.getURL,getBackgroundPage:__raw.runtime.getBackgroundPage,inIncognitoContext:false};
+    Object.keys(__raw).forEach(function(k){if(__raw[k]&&typeof __raw[k]==="object")__raw[k]=__wrapNs(__raw[k])});
     var __ch=new Proxy(__raw,{
       get:function(t,prop){
         if(prop in t)return t[prop];
