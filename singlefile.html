@@ -10734,12 +10734,8 @@ function renderNewTabShortcuts() {
       fb.textContent = (sc.name || "?").charAt(0).toUpperCase();
       icoBox.appendChild(fb);
     }
+    tile.title = sc.name || defaultShortcutName(sc.url);
     tile.appendChild(icoBox);
-
-    const lbl = document.createElement("span");
-    lbl.className = "shortcut-label";
-    lbl.textContent = sc.name || defaultShortcutName(sc.url);
-    tile.appendChild(lbl);
 
     const del = document.createElement("button");
     del.type = "button";
@@ -10760,7 +10756,7 @@ function renderNewTabShortcuts() {
   addTile.type = "button";
   addTile.className = "shortcut-tile";
   addTile.title = "Add Shortcut";
-  addTile.innerHTML = '<div class="shortcut-ico-box"><span class="shortcut-icon-fallback">+</span></div><span class="shortcut-label">Add</span>';
+  addTile.innerHTML = '<div class="shortcut-ico-box"><span class="shortcut-icon-fallback">+</span></div>';
   addTile.addEventListener("click", openShortcutModal);
   frag.appendChild(addTile);
 
