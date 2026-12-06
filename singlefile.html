@@ -1043,6 +1043,7 @@ body {
 }
 
 .setp-tabs {
+  position: relative;
   display: flex;
   gap: 3px;
   padding: 3px;
@@ -1050,10 +1051,28 @@ body {
   background: var(--w-surf);
   border: 1px solid var(--w-bd);
   width: fit-content;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+}
+
+#setp-tabs {
+  margin-left: auto;
+}
+
+.setp-tab-slider {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--w-soft);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), width 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .setp-tab {
+  position: relative;
+  z-index: 1;
   height: 30px;
   padding: 0 13px;
   border-radius: 8px;
@@ -1062,6 +1081,7 @@ body {
   color: var(--w-mut);
   font: 500 13px inherit;
   cursor: pointer;
+  white-space: nowrap;
   transition: background-color 0.14s ease, color 0.14s ease;
 }
 
@@ -1072,6 +1092,40 @@ body {
 .setp-tab.on {
   background: var(--w-soft);
   color: var(--w-tx);
+}
+
+#setp-tabs .setp-tab.on {
+  background: transparent;
+}
+
+.setp-section.slide-left {
+  animation: setpSlideLeft 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.setp-section.slide-right {
+  animation: setpSlideRight 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes setpSlideLeft {
+  from {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes setpSlideRight {
+  from {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .setp-section {
@@ -3621,6 +3675,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                   <div class="extp-title">Settings</div>
                 </div>
                 <div id="setp-tabs" class="setp-tabs">
+                  <div id="setp-tab-slider" class="setp-tab-slider" aria-hidden="true"></div>
                   <button type="button" class="setp-tab on" data-stab="cloaking">Cloaking</button>
                   <button type="button" class="setp-tab" data-stab="proxy">Proxy</button>
                   <button type="button" class="setp-tab" data-stab="experimental">Experimental</button>
@@ -5665,6 +5720,7 @@ function showSettingsPagePanel() {
     if (wasHidden) animateStageView(el);
   }
   if (typeof renderSettingsPage === "function") renderSettingsPage();
+  requestAnimationFrame(() => { if (typeof updateSettingsTabSlider === "function") updateSettingsTabSlider(); });
 }
 
 function showGamesPagePanel() {
@@ -8582,22 +8638,46 @@ function renderWavedThemeGrid() {
 
 applyWavedTheme(activeWavedTheme);
 
+const SETP_TAB_ORDER = ["cloaking", "proxy", "experimental", "data", "version"];
 let activeSettingsTab = "cloaking";
 
+function updateSettingsTabSlider() {
+  const tabsEl = $("setp-tabs");
+  const slider = $("setp-tab-slider");
+  if (!tabsEl || !slider) return;
+  const activeBtn = tabsEl.querySelector('.setp-tab[data-stab="' + activeSettingsTab + '"]');
+  if (!activeBtn) return;
+  slider.style.width = activeBtn.offsetWidth + "px";
+  slider.style.transform = "translateX(" + (activeBtn.offsetLeft - 3) + "px)";
+}
+
 function setSettingsSubTab(name) {
-  activeSettingsTab = name || "cloaking";
+  const nextTab = name || "cloaking";
+  const prevIdx = SETP_TAB_ORDER.indexOf(activeSettingsTab);
+  const nextIdx = SETP_TAB_ORDER.indexOf(nextTab);
+  const dirClass = nextIdx !== prevIdx ? (nextIdx > prevIdx ? "slide-left" : "slide-right") : "";
+  activeSettingsTab = nextTab;
   const tabsEl = $("setp-tabs");
   if (tabsEl) {
     tabsEl.querySelectorAll(".setp-tab").forEach((b) => {
       b.classList.toggle("on", b.dataset.stab === activeSettingsTab);
     });
   }
-  ["cloaking", "proxy", "experimental", "data", "version"].forEach((k) => {
+  SETP_TAB_ORDER.forEach((k) => {
     const p = $("setp-pane-" + k);
-    if (p) p.hidden = k !== activeSettingsTab;
+    if (!p) return;
+    p.classList.remove("slide-left", "slide-right");
+    p.hidden = k !== activeSettingsTab;
+    if (k === activeSettingsTab && dirClass) {
+      void p.offsetWidth;
+      p.classList.add(dirClass);
+    }
   });
+  requestAnimationFrame(updateSettingsTabSlider);
   renderSettingsPage();
 }
+
+window.addEventListener("resize", updateSettingsTabSlider, { passive: true });
 
 function renderSettingsWispList() {
   const listEl = $("setp-wisp-list");
