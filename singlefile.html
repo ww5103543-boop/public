@@ -10639,18 +10639,22 @@ renderNewTabShortcuts();
     let inAlbumView = false;
 
     const HIFI_APIS = [
+      "https://hifi.geeked.wtf",
       "https://eu-central.monochrome.tf",
       "https://us-west.monochrome.tf",
-      "https://arran.monochrome.tf",
       "https://api.monochrome.tf",
-      "https://triton.squid.wtf",
-      "https://wolf.qqdl.site",
       "https://maus.qqdl.site",
       "https://vogel.qqdl.site",
       "https://katze.qqdl.site",
       "https://hund.qqdl.site",
-      "https://tidal.kinoplus.online"
+      "https://monochrome-api.samidy.com",
+      "https://tidal.kinoplus.online",
+      "https://wolf.qqdl.site"
     ];
+    const TIDAL_CID = "txNoH4kkV41MfH25";
+    const TIDAL_CSEC = "dQjy0MinCEvxi1O4UmxvxWnDjt4cgHBPw8ll6nYBk98=";
+    let tidalToken = null;
+    let tidalTokenJob = null;
     let activeHifiApi = "";
 
     const tidalCoverUrl = (cover, sz = "320x320") => {
@@ -10676,11 +10680,11 @@ renderNewTabShortcuts();
       }
     };
 
-    const fetchJsonDirect = async (url, timeoutMs = 4000) => {
+    const fetchJsonDirect = async (url, timeoutMs = 4000, opts = {}) => {
       const ac = new AbortController();
       const tm = setTimeout(() => ac.abort(), timeoutMs);
       try {
-        const r = await fetch(url, { signal: ac.signal });
+        const r = await fetch(url, { ...opts, signal: ac.signal });
         clearTimeout(tm);
         if (r.ok) return await r.json();
       } catch {
@@ -10689,21 +10693,27 @@ renderNewTabShortcuts();
       throw new Error("direct fail");
     };
 
-    const fetchJsonWisp = async (url, timeoutMs = 5000) => {
+    const fetchJsonWisp = async (url, timeoutMs = 6000, opts = {}) => {
       if (!window.__wavedStandalone || typeof window.__wavedStandalone.wispRequest !== "function") {
         throw new Error("no wisp");
       }
-      const res = await window.__wavedStandalone.wispRequest(url, { lane: "fast", timeoutMs });
+      const res = await window.__wavedStandalone.wispRequest(url, {
+        method: opts.method || "GET",
+        headers: opts.headers || {},
+        body: opts.body,
+        lane: "fast",
+        timeoutMs
+      });
       if (res && res.status >= 200 && res.status < 400 && res.bodyBytes) {
         return JSON.parse(new TextDecoder().decode(res.bodyBytes));
       }
       throw new Error("wisp fail");
     };
 
-    const fetchJsonSmart = async (url, timeoutMs = 4500) => {
-      const racers = [fetchJsonDirect(url, timeoutMs)];
+    const fetchJsonSmart = async (url, timeoutMs = 4500, opts = {}) => {
+      const racers = [fetchJsonDirect(url, timeoutMs, opts)];
       if (window.__wavedStandalone && typeof window.__wavedStandalone.wispRequest === "function") {
-        racers.push(fetchJsonWisp(url, timeoutMs));
+        racers.push(fetchJsonWisp(url, timeoutMs, opts));
       }
       try {
         return await Promise.any(racers);
@@ -10712,14 +10722,59 @@ renderNewTabShortcuts();
       }
     };
 
+    const getTidalToken = async () => {
+      if (tidalToken && Date.now() < tidalToken.exp) return tidalToken.val;
+      if (!tidalTokenJob) {
+        tidalTokenJob = (async () => {
+          const authHdr = "Basic " + btoa(TIDAL_CID + ":" + TIDAL_CSEC);
+          const body = new URLSearchParams({
+            client_id: TIDAL_CID,
+            client_secret: TIDAL_CSEC,
+            grant_type: "client_credentials"
+          }).toString();
+          const d = await fetchJsonWisp("https://auth.tidal.com/v1/oauth2/token", 8000, {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded", Authorization: authHdr },
+            body
+          }).catch(() => fetchJsonDirect("https://auth.tidal.com/v1/oauth2/token", 6000, {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded", Authorization: authHdr },
+            body
+          }));
+          if (!d || !d.access_token) throw new Error("tidal auth failed");
+          tidalToken = { val: d.access_token, exp: Date.now() + (Number(d.expires_in) || 3600) * 1000 - 60000 };
+          return tidalToken.val;
+        })().finally(() => { tidalTokenJob = null; });
+      }
+      return tidalTokenJob;
+    };
+
+    const tidalApi = async (path, params = {}) => {
+      try {
+        const tok = await getTidalToken();
+        const u = new URL("https://api.tidal.com" + path);
+        u.searchParams.set("countryCode", "US");
+        for (const [k, v] of Object.entries(params)) {
+          if (v !== undefined && v !== null) u.searchParams.set(k, String(v));
+        }
+        return await fetchJsonWisp(u.toString(), 8000, {
+          headers: { Authorization: "Bearer " + tok }
+        }).catch(() => fetchJsonDirect(u.toString(), 6000, {
+          headers: { Authorization: "Bearer " + tok }
+        }));
+      } catch {
+        return null;
+      }
+    };
+
     const hifiGet = async (path) => {
       if (activeHifiApi) {
-        const fast = await fetchJsonSmart(activeHifiApi + path, 4000);
+        const fast = await fetchJsonSmart(activeHifiApi + path, 3500);
         if (fast && (fast.data || Array.isArray(fast) || fast.items || fast.OriginalTrackUrl)) return fast;
         activeHifiApi = "";
       }
       const probes = HIFI_APIS.map(async (base) => {
-        const d = await fetchJsonSmart(base + path, 4200);
+        const d = await fetchJsonSmart(base + path, 3800);
         if (d && (d.data || Array.isArray(d) || d.items || d.OriginalTrackUrl)) {
           activeHifiApi = base;
           return d;
@@ -10795,9 +10850,12 @@ renderNewTabShortcuts();
         else albumArtEl.hidden = true;
       }
       if (listEl) listEl.innerHTML = '<div class="mp-status">Loading album tracks...</div>';
-      const d = await hifiGet("/album/?id=" + encodeURIComponent(albumId));
+      let d = await tidalApi("/v1/albums/" + encodeURIComponent(albumId) + "/tracks", { limit: 60 });
+      if (!d || !Array.isArray(d.items)) {
+        d = await hifiGet("/album/?id=" + encodeURIComponent(albumId));
+      }
       const root = (d && d.data) || d || {};
-      const albMeta = root.album || root;
+      const albMeta = root.album || { id: albumId, title: albumTitle, cover: albumArt, artist: { name: artistHint } };
       const rawItems = Array.isArray(root.items) ? root.items : (Array.isArray(root.tracks) ? root.tracks : []);
       const tracks = rawItems.map((x) => mapHifiTrack(x, albMeta)).filter(Boolean);
       if (albumSubEl) {
@@ -10872,32 +10930,35 @@ renderNewTabShortcuts();
       });
     };
 
+    const resolveYtmAudioForQuery = async (q) => {
+      const pd = await fetchJsonSmart("https://api.piped.private.coffee/search?q=" + encodeURIComponent(q) + "&filter=music_songs", 5000);
+      const hit = pd && Array.isArray(pd.items) ? pd.items.find((x) => x && x.url && x.url.includes("v=")) : null;
+      if (!hit) return "";
+      const vid = hit.url.split("v=")[1].split("&")[0];
+      const sd = await fetchJsonSmart("https://api.piped.private.coffee/streams/" + encodeURIComponent(vid), 4500);
+      const streams = (sd && Array.isArray(sd.audioStreams)) ? sd.audioStreams : [];
+      const best = streams.find((s) => /mp4|m4a/i.test(s.mimeType || "")) || streams[0];
+      if (best && best.url) return best.url;
+      const inv = await fetchJsonSmart("https://yt.chocolatemoo53.com/api/v1/videos/" + encodeURIComponent(vid), 6000);
+      const af = (inv && Array.isArray(inv.adaptiveFormats)) ? inv.adaptiveFormats.filter((f) => /^audio\//i.test(f.type || "")) : [];
+      const pick = af.find((f) => /mp4/i.test(f.type || "")) || af[0];
+      return (pick && pick.url) ? pick.url : "";
+    };
+
     const resolveTrackStream = async (tr) => {
       if (tr.localUrl) return tr.localUrl;
       if (tr.streamUrl) return tr.streamUrl;
       if (tr.provider === "hifi") {
-        for (const q of ["HIGH", "LOSSLESS", "LOW"]) {
-          const d = await hifiGet("/track/?id=" + encodeURIComponent(tr.id) + "&quality=" + q);
-          const u = extractHifiStreamUrl(d);
-          if (u) {
-            tr.streamUrl = u;
-            return u;
-          }
+        const d = await hifiGet("/track/?id=" + encodeURIComponent(tr.id) + "&quality=HIGH");
+        const u = extractHifiStreamUrl(d);
+        if (u) {
+          tr.streamUrl = u;
+          return u;
         }
-      } else if (tr.provider === "yt") {
-        const d = await fetchJsonSmart("https://api.piped.private.coffee/streams/" + encodeURIComponent(tr.id), 4500);
-        const streams = (d && Array.isArray(d.audioStreams)) ? d.audioStreams : [];
-        const best = streams.find((s) => /mp4|m4a/i.test(s.mimeType || "")) || streams[0];
-        if (best && best.url) {
-          tr.streamUrl = best.url;
-          return best.url;
-        }
-        const inv = await fetchJsonSmart("https://yt.chocolatemoo53.com/api/v1/videos/" + encodeURIComponent(tr.id), 6000);
-        const af = (inv && Array.isArray(inv.adaptiveFormats)) ? inv.adaptiveFormats.filter((f) => /^audio\//i.test(f.type || "")) : [];
-        const pick = af.find((f) => /mp4/i.test(f.type || "")) || af[0];
-        if (pick && pick.url) {
-          tr.streamUrl = pick.url;
-          return pick.url;
+        const ytmUrl = await resolveYtmAudioForQuery((tr.title || "") + " " + (tr.artist || ""));
+        if (ytmUrl) {
+          tr.streamUrl = ytmUrl;
+          return ytmUrl;
         }
       }
       return "";
@@ -10969,51 +11030,20 @@ renderNewTabShortcuts();
       inAlbumView = false;
       if (albumBarEl) albumBarEl.hidden = true;
       if (listEl) listEl.innerHTML = '<div class="mp-status">Searching...</div>';
-      const query = String(q || "").trim();
+      const query = String(q || "").trim() || "top hits";
       let tracks = [];
 
-      if (query) {
-        const [hd, pd] = await Promise.all([
-          hifiGet("/search/?s=" + encodeURIComponent(query)),
-          fetchJsonSmart("https://api.piped.private.coffee/search?q=" + encodeURIComponent(query) + "&filter=music_songs", 4500)
-        ]);
+      const td = await tidalApi("/v1/search/tracks", { query, limit: 20 });
+      if (td && Array.isArray(td.items)) {
+        tracks = td.items.map((x) => mapHifiTrack(x)).filter(Boolean);
+      }
+
+      if (!tracks.length) {
+        const hd = await hifiGet("/search/?s=" + encodeURIComponent(query));
         const items = (hd && hd.data && Array.isArray(hd.data.items))
           ? hd.data.items
           : (hd && Array.isArray(hd.items) ? hd.items : []);
         tracks = items.map((x) => mapHifiTrack(x)).filter(Boolean);
-        if (!tracks.length && pd && Array.isArray(pd.items)) {
-          tracks = pd.items.filter((x) => x && x.url && x.url.includes("v=")).slice(0, 18).map((x) => ({
-            id: x.url.split("v=")[1].split("&")[0],
-            provider: "yt",
-            title: x.title || "Untitled",
-            artist: x.uploaderName || "YouTube Music",
-            albumId: "",
-            albumTitle: "",
-            duration: Number(x.duration) || 0,
-            art: x.thumbnail || "",
-            streamUrl: ""
-          }));
-        }
-      }
-
-      if (!tracks.length) {
-        const aUrl = query
-          ? "https://discoveryprovider.audius.co/v1/tracks/search?query=" + encodeURIComponent(query) + "&limit=18&app_name=waved"
-          : "https://discoveryprovider.audius.co/v1/tracks/trending?limit=18&app_name=waved";
-        const data = await fetchJsonSmart(aUrl, 5000);
-        if (data && Array.isArray(data.data)) {
-          tracks = data.data.filter((x) => x && x.id && x.title).map((x) => ({
-            id: x.id,
-            provider: "audius",
-            title: x.title,
-            artist: (x.user && (x.user.name || x.user.handle)) || "Audius",
-            albumId: "",
-            albumTitle: "",
-            duration: Number(x.duration) || 0,
-            art: (x.artwork && (x.artwork["150x150"] || x.artwork["480x480"])) || "",
-            streamUrl: "https://discoveryprovider.audius.co/v1/tracks/" + encodeURIComponent(x.id) + "/stream?app_name=waved"
-          }));
-        }
       }
 
       const locals = queue.filter((x) => x.isUpload);
