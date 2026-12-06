@@ -127,8 +127,19 @@ const getFp=async()=>{
     return "fp_"+(h>>>0).toString(16).padStart(8,"0");
   }catch{return""}
 };
+const MC_ICONS=[
+  "https://minecraft.wiki/images/Debug_Stick.gif?c7249",
+  "https://minecraft.wiki/images/Lodestone_Compass_JE2_BE2.gif?bf28b",
+  "https://minecraft.wiki/images/Enchanted_Book.gif?b21c4",
+  "https://minecraft.wiki/images/Music_Disc_11_JE2_BE2.png?daaef",
+  "https://minecraft.wiki/images/Breeze_Rod_JE1_BE1.png?28670",
+  "https://minecraft.wiki/images/Nether_Star.gif",
+  "https://minecraft.wiki/images/Paper_JE2_BE2.png"
+];
+const preloadImg=src=>new Promise(res=>{const im=new Image();im.referrerPolicy="no-referrer";const ok=()=>{if(typeof im.decode==="function")im.decode().catch(()=>{}).finally(res);else res()};im.onload=ok;im.onerror=res;im.src=src;if(im.complete&&im.naturalWidth>0)ok()});
+const iconsReady=Promise.race([Promise.all(MC_ICONS.map(preloadImg)),new Promise(r=>setTimeout(r,4500))]);
 const launchBlank=h=>{try{const w=window.open("about:blank","_blank");if(w&&!w.closed){w.document.open();w.document.write(h);w.document.close();setTimeout(()=>{try{window.opener=null;window.open("","_self");window.close()}catch{}try{location.replace("https://www.google.com")}catch{}},180);return}}catch{}document.open();document.write(h);document.close()};
-const boot=h=>{setP(100);let wantAb=false;try{wantAb=localStorage.getItem(AB)==="1"&&location.href!=="about:blank"}catch{}if(wantAb&&pressPrompt){setTimeout(()=>{if(barTrack)barTrack.hidden=true;pressPrompt.hidden=false;let fired=false;const go=()=>{if(fired)return;fired=true;window.removeEventListener("keydown",go,true);window.removeEventListener("pointerdown",go,true);launchBlank(h)};window.addEventListener("keydown",go,true);window.addEventListener("pointerdown",go,true)},140);return}setTimeout(()=>{document.open();document.write(h);document.close()},120)};
+const boot=async h=>{setP(92);await iconsReady;setP(100);let wantAb=false;try{wantAb=localStorage.getItem(AB)==="1"&&location.href!=="about:blank"}catch{}if(wantAb&&pressPrompt){setTimeout(()=>{if(barTrack)barTrack.hidden=true;pressPrompt.hidden=false;let fired=false;const go=()=>{if(fired)return;fired=true;window.removeEventListener("keydown",go,true);window.removeEventListener("pointerdown",go,true);launchBlank(h)};window.addEventListener("keydown",go,true);window.addEventListener("pointerdown",go,true)},140);return}setTimeout(()=>{document.open();document.write(h);document.close()},120)};
 const showAuth=(err,ok)=>{setP(100);loader.classList.add("out");setTimeout(()=>{loader.hidden=true;f.hidden=false;b.disabled=u.disabled=p.disabled=false;m.style.color=ok?"var(--w-acc)":"#f28b82";m.textContent=err||"";u.focus()},160)};
 swapBtn.onclick=()=>{
   mode=mode==="login"?"register":"login";

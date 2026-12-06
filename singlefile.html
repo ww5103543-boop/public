@@ -82,41 +82,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" />
 <style>
-#waved-icon-gate {
-  position: fixed;
-  inset: 0;
-  z-index: 99998;
-  background: var(--w-bg, #12141a);
-  display: grid;
-  place-items: center;
-  opacity: 1;
-  transition: opacity 0.16s ease;
-}
-#waved-icon-gate.ready {
-  opacity: 0;
-  pointer-events: none;
-}
-.waved-gate-spin {
-  display: flex;
-  gap: 6px;
-}
-.waved-gate-spin span {
-  width: 7px;
-  height: 7px;
-  background: var(--w-acc, #8ab4f8);
-  border-radius: 1px;
-  animation: waved-gate-pulse 0.72s ease-in-out infinite;
-}
-.waved-gate-spin span:nth-child(2) {
-  animation-delay: 0.12s;
-}
-.waved-gate-spin span:nth-child(3) {
-  animation-delay: 0.24s;
-}
-@keyframes waved-gate-pulse {
-  0%, 100% { opacity: 0.25; transform: scale(0.85); }
-  50% { opacity: 1; transform: scale(1); }
-}
 :root {
   color-scheme: dark;
   --w-bg: #12141a;
@@ -4416,45 +4381,6 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
 </script>
   </head>
   <body>
-    <div id="waved-icon-gate" aria-hidden="true"><div class="waved-gate-spin"><span></span><span></span><span></span></div></div>
-    <script>
-      (() => {
-        const gate = document.getElementById("waved-icon-gate");
-        if (!gate) return;
-        const urls = [
-          "https://minecraft.wiki/images/Debug_Stick.gif?c7249",
-          "https://minecraft.wiki/images/Lodestone_Compass_JE2_BE2.gif?bf28b",
-          "https://minecraft.wiki/images/Enchanted_Book.gif?b21c4",
-          "https://minecraft.wiki/images/Music_Disc_11_JE2_BE2.png?daaef",
-          "https://minecraft.wiki/images/Breeze_Rod_JE1_BE1.png?28670",
-          "https://minecraft.wiki/images/Nether_Star.gif",
-          "https://minecraft.wiki/images/Paper_JE2_BE2.png"
-        ];
-        let done = false;
-        const finish = () => {
-          if (done) return;
-          done = true;
-          gate.classList.add("ready");
-          setTimeout(() => gate.remove(), 180);
-        };
-        const preload = (src) => new Promise((resolve) => {
-          const img = new Image();
-          img.referrerPolicy = "no-referrer";
-          const ok = () => {
-            if (typeof img.decode === "function") img.decode().catch(() => {}).finally(resolve);
-            else resolve();
-          };
-          img.onload = ok;
-          img.onerror = resolve;
-          img.src = src;
-          if (img.complete && img.naturalWidth > 0) ok();
-        });
-        Promise.race([
-          Promise.all(urls.map(preload)),
-          new Promise((r) => setTimeout(r, 3500))
-        ]).then(() => requestAnimationFrame(finish));
-      })();
-    </script>
 
     <div id="game-player" hidden>
       <div class="game-player-bar">
