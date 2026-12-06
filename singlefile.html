@@ -10925,6 +10925,12 @@ renderNewTabShortcuts();
         d.className = "mp-item-d";
         d.textContent = tr.duration ? fmtTime(tr.duration) : "";
         row.appendChild(d);
+        row.addEventListener("pointerenter", () => {
+          if (!tr.streamUrl && !tr.localUrl && !tr._prefetching && tr.provider === "hifi") {
+            tr._prefetching = true;
+            resolveFastStreamUrl(tr).catch(() => {});
+          }
+        }, { once: true });
         row.addEventListener("click", () => playIndex(i));
         listEl.appendChild(row);
       });
@@ -10959,31 +10965,55 @@ renderNewTabShortcuts();
       return "";
     };
 
-    const resolveYtmAudioForQuery = async (q) => {
-      const pd = await fetchJsonSmart("https://api.piped.private.coffee/search?q=" + encodeURIComponent(q) + "&filter=music_songs", 5000);
+    const resolveInvidiousDirect = async (q) => {
+      const pd = await fetchJsonSmart("https://api.piped.private.coffee/search?q=" + encodeURIComponent(q) + "&filter=music_songs", 3500);
       const hit = pd && Array.isArray(pd.items) ? pd.items.find((x) => x && x.url && x.url.includes("v=")) : null;
-      if (!hit) return [];
+      if (!hit) throw new Error("no yt hit");
       const vid = hit.url.split("v=")[1].split("&")[0];
-      const candidates = [];
-      const [inv, sd, itUrl] = await Promise.all([
-        fetchJsonSmart("https://yt.chocolatemoo53.com/api/v1/videos/" + encodeURIComponent(vid) + "?local=true", 6000),
-        fetchJsonSmart("https://api.piped.private.coffee/streams/" + encodeURIComponent(vid), 4000),
-        resolveYtmInnerTube(vid).catch(() => "")
-      ]);
+      const inv = await fetchJsonSmart("https://yt.chocolatemoo53.com/api/v1/videos/" + encodeURIComponent(vid) + "?local=true", 4500);
       const af = (inv && Array.isArray(inv.adaptiveFormats)) ? inv.adaptiveFormats.filter((f) => /^audio\//i.test(f.type || "")) : [];
       const pickI = af.find((f) => /audio\/mp4/i.test(f.type || "")) || af[0];
-      if (pickI && pickI.url) {
+      if (!pickI || !pickI.url) throw new Error("no inv audio");
+      const p = new URL(pickI.url, "https://yt.chocolatemoo53.com");
+      const qs = p.search.includes("local=") ? p.search : (p.search ? p.search + "&local=true" : "?local=true");
+      return { url: "https://yt.chocolatemoo53.com" + p.pathname + qs, viaWisp: false };
+    };
+
+    const resolveHifiDirect = async (id) => {
+      const d = await hifiGet("/track/?id=" + encodeURIComponent(id) + "&quality=HIGH");
+      const u = extractHifiStreamUrl(d);
+      if (!u) throw new Error("no hifi url");
+      return { url: u, viaWisp: false };
+    };
+
+    const resolveFastStreamUrl = async (tr) => {
+      if (tr.streamUrl) return { url: tr.streamUrl, viaWisp: false };
+      if (tr._resolveJob) return tr._resolveJob;
+      tr._resolveJob = (async () => {
+        const q = (tr.title || "") + " " + (tr.artist || "");
         try {
-          const p = new URL(pickI.url, "https://yt.chocolatemoo53.com");
-          const qs = p.search.includes("local=") ? p.search : (p.search ? p.search + "&local=true" : "?local=true");
-          candidates.push({ url: "https://yt.chocolatemoo53.com" + p.pathname + qs, viaWisp: false });
+          const winner = await Promise.any([
+            resolveInvidiousDirect(q),
+            resolveHifiDirect(tr.id)
+          ]);
+          if (winner && winner.url) {
+            tr.streamUrl = winner.url;
+            return winner;
+          }
         } catch {}
-      }
-      const streams = (sd && Array.isArray(sd.audioStreams)) ? sd.audioStreams : [];
-      const bestP = streams.find((s) => /mp4|m4a/i.test(s.mimeType || "")) || streams[0];
-      if (bestP && bestP.url) candidates.push({ url: bestP.url, viaWisp: false });
-      if (itUrl) candidates.push({ url: itUrl, viaWisp: true });
-      return candidates;
+        const pd = await fetchJsonSmart("https://api.piped.private.coffee/search?q=" + encodeURIComponent(q) + "&filter=music_songs", 4000);
+        const hit = pd && Array.isArray(pd.items) ? pd.items.find((x) => x && x.url && x.url.includes("v=")) : null;
+        if (hit) {
+          const vid = hit.url.split("v=")[1].split("&")[0];
+          const itUrl = await resolveYtmInnerTube(vid).catch(() => "");
+          if (itUrl) {
+            tr.streamUrl = itUrl;
+            return { url: itUrl, viaWisp: true };
+          }
+        }
+        return null;
+      })().finally(() => { tr._resolveJob = null; });
+      return tr._resolveJob;
     };
 
     const playAudioCandidate = async (tr, cand) => {
@@ -10991,21 +11021,6 @@ renderNewTabShortcuts();
       if (!cand.viaWisp) {
         try {
           audio.src = cand.url;
-          await new Promise((resolve, reject) => {
-            const onOk = () => { cleanup(); resolve(true); };
-            const onErr = () => { cleanup(); reject(new Error("audio err")); };
-            const tm = setTimeout(() => { cleanup(); reject(new Error("audio timeout")); }, 7000);
-            const cleanup = () => {
-              clearTimeout(tm);
-              audio.removeEventListener("canplay", onOk);
-              audio.removeEventListener("loadeddata", onOk);
-              audio.removeEventListener("error", onErr);
-            };
-            audio.addEventListener("canplay", onOk, { once: true });
-            audio.addEventListener("loadeddata", onOk, { once: true });
-            audio.addEventListener("error", onErr, { once: true });
-            audio.load();
-          });
           await audio.play();
           return true;
         } catch {}
@@ -11015,7 +11030,7 @@ renderNewTabShortcuts();
           const res = await window.__wavedStandalone.wispRequest(cand.url, {
             headers: { Range: "bytes=0-" },
             lane: "bulk",
-            timeoutMs: 25000
+            timeoutMs: 20000
           });
           if (res && res.status >= 200 && res.status < 400 && res.bodyBytes && res.bodyBytes.byteLength > 2048) {
             const ct = (res.headers && (res.headers["content-type"] || res.headers["Content-Type"])) || "audio/mp4";
@@ -11038,26 +11053,8 @@ renderNewTabShortcuts();
         await audio.play();
         return true;
       }
-      if (tr.streamUrl) {
-        if (await playAudioCandidate(tr, { url: tr.streamUrl, viaWisp: false })) return true;
-      }
-      if (tr.provider === "hifi") {
-        const [hiRes, ytmCands] = await Promise.all([
-          hifiGet("/track/?id=" + encodeURIComponent(tr.id) + "&quality=HIGH"),
-          resolveYtmAudioForQuery((tr.title || "") + " " + (tr.artist || ""))
-        ]);
-        const hiUrl = extractHifiStreamUrl(hiRes);
-        if (hiUrl && await playAudioCandidate(tr, { url: hiUrl, viaWisp: false })) {
-          tr.streamUrl = hiUrl;
-          return true;
-        }
-        for (const c of (ytmCands || [])) {
-          if (await playAudioCandidate(tr, c)) {
-            tr.streamUrl = c.url;
-            return true;
-          }
-        }
-      }
+      const cand = await resolveFastStreamUrl(tr);
+      if (cand && await playAudioCandidate(tr, cand)) return true;
       return false;
     };
 
