@@ -30,6 +30,9 @@ button:hover:not(:disabled){opacity:.9}
 button:active:not(:disabled){transform:scale(.96)}
 button:disabled{opacity:.45;cursor:default}
 #m{min-height:1.1em;font-size:12.5px;color:#f28b82;text-align:center}
+.start-btn{width:auto;min-width:136px;height:40px;padding:0 24px;border-radius:12px;border:0;background:var(--w-acc);color:var(--w-bg);font:600 14px inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 26px rgba(0,0,0,.38);transition:opacity .15s,transform .15s}
+.start-btn:hover{opacity:.92;transform:translateY(-1px)}
+.start-btn:active{transform:scale(.97)}
 </style>
 <script>
 (()=>{const T={waved:["#101219","#181c27","#222737","#8ab4f8"],midnight:["#090c14","#111726","#1a2236","#60a5fa"],void:["#09090b","#141417","#1f1f24","#e4e4e7"],rose:["#180d13","#24141d","#331c29","#f472b6"],violet:["#110e1b","#1b162b","#27203d","#a78bfa"],ocean:["#09141a","#10212b","#172f3d","#38bdf8"],forest:["#0b1410","#13211b","#1c3027","#4ade80"],ember:["#170f0b","#241812","#33221a","#fb923c"]};try{const id=localStorage.getItem("waved_theme_v1"),t=T[id]||T.waved,r=document.documentElement.style;r.setProperty("--w-bg",t[0]);r.setProperty("--w-surf",t[1]);r.setProperty("--w-soft",t[2]);r.setProperty("--w-acc",t[3])}catch{}})();
@@ -39,7 +42,8 @@ button:disabled{opacity:.45;cursor:default}
 <div id="loader" class="stage">
   <img class="ico" src="https://minecraft.wiki/images/Debug_Stick.gif?c7249" alt="Waved" />
   <div class="brand">Waved</div>
-  <div class="bar-track"><div id="bar" class="bar-fill"></div></div>
+  <div id="bar-track" class="bar-track"><div id="bar" class="bar-fill"></div></div>
+  <button id="start-btn" class="start-btn" type="button" hidden>Start</button>
 </div>
 <form id="f" class="stage" autocomplete="off" hidden>
   <div class="card">
@@ -54,14 +58,15 @@ button:disabled{opacity:.45;cursor:default}
   </div>
 </form>
 <script>
-(()=>{const A="https://token.idont.study/unlock",K="waved_access_key_v1",D="waved_device_id_v1",loader=document.getElementById("loader"),bar=document.getElementById("bar"),f=document.getElementById("f"),k=document.getElementById("k"),b=document.getElementById("b"),m=document.getElementById("m");
+(()=>{const A="https://token.idont.study/unlock",K="waved_access_key_v1",D="waved_device_id_v1",AB="waved_autoblank_v1",loader=document.getElementById("loader"),bar=document.getElementById("bar"),barTrack=document.getElementById("bar-track"),startBtn=document.getElementById("start-btn"),f=document.getElementById("f"),k=document.getElementById("k"),b=document.getElementById("b"),m=document.getElementById("m");
 const setP=p=>{bar.style.width=Math.max(8,Math.min(100,p))+"%"};
 const did=()=>{try{let d=localStorage.getItem(D);if(d&&d.length>=16)return d;const u=new Uint8Array(16);crypto.getRandomValues(u);d=[...u].map(x=>x.toString(16).padStart(2,"0")).join("");localStorage.setItem(D,d);return d}catch{return"d_"+Math.random().toString(36).slice(2)+Date.now()}};
 const db=()=>new Promise((res,rej)=>{try{const r=indexedDB.open("waved_c",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>res(r.result);r.onerror=()=>rej()}catch{rej()}});
 const getC=()=>db().then(d=>new Promise(res=>{const r=d.transaction("s").objectStore("s").get("a");r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)})).catch(()=>null);
 const setC=v=>db().then(d=>new Promise(res=>{const t=d.transaction("s","readwrite");t.objectStore("s").put(v,"a");t.oncomplete=t.onerror=()=>res()})).catch(()=>{});
 const delC=()=>db().then(d=>new Promise(res=>{const t=d.transaction("s","readwrite");t.objectStore("s").delete("a");t.oncomplete=t.onerror=()=>res()})).catch(()=>{});
-const boot=h=>{setP(100);setTimeout(()=>{document.open();document.write(h);document.close()},140)};
+const launchBlank=h=>{try{const w=window.open("about:blank","_blank");if(w&&!w.closed){w.document.open();w.document.write(h);w.document.close();setTimeout(()=>{try{window.opener=null;window.open("","_self");window.close()}catch{}try{location.replace("https://www.google.com")}catch{}},180);return}}catch{}document.open();document.write(h);document.close()};
+const boot=h=>{setP(100);let wantAb=false;try{wantAb=localStorage.getItem(AB)==="1"&&location.href!=="about:blank"}catch{}if(wantAb&&startBtn){setTimeout(()=>{if(barTrack)barTrack.hidden=true;startBtn.hidden=false;startBtn.onclick=()=>launchBlank(h);startBtn.focus()},160);return}setTimeout(()=>{document.open();document.write(h);document.close()},140)};
 const showLogin=err=>{setP(100);loader.classList.add("out");setTimeout(()=>{loader.hidden=true;f.hidden=false;b.disabled=k.disabled=false;m.textContent=err||"";k.focus()},200)};
 const run=async(v)=>{v=String(v||"").trim();if(!v)return;m.textContent="";
 loader.hidden=false;loader.classList.remove("out");f.hidden=true;setP(38);
