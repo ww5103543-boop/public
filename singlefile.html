@@ -5049,9 +5049,9 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                     <span class="settings-row-title">Icons</span>
                     <span class="settings-row-sub">Minecraft or legacy icons</span>
                   </div>
-                  <div id="setp-icons-seg" class="settings-seg">
-                    <button type="button" class="settings-seg-btn" data-icons="minecraft">Minecraft</button>
-                    <button type="button" class="settings-seg-btn" data-icons="legacy">Legacy</button>
+                  <div id="setp-icons-seg" class="settings-seg" style="grid-template-columns:repeat(2,1fr);flex-shrink:0;">
+                    <button type="button" class="settings-seg-btn" data-icons="minecraft" style="padding:0.42rem 0.85rem;">Minecraft</button>
+                    <button type="button" class="settings-seg-btn" data-icons="legacy" style="padding:0.42rem 0.85rem;">Legacy</button>
                   </div>
                 </div>
                 <div class="setp-card col">
