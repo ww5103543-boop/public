@@ -6082,15 +6082,33 @@ window.__WAVED_CRX_BRIDGE = {
     const a = this.getActiveTab();
     return a ? a._frame : null;
   },
-  connectPort(extId, info, sender) {
+  makeSender(extId, pagePath, targetWin, includeTab = false) {
+    let orig = "";
+    try { orig = (targetWin && targetWin.location && targetWin.location.origin) || location.origin || ""; } catch {}
+    const cleanPath = String(pagePath || "popup.html").replace(/^\/+/, "");
+    const sender = {
+      id: extId,
+      url: "chrome-extension://" + extId + "/" + cleanPath,
+      origin: orig,
+      documentLifecycle: "active"
+    };
+    if (includeTab) {
+      const a = this.getActiveTab();
+      if (a) { sender.tab = a; sender.frameId = 0; }
+    }
+    return sender;
+  },
+  connectPort(extId, info, senderPath) {
     const name = (info && info.name) || "";
+    const bgWin = this.bgWindows.get(extId);
+    const fullSender = this.makeSender(extId, senderPath, bgWin, false);
     const cMsg = [];
     const cDisc = [];
     const bMsg = [];
     const bDisc = [];
     const clientPort = {
       name,
-      sender: sender || { id: extId },
+      sender: fullSender,
       onMessage: { addListener(f) { if (typeof f === "function") cMsg.push(f); }, removeListener(f) { const i = cMsg.indexOf(f); if (i >= 0) cMsg.splice(i, 1); }, hasListener(f) { return cMsg.includes(f); } },
       onDisconnect: { addListener(f) { if (typeof f === "function") cDisc.push(f); }, removeListener(f) { const i = cDisc.indexOf(f); if (i >= 0) cDisc.splice(i, 1); }, hasListener(f) { return cDisc.includes(f); } },
       postMessage(msg) {
@@ -6104,7 +6122,7 @@ window.__WAVED_CRX_BRIDGE = {
     };
     const bgPort = {
       name,
-      sender: sender || { id: extId, tab: this.getActiveTab() || undefined },
+      sender: fullSender,
       onMessage: { addListener(f) { if (typeof f === "function") bMsg.push(f); }, removeListener(f) { const i = bMsg.indexOf(f); if (i >= 0) bMsg.splice(i, 1); }, hasListener(f) { return bMsg.includes(f); } },
       onDisconnect: { addListener(f) { if (typeof f === "function") bDisc.push(f); }, removeListener(f) { const i = bDisc.indexOf(f); if (i >= 0) bDisc.splice(i, 1); }, hasListener(f) { return bDisc.includes(f); } },
       postMessage(msg) {
@@ -6122,7 +6140,7 @@ window.__WAVED_CRX_BRIDGE = {
     }
     return clientPort;
   },
-  sendMessage(extId, tabId, msg, cb, fromBg = false) {
+  sendMessage(extId, tabId, msg, cb, fromBg = false, senderPath = "") {
     let responded = false;
     const finish = (val) => {
       if (responded) return;
@@ -6131,18 +6149,23 @@ window.__WAVED_CRX_BRIDGE = {
     };
     if (!fromBg && tabId == null) {
       const bg = this.bgHandlers.get(extId);
+      const bgWin = this.bgWindows.get(extId);
       if (bg && typeof bg.onMessage === "function") {
-        try {
-          const ret = bg.onMessage(msg, { id: extId, tab: this.getActiveTab() || undefined }, finish);
-          if (ret && typeof ret.then === "function") {
-            ret.then(finish, () => finish(undefined));
-            return;
-          }
-          if (ret === true) {
-            setTimeout(() => finish(undefined), 2500);
-            return;
-          }
-        } catch {}
+        const sender = this.makeSender(extId, senderPath, bgWin, false);
+        setTimeout(() => {
+          try {
+            const ret = bg.onMessage(msg, sender, finish);
+            if (ret && typeof ret.then === "function") {
+              ret.then(finish, () => finish(undefined));
+              return;
+            }
+            if (ret === true) {
+              setTimeout(() => finish(undefined), 4000);
+              return;
+            }
+          } catch {}
+        }, 0);
+        return;
       }
     }
     const f = this.getFrame(tabId);
@@ -6150,8 +6173,11 @@ window.__WAVED_CRX_BRIDGE = {
       const cw = f && f.contentWindow;
       const rec = cw && cw.__WAVED_CRX_RECEIVERS && cw.__WAVED_CRX_RECEIVERS[extId];
       if (typeof rec === "function") {
-        rec(msg, { id: extId, tab: this.getActiveTab() || undefined }, finish);
-        setTimeout(() => finish(undefined), 1500);
+        const sender = this.makeSender(extId, senderPath || "background.js", cw, false);
+        setTimeout(() => {
+          try { rec(msg, sender, finish); } catch {}
+        }, 0);
+        setTimeout(() => finish(undefined), 2000);
         return;
       }
     } catch {}
@@ -6222,13 +6248,14 @@ function buildCrxScriptBundle(ext, jsList, role = "content") {
   const manStr = JSON.stringify(ext.manifest || { name: ext.name, version: ext.version || "1.0", manifest_version: 3 });
   const msgStr = JSON.stringify(ext.messages || {});
   const resStr = JSON.stringify(ext.resources || {});
+  const pagePathStr = JSON.stringify(ext.popupPath || "popup.html");
   const roleStr = JSON.stringify(role === true ? "popup" : (role || "content"));
   const shim = `(function(){
-    var __id=${idStr},__man=${manStr},__msgs=${msgStr},__res=${resStr},__pfx="waved_crx_st_"+__id+"_",__role=${roleStr};
+    var __id=${idStr},__man=${manStr},__msgs=${msgStr},__res=${resStr},__pfx="waved_crx_st_"+__id+"_",__role=${roleStr},__pp=${pagePathStr};
     var __br=null;
     try{__br=(__role==="popup"||__role==="bg")?(window.parent&&window.parent.__WAVED_CRX_BRIDGE):null}catch{}
-    var __ev=function(){var ls=[];return{addListener:function(f){if(typeof f==="function"&&ls.indexOf(f)===-1)ls.push(f)},removeListener:function(f){ls=ls.filter(function(x){return x!==f})},hasListener:function(f){return ls.indexOf(f)!==-1},hasListeners:function(){return ls.length>0},_emit:function(){var a=arguments,ret;ls.slice().forEach(function(f){try{var r=f.apply(null,a);if(r!==undefined)ret=r}catch{}});return ret}}};
-    var __onChanged=__ev(),__onMsg=__ev(),__onConn=__ev();
+    var __ev=function(){var ls=[];return{addListener:function(f){if(typeof f==="function"&&ls.indexOf(f)===-1)ls.push(f)},removeListener:function(f){ls=ls.filter(function(x){return x!==f})},hasListener:function(f){return ls.indexOf(f)!==-1},hasListeners:function(){return ls.length>0},_emit:function(){var a=arguments,ret;ls.slice().forEach(function(f){try{var r=f.apply(null,a);if(r!==undefined)ret=r}catch(e){console.warn("[Waved CRX ev]",e)}});return ret}}};
+    var __onChanged=__ev(),__onMsg=__ev(),__onConn=__ev(),__onInst=__ev(),__onStart=__ev();
     var __ls=function(area){
       var p=__pfx+area+"_";
       var readAll=function(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(p)===0){try{o[k.slice(p.length)]=JSON.parse(localStorage.getItem(k))}catch{o[k.slice(p.length)]=localStorage.getItem(k)}}}}catch{}return o};
@@ -6297,20 +6324,23 @@ function buildCrxScriptBundle(ext, jsList, role = "content") {
           var cb=typeof b==="function"?b:(typeof c==="function"?c:null);
           return new Promise(function(res){
             var done=function(v){if(cb){try{cb(v)}catch{}}res(v)};
-            if(__br){__br.sendMessage(__id,null,msg,done,__role==="bg")}else{setTimeout(function(){done(undefined)},0)}
+            if(__br){__br.sendMessage(__id,null,msg,done,__role==="bg",__pp)}else{setTimeout(function(){done(undefined)},0)}
           });
         },
         connect:function(a,b){
           var info=typeof a==="string"?(b||{name:a}):(a||{});
-          if(__br&&__role!=="bg")return __br.connectPort(__id,info,{id:__id});
+          if(__br&&__role!=="bg")return __br.connectPort(__id,info,__pp);
           return{name:info.name||"",onMessage:__ev(),onDisconnect:__ev(),postMessage:function(){},disconnect:function(){}};
         },
         onMessage:__onMsg,
         onConnect:__onConn,
-        onInstalled:__ev(),
-        onStartup:__ev(),
+        onUserScriptMessage:__ev(),
+        onUserScriptConnect:__ev(),
+        onInstalled:__onInst,
+        onStartup:__onStart,
         onSuspend:__ev(),
-        onUpdateAvailable:__ev()
+        onUpdateAvailable:__ev(),
+        getContexts:function(f,cb){var r=[];if(typeof f==="function")f(r);else if(typeof cb==="function")cb(r);return Promise.resolve(r)}
       },
       storage:{local:__ls("local"),sync:__ls("sync"),session:__ls("session"),managed:__ls("managed"),onChanged:__onChanged},
       i18n:{
@@ -6416,8 +6446,20 @@ function buildCrxScriptBundle(ext, jsList, role = "content") {
       __br.registerBg(__id,{
         onMessage:function(msg,sender,sendResp){return __onMsg._emit(msg,sender,sendResp)},
         onConnect:function(port){__onConn._emit(port)},
-        onStorage:function(changes,area){__onChanged._emit(changes,area)}
+        onStorage:function(changes,area){__onChanged._emit(changes,area)},
+        fireLifecycle:function(){try{__onInst._emit({reason:"install"});__onStart._emit()}catch{}}
       },window);
+      try{
+        var __swObj={scriptURL:"chrome-extension://"+__id+"/background.js",state:"activated",postMessage:function(){},addEventListener:function(){},removeEventListener:function(){}};
+        window.clients={matchAll:function(){return Promise.resolve([])},get:function(){return Promise.resolve(undefined)},openWindow:function(u){if(__br)__br.openTab(u);return Promise.resolve(null)},claim:function(){return Promise.resolve()}};
+        window.registration={scope:"chrome-extension://"+__id+"/",active:__swObj,installing:null,waiting:null,showNotification:function(){return Promise.resolve()},getNotifications:function(){return Promise.resolve([])},update:function(){return Promise.resolve()},unregister:function(){return Promise.resolve(false)},addEventListener:function(){},removeEventListener:function(){}};
+        window.serviceWorker=__swObj;
+        window.skipWaiting=function(){return Promise.resolve()};
+        var __swCtor=function ServiceWorkerGlobalScope(){};
+        Object.defineProperty(__swCtor,Symbol.hasInstance,{value:function(o){return o===window}});
+        window.ServiceWorkerGlobalScope=__swCtor;
+        window.WorkerGlobalScope=__swCtor;
+      }catch{}
     } else if(__role==="content"){
       try{
         window.__WAVED_CRX_RECEIVERS=window.__WAVED_CRX_RECEIVERS||{};
@@ -7307,7 +7349,7 @@ function inlineCrxDocument(ext, rawHtml, baseDir, role) {
   const baseCss = role === "popup" ? "<style>html,body{margin:0;min-width:280px;min-height:180px;font-family:system-ui,-apple-system,sans-serif;}</style>" : "";
   const shimScript = "<script>" + buildCrxScriptBundle(ext, [], role).replace(/<\/script>/gi, "<\\/script>") + "<\/script>";
   const watchdog = role === "popup"
-    ? `<script>(function(){var errs=[];window.addEventListener("error",function(e){errs.push(e.message||"Script error")});window.addEventListener("unhandledrejection",function(e){errs.push(String(e.reason&&e.reason.message||e.reason||"Async error"))});setTimeout(function(){try{var b=document.body;if(!b)return;var txt=(b.innerText||"").trim();var hasUi=b.querySelector("button,input,select,a,canvas,textarea");if(!txt&&!hasUi){b.style.cssText="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:#12141a;color:#e8eaed;font:13px/1.5 system-ui,sans-serif;text-align:center;";b.innerHTML='<div style="max-width:300px;display:flex;flex-direction:column;gap:8px;align-items:center;"><div style="font-weight:600;font-size:14px;">Extension popup unavailable in web sandbox</div><div style="color:#9aa0a6;font-size:12px;">'+(errs.length?errs[0].replace(/</g,"&lt;"):"This extension requires Chrome-only background/userScripts APIs. Content scripts still run on proxied pages.")+'</div></div>'}}catch{}},2400);})();<\/script>`
+    ? `<script>(function(){var errs=[];window.addEventListener("error",function(e){errs.push(e.message||"Script error")});window.addEventListener("unhandledrejection",function(e){errs.push(String(e.reason&&e.reason.message||e.reason||"Async error"))});setTimeout(function(){try{var b=document.body;if(!b)return;var txt=(b.innerText||"").trim();var hasUi=b.querySelector("button,input,select,a,canvas,textarea,table,ul,li");if(!txt&&!hasUi){b.style.cssText="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:#12141a;color:#e8eaed;font:13px/1.5 system-ui,sans-serif;text-align:center;";b.innerHTML='<div style="max-width:300px;display:flex;flex-direction:column;gap:8px;align-items:center;"><div style="font-weight:600;font-size:14px;">Extension popup unavailable in web sandbox</div><div style="color:#9aa0a6;font-size:12px;">'+(errs.length?errs[0].replace(/</g,"&lt;"):"This extension requires Chrome-only background/userScripts APIs. Content scripts still run on proxied pages.")+'</div></div>'}}catch{}},5000);})();<\/script>`
     : "";
   const injectHead = baseCss + fetchAndImportPatch + shimScript + watchdog;
   return /<head[^>]*>/i.test(raw)
@@ -7330,9 +7372,20 @@ async function ensureCrxBackground(ext) {
   host.appendChild(bf);
   crxBgFrames.set(ext.id, bf);
   await new Promise((res) => {
-    const done = () => setTimeout(res, 120);
-    bf.addEventListener("load", () => { writeIframeHtml(bf, html); done(); }, { once: true });
-    setTimeout(() => { if (bf.contentDocument && !bf.contentDocument.body?.children?.length) writeIframeHtml(bf, html); done(); }, 180);
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      setTimeout(() => {
+        try { window.__WAVED_CRX_BRIDGE.bgHandlers.get(ext.id)?.fireLifecycle?.(); } catch {}
+        setTimeout(res, 220);
+      }, 150);
+    };
+    bf.addEventListener("load", () => { writeIframeHtml(bf, html); finish(); }, { once: true });
+    setTimeout(() => {
+      try { if (bf.contentDocument && !bf.contentDocument.body?.children?.length) writeIframeHtml(bf, html); } catch {}
+      finish();
+    }, 250);
   });
 }
 
