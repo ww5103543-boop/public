@@ -1006,10 +1006,11 @@ body {
 }
 
 .setp-in {
-  flex: 1;
+  width: 100%;
   min-width: 180px;
-  height: 38px;
-  padding: 0 12px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 13px;
   border-radius: 10px;
   border: 1px solid var(--w-bd);
   background: var(--w-bg);
@@ -1017,6 +1018,18 @@ body {
   font: 13.5px inherit;
   outline: none;
   transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.setp-in-row > .setp-in {
+  flex: 1;
+  width: auto;
+}
+
+.setp-btn-sm {
+  height: 30px;
+  padding: 0 11px;
+  font-size: 12.5px;
+  border-radius: 9px;
 }
 
 .setp-in:focus {
@@ -3545,18 +3558,18 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
               </div>
 
               <div id="setp-pane-data" class="setp-section" hidden>
-                <div class="setp-card col">
+                <div class="setp-card">
                   <div class="settings-row-text">
                     <span class="settings-row-title">Cookies &amp; Proxy Session</span>
                     <span id="setp-cookie-stats" class="settings-row-sub">0 cookies across 0 sites</span>
                   </div>
-                  <div class="setp-in-row">
-                    <button type="button" id="setp-sess-export" class="extp-btn">Export Session</button>
-                    <button type="button" id="setp-sess-import" class="extp-btn">Import Session</button>
-                    <button type="button" id="setp-sess-clear" class="extp-btn" style="color:#f28b82;border-color:rgba(242,139,130,.35);">Clear Cookies</button>
+                  <div class="setp-in-row" style="gap:6px;flex-shrink:0;">
+                    <button type="button" id="setp-sess-export" class="extp-btn setp-btn-sm">Export</button>
+                    <button type="button" id="setp-sess-import" class="extp-btn setp-btn-sm">Import</button>
+                    <button type="button" id="setp-sess-clear" class="extp-btn setp-btn-sm" style="color:#f28b82;border-color:rgba(242,139,130,.35);">Clear</button>
                   </div>
-                  <div id="setp-data-msg" class="extp-status" style="margin-top:0;"></div>
                 </div>
+                <div id="setp-data-msg" class="extp-status" style="margin-top:0;"></div>
                 <div class="setp-card">
                   <div class="settings-row-text">
                     <span class="settings-row-title">Omnibox Search History</span>
@@ -6418,61 +6431,46 @@ async function parseExtensionPackage(idHint, rawBytes) {
       });
     }
   }
+  const mimeFor = (k) => {
+    const l = k.toLowerCase();
+    if (l.endsWith(".html") || l.endsWith(".htm")) return "text/html";
+    if (l.endsWith(".js") || l.endsWith(".mjs")) return "application/javascript";
+    if (l.endsWith(".css")) return "text/css";
+    if (l.endsWith(".json")) return "application/json";
+    if (l.endsWith(".svg")) return "image/svg+xml";
+    if (l.endsWith(".jpg") || l.endsWith(".jpeg")) return "image/jpeg";
+    if (l.endsWith(".gif")) return "image/gif";
+    if (l.endsWith(".webp")) return "image/webp";
+    if (l.endsWith(".woff2")) return "font/woff2";
+    if (l.endsWith(".woff")) return "font/woff";
+    return "image/png";
+  };
   const resources = {};
+  const popupFiles = {};
   for (const [k, b] of files.entries()) {
+    const mime = mimeFor(k);
     if (b.length <= 120000 && /\.(png|svg|css|json|gif|webp)$/i.test(k)) {
-      const mime = k.endsWith(".svg") ? "image/svg+xml" : k.endsWith(".css") ? "text/css" : k.endsWith(".json") ? "application/json" : "image/png";
       resources[k] = bytesToDataUrl(b, mime);
     }
-  }
-  const resolveCrxPath = (baseDir, rel) => {
-    const clean = String(rel || "").split(/[?#]/)[0].trim();
-    if (!clean || /^(https?:|data:|blob:|chrome-extension:)/i.test(clean)) return "";
-    const joined = clean.startsWith("/") ? clean.slice(1) : (baseDir + clean);
-    const out = [];
-    for (const part of joined.split("/")) {
-      if (!part || part === ".") continue;
-      if (part === "..") out.pop();
-      else out.push(part);
+    if (b.length <= 650000 && /\.(html|htm|js|mjs|css|json|svg|png|jpg|jpeg|gif|webp|woff2?)$/i.test(k)) {
+      const isText = /\.(html|htm|js|mjs|css|json|svg)$/i.test(k);
+      popupFiles[k] = isText ? { t: 1, m: mime, d: dec.decode(b) } : { t: 0, m: mime, d: bytesToDataUrl(b, mime) };
     }
-    return out.join("/");
-  };
-  let popupHtml = "";
-  const popupPath = String((manifest.action && manifest.action.default_popup) || (manifest.browser_action && manifest.browser_action.default_popup) || "").replace(/^\/+/, "");
-  if (popupPath && files.get(popupPath)) {
-    const pDir = popupPath.includes("/") ? popupPath.slice(0, popupPath.lastIndexOf("/") + 1) : "";
-    let rawPopup = dec.decode(files.get(popupPath));
-    rawPopup = rawPopup.replace(/<link\b[^>]*>/gi, (m) => {
-      if (!/rel=["']stylesheet["']/i.test(m)) return m;
-      const hm = m.match(/href=["']([^"']+)["']/i);
-      if (!hm) return m;
-      const target = resolveCrxPath(pDir, hm[1]);
-      const fb = (target && files.get(target)) || files.get(hm[1].replace(/^\/+/, ""));
-      return fb ? "<style>" + dec.decode(fb) + "</style>" : m;
-    });
-    rawPopup = rawPopup.replace(/<script\b([^>]*)src=["']([^"']+)["']([^>]*)>\s*<\/script>/gi, (m, pre, src, post) => {
-      const target = resolveCrxPath(pDir, src);
-      const fb = (target && files.get(target)) || files.get(src.replace(/^\/+/, ""));
-      if (!fb) return m;
-      const isMod = /type=["']module["']/i.test(pre + post);
-      return (isMod ? '<script type="module">' : "<script>") + dec.decode(fb).replace(/<\/script>/gi, "<\\/script>") + "<\/script>";
-    });
-    rawPopup = rawPopup.replace(/(<img\b[^>]*\bsrc=["'])([^"']+)(["'])/gi, (m, a, src, c) => {
-      const target = resolveCrxPath(pDir, src);
-      if (target && resources[target]) return a + resources[target] + c;
-      return m;
-    });
-    popupHtml = rawPopup;
   }
+  const popupPath = String((manifest.action && manifest.action.default_popup) || (manifest.browser_action && manifest.browser_action.default_popup) || "").replace(/^\/+/, "");
+  const popupHtml = (popupPath && files.get(popupPath)) ? dec.decode(files.get(popupPath)) : "";
   const id = idHint || ("zip_" + name.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 24) + "_" + Date.now().toString(36));
   return {
     id,
+    crxVer: 2,
     name,
     version: manifest.version || "1.0",
     description,
     icon,
     contentScripts,
+    popupPath,
     popupHtml,
+    popupFiles,
     messages,
     resources,
     manifest: { name, version: manifest.version || "1.0", manifest_version: manifest.manifest_version || 3 }
@@ -6737,17 +6735,6 @@ function renderExtensionsPage() {
     });
     const fr = document.createElement("div");
     fr.className = "extp-foot-r";
-    if (ext.popupHtml) {
-      const useBtn = document.createElement("button");
-      useBtn.type = "button";
-      useBtn.className = "extp-btn";
-      useBtn.style.height = "28px";
-      useBtn.style.padding = "0 10px";
-      useBtn.style.fontSize = "12px";
-      useBtn.textContent = "Use";
-      useBtn.addEventListener("click", () => openCrxPopup(ext));
-      fr.appendChild(useBtn);
-    }
     const detBtn = document.createElement("button");
     detBtn.type = "button";
     detBtn.className = "extp-rm";
@@ -6948,7 +6935,28 @@ function runCrxOnActiveTab(ext) {
   return true;
 }
 
-function openCrxPopup(ext) {
+let activePopupBlobUrls = [];
+function revokePopupBlobs() {
+  for (const u of activePopupBlobUrls) {
+    try { URL.revokeObjectURL(u); } catch {}
+  }
+  activePopupBlobUrls = [];
+}
+
+function resolveCrxRelPath(baseDir, rel) {
+  const clean = String(rel || "").split(/[?#]/)[0].trim();
+  if (!clean || /^(https?:|data:|blob:|chrome-extension:|javascript:)/i.test(clean)) return "";
+  const joined = clean.startsWith("/") ? clean.slice(1) : (baseDir + clean);
+  const out = [];
+  for (const part of joined.split("/")) {
+    if (!part || part === ".") continue;
+    if (part === "..") out.pop();
+    else out.push(part);
+  }
+  return out.join("/");
+}
+
+async function openCrxPopup(ext) {
   const mod = $("extp-popup-modal");
   const ttl = $("extp-popup-title");
   const sub = $("extp-popup-sub");
@@ -6978,14 +6986,97 @@ function openCrxPopup(ext) {
       setTimeout(() => { inj.textContent = "Run on Tab"; }, 1200);
     };
   }
+  mod.hidden = false;
+
+  if (!ext.popupFiles && /^[a-p]{32}$/i.test(ext.id) && window.__wavedStandalone?.wispRequest) {
+    frm.removeAttribute("src");
+    frm.srcdoc = '<!doctype html><html><body style="margin:0;height:100vh;display:grid;place-items:center;background:#12141a;color:#9aa0a6;font:13px system-ui,sans-serif;"><div style="display:flex;flex-direction:column;align-items:center;gap:12px;"><div style="width:24px;height:24px;border-radius:50%;border:2.5px solid rgba(255,255,255,.15);border-top-color:#8ab4f8;animation:s .7s linear infinite"></div><div>Updating extension runtime...</div></div><style>@keyframes s{to{transform:rotate(360deg)}}</style></body></html>';
+    try {
+      const crxUrl = "https://clients2.google.com/service/update2/crx?response=redirect&prodversion=131.0.0.0&acceptformat=crx2,crx3&x=id%3D" + ext.id + "%26uc";
+      const res = await window.__wavedStandalone.wispRequest(crxUrl, { lane: "bulk", timeoutMs: 25000 });
+      if (res && res.status >= 200 && res.status < 400 && res.bodyBytes && res.bodyBytes.length > 32) {
+        const upgraded = await parseExtensionPackage(ext.id, res.bodyBytes);
+        crxExtensions = crxExtensions.map((x) => x.id === ext.id ? upgraded : x);
+        await crxSaveOne(upgraded);
+        ext = upgraded;
+      }
+    } catch {}
+  }
+
+  revokePopupBlobs();
+  const pf = ext.popupFiles || {};
+  const pPath = ext.popupPath || "";
+  const pDir = pPath.includes("/") ? pPath.slice(0, pPath.lastIndexOf("/") + 1) : "";
+  const urlMap = {};
+  const imports = {};
+
+  for (const [k, entry] of Object.entries(pf)) {
+    let url = "";
+    if (entry.t === 0) {
+      url = entry.d;
+    } else if (entry.m === "text/css") {
+      const cDir = k.includes("/") ? k.slice(0, k.lastIndexOf("/") + 1) : "";
+      const rewrittenCss = entry.d.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi, (m, q, ref) => {
+        const tgt = resolveCrxRelPath(cDir, ref);
+        const hit = tgt && (pf[tgt] || pf[ref.replace(/^\/+/, "")]);
+        if (hit && hit.t === 0) return 'url("' + hit.d + '")';
+        return m;
+      });
+      url = URL.createObjectURL(new Blob([rewrittenCss], { type: "text/css" }));
+      activePopupBlobUrls.push(url);
+    } else {
+      url = URL.createObjectURL(new Blob([entry.d], { type: entry.m }));
+      activePopupBlobUrls.push(url);
+    }
+    urlMap[k] = url;
+    if (entry.m === "application/javascript") {
+      imports["/" + k] = url;
+      imports["./" + k] = url;
+      imports[k] = url;
+      if (pDir && k.startsWith(pDir)) {
+        const subK = k.slice(pDir.length);
+        imports["./" + subK] = url;
+        imports[subK] = url;
+      }
+    }
+  }
+
+  let raw = String(ext.popupHtml || "");
+  raw = raw.replace(/<meta[^>]+http-equiv=["']Content-Security-Policy["'][^>]*>/gi, "");
+  raw = raw.replace(/<link\b[^>]*>/gi, (m) => {
+    if (!/rel=["']stylesheet["']/i.test(m)) return m;
+    const hm = m.match(/href=["']([^"']+)["']/i);
+    if (!hm) return m;
+    const tgt = resolveCrxRelPath(pDir, hm[1]);
+    const u = (tgt && urlMap[tgt]) || urlMap[hm[1].replace(/^\/+/, "")];
+    return u ? m.replace(hm[1], u) : m;
+  });
+  raw = raw.replace(/<script\b([^>]*)src=["']([^"']+)["']([^>]*)>/gi, (m, pre, src, post) => {
+    const tgt = resolveCrxRelPath(pDir, src);
+    const u = (tgt && urlMap[tgt]) || urlMap[src.replace(/^\/+/, "")];
+    return u ? `<script${pre}src="${u}"${post}>` : m;
+  });
+  raw = raw.replace(/(<(?:img|source|video|audio)\b[^>]*\bsrc=["'])([^"']+)(["'])/gi, (m, a, src, c) => {
+    const tgt = resolveCrxRelPath(pDir, src);
+    const u = (tgt && urlMap[tgt]) || urlMap[src.replace(/^\/+/, "")];
+    return u ? (a + u + c) : m;
+  });
+
+  const importMapTag = Object.keys(imports).length
+    ? '<script type="importmap">' + JSON.stringify({ imports }) + "<\/script>"
+    : "";
+  const fetchPatch = `<script>(function(){var __u=${JSON.stringify(urlMap)},__d=${JSON.stringify(pDir)},__of=window.fetch;window.fetch=function(r,o){try{var s=typeof r==="string"?r:(r&&r.url)||"";if(s&&!/^(https?:|blob:|data:)/i.test(s)){var c=s.replace(/^chrome-extension:\\/\\/[^/]+\\//i,"").replace(/^\\/?/,"");var k=__u[c]?c:(__u[__d+c]?(__d+c):"");if(k)return __of.call(window,__u[k],o)}}catch{}return __of.call(window,r,o)};})();<\/script>`;
   const baseCss = "<style>html,body{margin:0;min-width:280px;min-height:180px;font-family:system-ui,-apple-system,sans-serif;}</style>";
   const shimScript = "<script>" + buildCrxScriptBundle(ext, [], true).replace(/<\/script>/gi, "<\\/script>") + "<\/script>";
-  const injectHead = baseCss + shimScript;
-  const html = /<head[^>]*>/i.test(ext.popupHtml)
-    ? ext.popupHtml.replace(/<head[^>]*>/i, (m) => m + injectHead)
-    : injectHead + ext.popupHtml;
-  frm.srcdoc = html;
-  mod.hidden = false;
+  const injectHead = baseCss + importMapTag + fetchPatch + shimScript;
+  const finalHtml = /<head[^>]*>/i.test(raw)
+    ? raw.replace(/<head[^>]*>/i, (m) => m + injectHead)
+    : "<!doctype html><html><head>" + injectHead + "</head><body>" + raw + "</body></html>";
+
+  const docUrl = URL.createObjectURL(new Blob([finalHtml], { type: "text/html" }));
+  activePopupBlobUrls.push(docUrl);
+  frm.removeAttribute("srcdoc");
+  frm.src = docUrl;
 }
 
 function renderExtPopover() {
@@ -7126,17 +7217,15 @@ document.addEventListener("click", (e) => {
 const extpPopupClose = $("extp-popup-close");
 const extpPopupModal = $("extp-popup-modal");
 if (extpPopupClose && extpPopupModal) {
-  extpPopupClose.addEventListener("click", () => {
+  const closeCrxModal = () => {
     extpPopupModal.hidden = true;
     const frm = $("extp-popup-frame");
-    if (frm) frm.srcdoc = "";
-  });
+    if (frm) { frm.removeAttribute("srcdoc"); frm.src = "about:blank"; }
+    revokePopupBlobs();
+  };
+  extpPopupClose.addEventListener("click", closeCrxModal);
   extpPopupModal.addEventListener("click", (e) => {
-    if (e.target === extpPopupModal) {
-      extpPopupModal.hidden = true;
-      const frm = $("extp-popup-frame");
-      if (frm) frm.srcdoc = "";
-    }
+    if (e.target === extpPopupModal) closeCrxModal();
   });
 }
 

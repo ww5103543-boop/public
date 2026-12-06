@@ -62,21 +62,21 @@ const setC=v=>db().then(d=>new Promise(res=>{const t=d.transaction("s","readwrit
 const delC=()=>db().then(d=>new Promise(res=>{const t=d.transaction("s","readwrite");t.objectStore("s").delete("a");t.oncomplete=t.onerror=()=>res()})).catch(()=>{});
 const boot=h=>{setP(100);setTimeout(()=>{document.open();document.write(h);document.close()},140)};
 const showLogin=err=>{setP(100);loader.classList.add("out");setTimeout(()=>{loader.hidden=true;f.hidden=false;b.disabled=k.disabled=false;b.innerHTML=ico;m.textContent=err||"";k.focus()},200)};
-const run=async(v,s)=>{v=String(v||"").trim();if(!v)return;m.textContent="";
-if(s){loader.hidden=false;loader.classList.remove("out");f.hidden=true;setP(38)}else{b.disabled=k.disabled=true;b.innerHTML='<span class="bspin"></span>'}
+const run=async(v)=>{v=String(v||"").trim();if(!v)return;m.textContent="";
+loader.hidden=false;loader.classList.remove("out");f.hidden=true;setP(38);
 try{const c=await getC(),p=new URLSearchParams({key:v,deviceId:did()});if(c&&c.e&&c.h)p.set("etag",c.e);
-if(s)setP(65);
+setP(65);
 const r=await fetch(A,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:p});
 if(r.status===204&&c&&c.h){try{localStorage.setItem(K,v)}catch{}return boot(c.h)}
-if(!r.ok){let t=r.status>=500?"Server restarting, retry in a moment":"Invalid key";try{t=(await r.json()).error||t}catch{}if(s&&(r.status===401||r.status===403)){try{localStorage.removeItem(K)}catch{}delC()}return showLogin(t)}
-if(s)setP(86);
+if(!r.ok){let t=r.status>=500?"Server restarting, retry in a moment":"Invalid key";try{t=(await r.json()).error||t}catch{}if(r.status===401||r.status===403){try{localStorage.removeItem(K)}catch{}delC()}return showLogin(t)}
+setP(86);
 const h=await r.text(),e=r.headers.get("etag")||"";try{localStorage.setItem(K,v)}catch{}if(e)await setC({h,e});boot(h)}
 catch{showLogin("Server unreachable")}};
-f.onsubmit=e=>{e.preventDefault();run(k.value,false)};
+f.onsubmit=e=>{e.preventDefault();run(k.value)};
 const cl=new URLSearchParams(location.search).get("claim");
-if(cl){setP(32);fetch("https://token.idont.study/claim",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({code:cl})}).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{try{history.replaceState(null,"",location.pathname)}catch{}if(ok&&d.key){k.value=d.key;return run(d.key,true)}showLogin(d.error||"Invalid claim link")}).catch(()=>showLogin("Server unreachable"));return}
+if(cl){setP(32);fetch("https://token.idont.study/claim",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({code:cl})}).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{try{history.replaceState(null,"",location.pathname)}catch{}if(ok&&d.key){k.value=d.key;return run(d.key)}showLogin(d.error||"Invalid claim link")}).catch(()=>showLogin("Server unreachable"));return}
 let s="";try{s=localStorage.getItem(K)||""}catch{}
-if(s){k.value=s;run(s,true)}else{setP(70);setTimeout(()=>showLogin(""),220)}})();
+if(s){k.value=s;run(s)}else{setP(70);setTimeout(()=>showLogin(""),220)}})();
 </script>
 </body>
 </html>
