@@ -10676,35 +10676,61 @@ renderNewTabShortcuts();
       }
     };
 
-    const fetchJsonSmart = async (url, timeoutMs = 7000) => {
+    const fetchJsonDirect = async (url, timeoutMs = 4000) => {
+      const ac = new AbortController();
+      const tm = setTimeout(() => ac.abort(), timeoutMs);
       try {
-        const ac = new AbortController();
-        const tm = setTimeout(() => ac.abort(), timeoutMs);
         const r = await fetch(url, { signal: ac.signal });
         clearTimeout(tm);
         if (r.ok) return await r.json();
-      } catch {}
-      if (window.__wavedStandalone && typeof window.__wavedStandalone.wispRequest === "function") {
-        try {
-          const res = await window.__wavedStandalone.wispRequest(url, { lane: "fast", timeoutMs });
-          if (res && res.status >= 200 && res.status < 400 && res.bodyBytes) {
-            return JSON.parse(new TextDecoder().decode(res.bodyBytes));
-          }
-        } catch {}
+      } catch {
+        clearTimeout(tm);
       }
-      return null;
+      throw new Error("direct fail");
+    };
+
+    const fetchJsonWisp = async (url, timeoutMs = 5000) => {
+      if (!window.__wavedStandalone || typeof window.__wavedStandalone.wispRequest !== "function") {
+        throw new Error("no wisp");
+      }
+      const res = await window.__wavedStandalone.wispRequest(url, { lane: "fast", timeoutMs });
+      if (res && res.status >= 200 && res.status < 400 && res.bodyBytes) {
+        return JSON.parse(new TextDecoder().decode(res.bodyBytes));
+      }
+      throw new Error("wisp fail");
+    };
+
+    const fetchJsonSmart = async (url, timeoutMs = 4500) => {
+      const racers = [fetchJsonDirect(url, timeoutMs)];
+      if (window.__wavedStandalone && typeof window.__wavedStandalone.wispRequest === "function") {
+        racers.push(fetchJsonWisp(url, timeoutMs));
+      }
+      try {
+        return await Promise.any(racers);
+      } catch {
+        return null;
+      }
     };
 
     const hifiGet = async (path) => {
-      const bases = activeHifiApi ? [activeHifiApi, ...HIFI_APIS.filter((x) => x !== activeHifiApi)] : HIFI_APIS;
-      for (const base of bases) {
-        const d = await fetchJsonSmart(base + path, 6500);
+      if (activeHifiApi) {
+        const fast = await fetchJsonSmart(activeHifiApi + path, 4000);
+        if (fast && (fast.data || Array.isArray(fast) || fast.items || fast.OriginalTrackUrl)) return fast;
+        activeHifiApi = "";
+      }
+      const probes = HIFI_APIS.map(async (base) => {
+        const d = await fetchJsonSmart(base + path, 4200);
         if (d && (d.data || Array.isArray(d) || d.items || d.OriginalTrackUrl)) {
           activeHifiApi = base;
           return d;
         }
+        throw new Error("empty");
+      });
+      try {
+        return await Promise.any(probes);
+      } catch {
+        return null;
       }
-      return null;
     };
 
     const extractHifiStreamUrl = (d) => {
@@ -10859,12 +10885,19 @@ renderNewTabShortcuts();
           }
         }
       } else if (tr.provider === "yt") {
-        const d = await fetchJsonSmart("https://api.piped.private.coffee/streams/" + encodeURIComponent(tr.id), 8000);
+        const d = await fetchJsonSmart("https://api.piped.private.coffee/streams/" + encodeURIComponent(tr.id), 4500);
         const streams = (d && Array.isArray(d.audioStreams)) ? d.audioStreams : [];
         const best = streams.find((s) => /mp4|m4a/i.test(s.mimeType || "")) || streams[0];
         if (best && best.url) {
           tr.streamUrl = best.url;
           return best.url;
+        }
+        const inv = await fetchJsonSmart("https://yt.chocolatemoo53.com/api/v1/videos/" + encodeURIComponent(tr.id), 6000);
+        const af = (inv && Array.isArray(inv.adaptiveFormats)) ? inv.adaptiveFormats.filter((f) => /^audio\//i.test(f.type || "")) : [];
+        const pick = af.find((f) => /mp4/i.test(f.type || "")) || af[0];
+        if (pick && pick.url) {
+          tr.streamUrl = pick.url;
+          return pick.url;
         }
       }
       return "";
@@ -10940,18 +10973,34 @@ renderNewTabShortcuts();
       let tracks = [];
 
       if (query) {
-        const hd = await hifiGet("/search/?s=" + encodeURIComponent(query));
+        const [hd, pd] = await Promise.all([
+          hifiGet("/search/?s=" + encodeURIComponent(query)),
+          fetchJsonSmart("https://api.piped.private.coffee/search?q=" + encodeURIComponent(query) + "&filter=music_songs", 4500)
+        ]);
         const items = (hd && hd.data && Array.isArray(hd.data.items))
           ? hd.data.items
           : (hd && Array.isArray(hd.items) ? hd.items : []);
         tracks = items.map((x) => mapHifiTrack(x)).filter(Boolean);
+        if (!tracks.length && pd && Array.isArray(pd.items)) {
+          tracks = pd.items.filter((x) => x && x.url && x.url.includes("v=")).slice(0, 18).map((x) => ({
+            id: x.url.split("v=")[1].split("&")[0],
+            provider: "yt",
+            title: x.title || "Untitled",
+            artist: x.uploaderName || "YouTube Music",
+            albumId: "",
+            albumTitle: "",
+            duration: Number(x.duration) || 0,
+            art: x.thumbnail || "",
+            streamUrl: ""
+          }));
+        }
       }
 
       if (!tracks.length) {
         const aUrl = query
           ? "https://discoveryprovider.audius.co/v1/tracks/search?query=" + encodeURIComponent(query) + "&limit=18&app_name=waved"
           : "https://discoveryprovider.audius.co/v1/tracks/trending?limit=18&app_name=waved";
-        const data = await fetchJsonSmart(aUrl, 8000);
+        const data = await fetchJsonSmart(aUrl, 5000);
         if (data && Array.isArray(data.data)) {
           tracks = data.data.filter((x) => x && x.id && x.title).map((x) => ({
             id: x.id,
@@ -10963,23 +11012,6 @@ renderNewTabShortcuts();
             duration: Number(x.duration) || 0,
             art: (x.artwork && (x.artwork["150x150"] || x.artwork["480x480"])) || "",
             streamUrl: "https://discoveryprovider.audius.co/v1/tracks/" + encodeURIComponent(x.id) + "/stream?app_name=waved"
-          }));
-        }
-      }
-
-      if (!tracks.length && query) {
-        const pd = await fetchJsonSmart("https://api.piped.private.coffee/search?q=" + encodeURIComponent(query) + "&filter=music_songs", 8000);
-        if (pd && Array.isArray(pd.items)) {
-          tracks = pd.items.filter((x) => x && x.url && x.url.includes("v=")).slice(0, 18).map((x) => ({
-            id: x.url.split("v=")[1].split("&")[0],
-            provider: "yt",
-            title: x.title || "Untitled",
-            artist: x.uploaderName || "YouTube Music",
-            albumId: "",
-            albumTitle: "",
-            duration: Number(x.duration) || 0,
-            art: x.thumbnail || "",
-            streamUrl: ""
           }));
         }
       }
