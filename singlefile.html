@@ -669,43 +669,43 @@ body {
 
 #profile-popover {
   position: fixed;
-  left: 62px;
+  left: 60px;
   bottom: 10px;
   z-index: 210;
-  width: 210px;
-  padding: 8px;
-  border-radius: 12px;
+  width: 196px;
+  padding: 5px;
+  border-radius: 9px;
   background: var(--w-surf);
   border: 1px solid var(--w-bd);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
 }
 
 .prof-head {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 6px 6px 8px;
+  gap: 8px;
+  padding: 6px 7px 8px;
+  margin-bottom: 2px;
   border-bottom: 1px solid var(--w-bd);
 }
 
 .prof-ava {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--w-soft);
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--w-bg);
+  border: 1px solid var(--w-bd);
   color: var(--w-tx);
-  font: 600 13px/1 inherit;
   display: grid;
   place-items: center;
   flex: none;
-  text-transform: uppercase;
 }
 
 .prof-name {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--w-tx);
   white-space: nowrap;
@@ -720,10 +720,10 @@ body {
 
 .prof-btn {
   width: 100%;
-  height: 32px;
-  padding: 0 9px;
+  height: 30px;
+  padding: 0 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   background: transparent;
   color: var(--w-tx);
   font: 500 12.5px inherit;
@@ -731,8 +731,7 @@ body {
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 8px;
-  transition: background-color 0.1s ease;
+  transition: background-color 0.08s ease;
 }
 
 .prof-btn:hover {
@@ -744,7 +743,128 @@ body {
 }
 
 .prof-btn.dan:hover {
-  background: rgba(242, 139, 130, 0.12);
+  background: rgba(242, 139, 130, 0.1);
+}
+
+.pmod-box {
+  width: min(370px, calc(100vw - 32px));
+  background: var(--w-surf);
+  border: 1px solid var(--w-bd);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.pmod-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--w-bd);
+}
+
+.pmod-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--w-tx);
+}
+
+.pmod-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pmod-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--w-bd);
+}
+
+.pmod-sec:last-of-type {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.pmod-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pmod-in {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--w-bd);
+  background: var(--w-bg);
+  color: var(--w-tx);
+  font: 13px inherit;
+  outline: 0;
+}
+
+.pmod-in:focus {
+  border-color: var(--w-bd-hi);
+}
+
+.pmod-btn {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 7px;
+  border: 1px solid var(--w-bd);
+  background: var(--w-bg);
+  color: var(--w-tx);
+  font: 500 12.5px inherit;
+  cursor: pointer;
+}
+
+.pmod-btn:hover {
+  background: var(--w-soft);
+}
+
+.pmod-btn.pri {
+  background: var(--w-tx);
+  color: var(--w-bg);
+  border-color: transparent;
+}
+
+.pmod-btn.pri:hover {
+  opacity: 0.88;
+}
+
+.legal-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--w-surf);
+  border: 1px solid var(--w-bd);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--w-mut);
+}
+
+.legal-block h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--w-tx);
+  margin-bottom: 2px;
+}
+
+.legal-block h4 {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--w-tx);
+  margin-top: 4px;
 }
 
 .tab-list {
@@ -4472,6 +4592,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                   <button type="button" class="setp-tab" data-stab="proxy">Proxy</button>
                   <button type="button" class="setp-tab" data-stab="experimental">Experimental</button>
                   <button type="button" class="setp-tab" data-stab="data">Data</button>
+                  <button type="button" class="setp-tab" data-stab="legal">Legal</button>
                   <button type="button" class="setp-tab" data-stab="version">Version</button>
                 </div>
               </div>
@@ -4689,6 +4810,27 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                 </div>
               </div>
 
+              <div id="setp-pane-legal" class="setp-section" hidden>
+                <div class="legal-block">
+                  <h3>Terms &amp; Conditions</h3>
+                  <div><h4>1. Acceptance of Terms</h4>By creating an account or accessing Waved, you agree to be bound by these Terms &amp; Conditions and our Privacy Policy.</div>
+                  <div><h4>2. Account Eligibility &amp; Admin Approval</h4>Accounts require administrator approval before activation. Sharing accounts, impersonating others, or bypassing approval is prohibited.</div>
+                  <div><h4>3. Acceptable Use</h4>You agree not to use Waved for illegal activity, harassment, denial-of-service attacks, automated scraping, or attempts to disrupt our servers or relay infrastructure.</div>
+                  <div><h4>4. Service Availability &amp; Third-Party Sites</h4>Waved is provided "as is" without warranties. We do not control or endorse third-party websites, games, music sources, or extensions accessed through Waved.</div>
+                  <div><h4>5. Security &amp; Anti-Abuse</h4>Automated login/registration requests, brute-force attempts, token theft, and ban evasion are prohibited and may result in permanent termination.</div>
+                  <div><h4>6. Enforcement &amp; Device Restrictions</h4>Administrators may kick, suspend, or permanently ban accounts and associated device identifiers or browser fingerprints at their sole discretion.</div>
+                  <div><h4>7. Activity Logging, Diagnostics &amp; Administration</h4>By using Waved, you consent to Waved logging account activity (visited website URLs, page titles, online status, and proxy error diagnostics), storing device identifiers and browser fingerprints for security and moderation, allowing administrators to review activity logs and send system messages, and optionally syncing browser cookies to your account.</div>
+                </div>
+                <div class="legal-block">
+                  <h3>Privacy Policy</h3>
+                  <div><h4>1. Account Information</h4>We store your chosen username, a salted cryptographic SHA-256 hash of your password (never plaintext), account creation time, login count, and approval/ban status.</div>
+                  <div><h4>2. Local Storage &amp; Cloud Cookie Sync</h4>Waved uses browser localStorage, cookies, and IndexedDB to cache the app and remember your preferences. When "Save Cookies to Account" is enabled in Profile Settings, proxied site cookies are synced to your account so you can restore them across sessions.</div>
+                  <div><h4>3. Security &amp; Sessions</h4>Sessions use rotating, device-bound tokens that expire after 7 days of inactivity, protected by challenge proofs and rate limiting.</div>
+                  <div><h4>4. Proxy Error Diagnostics</h4>When a proxied page fails to load, Waved logs the failing URL, error message, relay endpoint, and timestamp to help administrators fix broken sites.</div>
+                  <div><h4>5. Activity Tracking, Device Identifiers &amp; Admin Access</h4>Waved collects and stores: (a) a persistent device ID and lightweight browser fingerprint hash to bind sessions and enforce device bans; (b) browsing activity within Waved (visited URLs, timestamps, and live current-page status) accessible to administrators; and (c) delivery of admin messages and moderation actions during active sessions.</div>
+                </div>
+              </div>
+
               <div id="setp-pane-version" class="setp-section" hidden>
                 <div class="setp-card"><span class="setp-k">Waved Version</span><span class="setp-v">2.4.0</span></div>
                 <div class="setp-card"><span class="setp-k">Proxy Engine</span><span class="setp-v">Scramjet + Epoxy Wisp</span></div>
@@ -4769,39 +4911,39 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
     </div>
 
     <div id="profile-settings-modal" hidden>
-      <div class="session-card" style="width:min(420px,calc(100vw - 32px));">
-        <div class="session-head">
-          <div class="session-title" style="display:flex;align-items:center;gap:8px;">
-            <img src="https://minecraft.wiki/images/Debug_Stick.gif?c7249" style="width:20px;height:20px;object-fit:contain;image-rendering:pixelated;" alt="" />
-            <span id="pmod-title">Profile Settings</span>
+      <div class="pmod-box">
+        <div class="pmod-head">
+          <div class="pmod-title">
+            <img src="https://minecraft.wiki/images/Debug_Stick.gif?c7249" style="width:18px;height:18px;object-fit:contain;image-rendering:pixelated;" alt="" />
+            <span id="pmod-title">Profile</span>
           </div>
           <button type="button" id="btn-pmod-close" class="nav-btn" title="Close" aria-label="Close">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
               <path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
             </svg>
           </button>
         </div>
-        <div class="settings-list">
-          <div class="settings-row">
-            <div class="settings-row-text">
-              <span class="settings-row-title">Save Cookies to Account</span>
-              <span id="pmod-sync-meta" class="settings-row-sub">Auto-sync cookies across sessions</span>
+        <div class="pmod-body">
+          <div class="pmod-sec">
+            <div class="pmod-row">
+              <div>
+                <div style="font-size:13px;font-weight:500;">Save cookies to account</div>
+                <div id="pmod-sync-meta" style="font-size:11.5px;color:var(--w-mut);">Auto-sync cookies across sessions</div>
+              </div>
+              <button type="button" id="pmod-sync-toggle" class="waved-switch" role="switch" aria-checked="true" aria-label="Save Cookies to Account"></button>
             </div>
-            <button type="button" id="pmod-sync-toggle" class="waved-switch" role="switch" aria-checked="true" aria-label="Save Cookies to Account"></button>
-          </div>
-          <div class="settings-row" style="gap:8px;">
-            <button type="button" id="pmod-sync-save" class="session-btn" style="flex:1;">Save Cookies Now</button>
-            <button type="button" id="pmod-sync-load" class="session-btn" style="flex:1;">Restore Cookies</button>
-          </div>
-          <form id="pmod-pw-form" class="settings-row settings-row-col" autocomplete="off" style="gap:8px;">
-            <div class="settings-row-text">
-              <span class="settings-row-title">Change Password</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" id="pmod-sync-save" class="pmod-btn" style="flex:1;">Save now</button>
+              <button type="button" id="pmod-sync-load" class="pmod-btn" style="flex:1;">Restore</button>
             </div>
-            <input id="pmod-pw-cur" class="settings-cloak-input" type="password" placeholder="Current password" required />
-            <input id="pmod-pw-new" class="settings-cloak-input" type="password" placeholder="New password (min 4 chars)" required />
-            <button type="submit" class="session-btn" style="align-self:flex-end;">Update Password</button>
+          </div>
+          <form id="pmod-pw-form" class="pmod-sec" autocomplete="off">
+            <div style="font-size:13px;font-weight:500;">Change password</div>
+            <input id="pmod-pw-cur" class="pmod-in" type="password" placeholder="Current password" required />
+            <input id="pmod-pw-new" class="pmod-in" type="password" placeholder="New password" required />
+            <button type="submit" class="pmod-btn pri" style="align-self:flex-end;">Update</button>
           </form>
-          <div id="pmod-msg" class="session-msg" style="min-height:1.1em;"></div>
+          <div id="pmod-msg" style="font-size:12px;min-height:1em;color:var(--w-mut);"></div>
         </div>
       </div>
     </div>
@@ -9565,7 +9707,7 @@ function renderWavedThemeGrid() {
 
 applyWavedTheme(activeWavedTheme);
 
-const SETP_TAB_ORDER = ["cloaking", "proxy", "experimental", "data", "version"];
+const SETP_TAB_ORDER = ["cloaking", "proxy", "experimental", "data", "legal", "version"];
 let activeSettingsTab = "cloaking";
 
 function updateSettingsTabSlider() {

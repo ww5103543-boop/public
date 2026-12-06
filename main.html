@@ -32,6 +32,22 @@ body{display:flex;align-items:center;justify-content:center;padding:24px}
 .swap button{border:0;background:transparent;color:#f1f3f4;font:500 12.5px inherit;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
 .swap button:hover{opacity:.8}
 .press-prompt{font-size:13px;color:#9aa0a6;cursor:pointer;user-select:none}
+.agree-row{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#9aa0a6;line-height:1.4;margin-top:2px}
+.agree-row input{width:15px;height:15px;margin-top:2px;accent-color:var(--w-acc);cursor:pointer;flex:none}
+.agree-row button{border:0;background:transparent;color:#f1f3f4;font:500 12px inherit;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px}
+.lmod-bg{position:fixed;inset:0;background:rgba(5,7,11,.78);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+.lmod{width:min(520px,100%);max-height:84vh;display:flex;flex-direction:column;border-radius:12px;background:var(--w-surf);border:1px solid rgba(255,255,255,.12);overflow:hidden}
+.lmod-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.lmod-tabs{display:flex;gap:4px}
+.lmod-tab{height:28px;padding:0 10px;border-radius:7px;border:0;background:transparent;color:#9aa0a6;font:500 12.5px inherit;cursor:pointer}
+.lmod-tab.on{background:var(--w-soft);color:#f1f3f4}
+.lmod-x{border:0;background:transparent;color:#9aa0a6;font:500 13px inherit;cursor:pointer;padding:4px 6px}
+.lmod-x:hover{color:#f1f3f4}
+.lmod-body{flex:1;overflow-y:auto;padding:16px;font-size:12.5px;line-height:1.6;color:#cbd5e1;display:flex;flex-direction:column;gap:12px}
+.lmod-body h4{font-size:13px;font-weight:600;color:#f1f3f4;margin-bottom:3px}
+.lmod-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:#9aa0a6}
+.lmod-ok{height:34px;padding:0 16px;border-radius:8px;border:0;background:#f1f3f4;color:#101219;font:600 12.5px inherit;cursor:pointer}
+.lmod-ok:disabled{opacity:.35;cursor:default}
 </style>
 <script>
 (()=>{const T={waved:["#101219","#181c27","#222737","#8ab4f8"],midnight:["#090c14","#111726","#1a2236","#60a5fa"],void:["#09090b","#141417","#1f1f24","#e4e4e7"],rose:["#180d13","#24141d","#331c29","#f472b6"],violet:["#110e1b","#1b162b","#27203d","#a78bfa"],ocean:["#09141a","#10212b","#172f3d","#38bdf8"],forest:["#0b1410","#13211b","#1c3027","#4ade80"],ember:["#170f0b","#241812","#33221a","#fb923c"]};try{const id=localStorage.getItem("waved_theme_v1"),t=T[id]||T.waved,r=document.documentElement.style;r.setProperty("--w-bg",t[0]);r.setProperty("--w-surf",t[1]);r.setProperty("--w-soft",t[2]);r.setProperty("--w-acc",t[3])}catch{}})();
@@ -57,11 +73,31 @@ body{display:flex;align-items:center;justify-content:center;padding:24px}
       <label class="lbl" for="p">Password</label>
       <input id="p" class="in" type="password" autocomplete="current-password" required />
     </div>
+    <div id="agree-row" class="agree-row" hidden>
+      <input id="agree-cb" type="checkbox" />
+      <span>I have read and agree to the <button type="button" id="open-tos">Terms &amp; Conditions</button> and <button type="button" id="open-priv">Privacy Policy</button>.</span>
+    </div>
     <button id="b" class="submit-btn" type="submit">Continue</button>
     <div id="m"></div>
     <div class="swap"><span id="swap-txt">No account?</span> <button id="swap-btn" type="button">Create one</button></div>
   </div>
 </form>
+<div id="lmod" class="lmod-bg" hidden>
+  <div class="lmod">
+    <div class="lmod-head">
+      <div class="lmod-tabs">
+        <button type="button" id="lt-tos" class="lmod-tab on">Terms &amp; Conditions</button>
+        <button type="button" id="lt-priv" class="lmod-tab">Privacy Policy</button>
+      </div>
+      <button type="button" id="lmod-close" class="lmod-x">Close</button>
+    </div>
+    <div id="lmod-body" class="lmod-body"></div>
+    <div class="lmod-foot">
+      <span id="lmod-hint">Scroll to the bottom to agree</span>
+      <button type="button" id="lmod-agree" class="lmod-ok" disabled>I Agree</button>
+    </div>
+  </div>
+</div>
 <script>
 (()=>{
 const BASE="https://token.idont.study",TOK="waved_session_token_v1",USR="waved_username_v1",D="waved_device_id_v1",FPK="waved_fp_v1",AB="waved_autoblank_v1";
@@ -92,7 +128,63 @@ const solveChallenge=(nonce,user,did)=>{
 const loader=document.getElementById("loader"),bar=document.getElementById("bar"),barTrack=document.getElementById("bar-track"),pressPrompt=document.getElementById("press-prompt");
 const f=document.getElementById("f"),u=document.getElementById("u"),p=document.getElementById("p"),b=document.getElementById("b"),m=document.getElementById("m");
 const titleEl=document.getElementById("title"),swapTxt=document.getElementById("swap-txt"),swapBtn=document.getElementById("swap-btn");
-let mode="login";
+const agreeRow=document.getElementById("agree-row"),agreeCb=document.getElementById("agree-cb"),openTos=document.getElementById("open-tos"),openPriv=document.getElementById("open-priv");
+const lmod=document.getElementById("lmod"),ltTos=document.getElementById("lt-tos"),ltPriv=document.getElementById("lt-priv"),lmodBody=document.getElementById("lmod-body"),lmodClose=document.getElementById("lmod-close"),lmodHint=document.getElementById("lmod-hint"),lmodAgree=document.getElementById("lmod-agree");
+let mode="login",scrolledBottom=false,agreedLegal=false;
+const TOS_HTML=`<div><h4>1. Acceptance of Terms</h4>By creating an account or accessing Waved, you agree to be bound by these Terms &amp; Conditions and our Privacy Policy. If you do not agree, do not use the service.</div>
+<div><h4>2. Account Eligibility &amp; Admin Approval</h4>Accounts require administrator approval before activation. You must provide an accurate username and keep your password confidential. Sharing accounts, impersonating other users, or attempting to bypass approval is prohibited.</div>
+<div><h4>3. Acceptable Use</h4>You agree not to use Waved for illegal activity, harassment, denial-of-service attacks, automated scraping, credential stuffing, or attempts to disrupt or reverse-engineer our servers or relay infrastructure.</div>
+<div><h4>4. Service Availability &amp; Changes</h4>Waved is provided "as is" and "as available" without warranties of any kind. Features, themes, relays, and integrations may be modified, suspended, or discontinued at any time without notice.</div>
+<div><h4>5. Third-Party Websites &amp; Extensions</h4>Waved allows access to third-party websites, games, music sources, and browser extensions. We do not control or endorse third-party content and are not responsible for their availability, accuracy, or practices.</div>
+<div><h4>6. Intellectual Property</h4>All Waved interface code, styling, and backend systems remain the property of the service operator. Third-party trademarks and media belong to their respective owners.</div>
+<div><h4>7. Security &amp; Anti-Abuse</h4>Automated login/registration requests, brute-force attempts, token theft, and evasion of bans are strictly prohibited and may result in immediate permanent termination.</div>
+<div><h4>8. Limitation of Liability</h4>To the fullest extent permitted by law, Waved and its administrators shall not be liable for any indirect, incidental, or consequential damages resulting from your use or inability to use the service.</div>
+<div><h4>9. Enforcement &amp; Device Restrictions</h4>Administrators may kick, suspend, or permanently ban accounts and associated device identifiers or browser fingerprints at their sole discretion for violations of these terms.</div>
+<div><h4>10. Activity Logging, Diagnostics &amp; Administration</h4>By clicking "I Agree", you expressly consent to Waved logging your account activity (including visited website URLs, page titles, online status, and proxy/connection error diagnostics), storing device identifiers and browser fingerprints for security and moderation, allowing administrators to review activity logs and send direct or broadcast system messages, and optionally syncing your browser cookies to your account when enabled.</div>`;
+const PRIV_HTML=`<div><h4>1. Overview</h4>This Privacy Policy explains what data Waved collects, how it is used, and your choices when using an account.</div>
+<div><h4>2. Account Information</h4>When you register, we store your chosen username, a salted cryptographic hash of your password (never your plaintext password), account creation time, login count, and approval/ban status.</div>
+<div><h4>3. Cookies &amp; Local Storage</h4>Waved uses browser localStorage, cookies, and IndexedDB to cache the application bundle, remember your preferences (theme, search engine, shortcuts, playlists), and maintain your active login session.</div>
+<div><h4>4. Optional Account Cookie Sync</h4>When "Save Cookies to Account" is enabled in Profile Settings, your proxied site cookies and session storage are uploaded to your Waved account so you can restore them across sessions. You can disable this or clear cookies at any time.</div>
+<div><h4>5. Security &amp; Authentication</h4>Passwords are stretched with salted SHA-256 hashing. Sessions use rotating, device-bound tokens that expire after 7 days of inactivity, protected by challenge proofs and rate limiting.</div>
+<div><h4>6. Proxy Error Diagnostics</h4>When a proxied page or relay fails to load, Waved logs the failing URL, error message, relay endpoint, and timestamp so administrators can diagnose and fix broken sites.</div>
+<div><h4>7. Data Retention &amp; Deletion</h4>Data is retained while your account is active or as needed to enforce bans. Administrators may delete accounts and clear logs upon request.</div>
+<div><h4>8. Activity Tracking, Device Identifiers &amp; Admin Access</h4>By clicking "I Agree", you acknowledge and consent that Waved collects and stores: (a) a persistent device ID and lightweight browser fingerprint hash used to bind sessions and enforce device bans; (b) your browsing activity within Waved (visited URLs, timestamps, and live online/current-page status) accessible to administrators in the admin panel; and (c) delivery of administrator messages and moderation actions (kick/ban) during active sessions.</div>`;
+const openLegal=which=>{
+  const isP=which==="priv";
+  ltTos.className="lmod-tab"+(isP?"":" on");
+  ltPriv.className="lmod-tab"+(isP?" on":"");
+  lmodBody.innerHTML=isP?PRIV_HTML:TOS_HTML;
+  lmodBody.scrollTop=0;
+  scrolledBottom=agreedLegal;
+  lmodAgree.disabled=!scrolledBottom;
+  lmodHint.textContent=scrolledBottom?"You may click I Agree":"Scroll to the bottom to agree";
+  lmod.hidden=false;
+};
+lmodBody.onscroll=()=>{
+  if(lmodBody.scrollTop+lmodBody.clientHeight>=lmodBody.scrollHeight-12){
+    scrolledBottom=true;
+    lmodAgree.disabled=false;
+    lmodHint.textContent="You have reached the end";
+  }
+};
+ltTos.onclick=()=>openLegal("tos");
+ltPriv.onclick=()=>openLegal("priv");
+lmodClose.onclick=()=>{lmod.hidden=true};
+lmod.onclick=e=>{if(e.target===lmod)lmod.hidden=true};
+lmodAgree.onclick=()=>{
+  agreedLegal=true;
+  agreeCb.checked=true;
+  lmod.hidden=true;
+  m.textContent="";
+};
+openTos.onclick=()=>openLegal("tos");
+openPriv.onclick=()=>openLegal("priv");
+agreeCb.onclick=e=>{
+  if(!agreedLegal){
+    e.preventDefault();
+    openLegal("tos");
+  }
+};
 const setP=v=>{bar.style.width=Math.max(8,Math.min(100,v))+"%"};
 const db=()=>new Promise((res,rej)=>{try{const r=indexedDB.open("waved_c",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>res(r.result);r.onerror=()=>rej()}catch{rej()}});
 const getK=k=>db().then(d=>new Promise(res=>{const r=d.transaction("s").objectStore("s").get(k);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)})).catch(()=>null);
@@ -137,6 +229,7 @@ swapBtn.onclick=()=>{
   b.textContent=reg?"Create account":"Continue";
   swapTxt.textContent=reg?"Have an account?":"No account?";
   swapBtn.textContent=reg?"Sign in":"Create one";
+  agreeRow.hidden=!reg;
   p.autocomplete=reg?"new-password":"current-password";
   m.textContent="";
   u.focus();
@@ -191,6 +284,10 @@ f.onsubmit=e=>{
   e.preventDefault();
   const uv=u.value.trim(),pv=p.value;
   if(!uv||!pv)return;
+  if(mode==="register"&&(!agreedLegal||!agreeCb.checked)){
+    openLegal("tos");
+    return;
+  }
   b.disabled=u.disabled=p.disabled=true;
   sendAuth(mode==="register"?"/auth/register":"/auth/login",{username:uv,password:pv},false);
 };
