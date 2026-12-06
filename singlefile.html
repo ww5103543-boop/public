@@ -2735,6 +2735,11 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
               <button type="button" class="settings-seg-btn" data-cloak="clever">Clever</button>
             </div>
             <input type="text" id="cloak-custom-title" class="settings-cloak-input" placeholder="Custom tab title (optional)" autocomplete="off" spellcheck="false" />
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="text" id="cloak-custom-icon" class="settings-cloak-input" style="flex:1;min-width:0;" placeholder="Custom favicon URL or domain (optional)" autocomplete="off" spellcheck="false" />
+              <button type="button" id="btn-cloak-icon-upload" class="ext-pill-btn" style="padding:0.42rem 0.65rem;" title="Upload image">Upload</button>
+              <input type="file" id="cloak-icon-file" accept="image/*" hidden />
+            </div>
           </div>
         </div>
       </div>
@@ -4865,6 +4870,9 @@ const toggleAdblockBtn = $("toggle-adblock");
 const selectSearchEngineEl = $("select-search-engine");
 const selectTabCloakEl = $("select-tab-cloak");
 const cloakCustomTitleInput = $("cloak-custom-title");
+const cloakCustomIconInput = $("cloak-custom-icon");
+const btnCloakIconUpload = $("btn-cloak-icon-upload");
+const cloakIconFileInput = $("cloak-icon-file");
 const btnWispPill = $("btn-wisp-pill");
 const wispPillText = $("wisp-pill-text");
 const wispPopoverEl = $("wisp-popover");
@@ -4878,6 +4886,7 @@ let adblockEnabled = true;
 let searchEngineChoice = "duckduckgo";
 let tabCloakPreset = "off";
 let tabCloakCustomTitle = "";
+let tabCloakCustomIcon = "";
 try {
   wispPopupEnabled = localStorage.getItem(WISP_POPUP_KEY) === "1";
   adblockEnabled = localStorage.getItem(ADBLOCK_KEY) !== "0";
@@ -4887,6 +4896,7 @@ try {
   if (savedCloak && typeof savedCloak === "object") {
     if (savedCloak.preset && TAB_CLOAK_PRESETS[savedCloak.preset]) tabCloakPreset = savedCloak.preset;
     if (typeof savedCloak.customTitle === "string") tabCloakCustomTitle = savedCloak.customTitle;
+    if (typeof savedCloak.customIcon === "string") tabCloakCustomIcon = savedCloak.customIcon;
   }
 } catch {}
 if (window.__WAVED_CLOAK_STATE && typeof window.__WAVED_CLOAK_STATE === "object") {
@@ -4895,6 +4905,9 @@ if (window.__WAVED_CLOAK_STATE && typeof window.__WAVED_CLOAK_STATE === "object"
   }
   if (typeof window.__WAVED_CLOAK_STATE.customTitle === "string") {
     tabCloakCustomTitle = window.__WAVED_CLOAK_STATE.customTitle;
+  }
+  if (typeof window.__WAVED_CLOAK_STATE.customIcon === "string") {
+    tabCloakCustomIcon = window.__WAVED_CLOAK_STATE.customIcon;
   }
 }
 window.__WAVED_ADBLOCK_ON = adblockEnabled;
@@ -5011,25 +5024,38 @@ function setPageFavicon(href) {
   } catch {}
 }
 
+function resolveCustomCloakIcon(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  if (/^(data:image\/|https?:\/\/)/i.test(s)) return s;
+  if (/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(s)) {
+    return "https://icons.duckduckgo.com/ip3/" + encodeURIComponent(s.toLowerCase()) + ".ico";
+  }
+  return s;
+}
+
 window.__wavedReapplyCloak = function () {
   const cfg = TAB_CLOAK_PRESETS[tabCloakPreset] || TAB_CLOAK_PRESETS.off;
   const trimmedCustom = String(tabCloakCustomTitle || "").trim();
+  const customIconUrl = resolveCustomCloakIcon(tabCloakCustomIcon);
   document.title = trimmedCustom || cfg.title;
-  setPageFavicon(cfg.icon);
+  setPageFavicon(customIconUrl || cfg.icon);
 };
 
-function applyTabCloakSetting(preset, customTitle = tabCloakCustomTitle) {
+function applyTabCloakSetting(preset, customTitle = tabCloakCustomTitle, customIcon = tabCloakCustomIcon) {
   if (!TAB_CLOAK_PRESETS[preset]) preset = "off";
   tabCloakPreset = preset;
   tabCloakCustomTitle = String(customTitle || "");
-  window.__WAVED_CLOAK_STATE = { preset: tabCloakPreset, customTitle: tabCloakCustomTitle };
+  tabCloakCustomIcon = String(customIcon || "");
+  window.__WAVED_CLOAK_STATE = { preset: tabCloakPreset, customTitle: tabCloakCustomTitle, customIcon: tabCloakCustomIcon };
   try {
     localStorage.setItem(TAB_CLOAK_KEY, JSON.stringify(window.__WAVED_CLOAK_STATE));
   } catch {}
   const cfg = TAB_CLOAK_PRESETS[tabCloakPreset] || TAB_CLOAK_PRESETS.off;
   const trimmedCustom = tabCloakCustomTitle.trim();
+  const customIconUrl = resolveCustomCloakIcon(tabCloakCustomIcon);
   document.title = trimmedCustom || cfg.title;
-  setPageFavicon(cfg.icon);
+  setPageFavicon(customIconUrl || cfg.icon);
   if (selectTabCloakEl) {
     selectTabCloakEl.querySelectorAll(".settings-seg-btn").forEach((btn) => {
       const isAct = btn.dataset.cloak === tabCloakPreset;
@@ -5040,13 +5066,16 @@ function applyTabCloakSetting(preset, customTitle = tabCloakCustomTitle) {
   if (cloakCustomTitleInput && cloakCustomTitleInput.value !== tabCloakCustomTitle) {
     cloakCustomTitleInput.value = tabCloakCustomTitle;
   }
+  if (cloakCustomIconInput && cloakCustomIconInput.value !== tabCloakCustomIcon) {
+    cloakCustomIconInput.value = tabCloakCustomIcon;
+  }
 }
 
 function openSettingsModal() {
   if (toggleWispPopupBtn) toggleWispPopupBtn.setAttribute("aria-checked", wispPopupEnabled ? "true" : "false");
   if (toggleAdblockBtn) toggleAdblockBtn.setAttribute("aria-checked", adblockEnabled ? "true" : "false");
   applySearchEngineSetting(searchEngineChoice);
-  applyTabCloakSetting(tabCloakPreset, tabCloakCustomTitle);
+  applyTabCloakSetting(tabCloakPreset, tabCloakCustomTitle, tabCloakCustomIcon);
   if (settingsModalEl) settingsModalEl.hidden = false;
 }
 
@@ -5101,7 +5130,34 @@ if (selectTabCloakEl) {
 }
 if (cloakCustomTitleInput) {
   cloakCustomTitleInput.addEventListener("input", () => {
-    applyTabCloakSetting(tabCloakPreset, cloakCustomTitleInput.value);
+    applyTabCloakSetting(tabCloakPreset, cloakCustomTitleInput.value, tabCloakCustomIcon);
+  });
+}
+if (cloakCustomIconInput) {
+  cloakCustomIconInput.addEventListener("input", () => {
+    applyTabCloakSetting(tabCloakPreset, tabCloakCustomTitle, cloakCustomIconInput.value);
+  });
+}
+if (btnCloakIconUpload && cloakIconFileInput) {
+  btnCloakIconUpload.addEventListener("click", () => cloakIconFileInput.click());
+  cloakIconFileInput.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file || !file.type.startsWith("image/")) return;
+    const objUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext("2d");
+      const s = Math.min(img.width, img.height);
+      ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 64, 64);
+      URL.revokeObjectURL(objUrl);
+      applyTabCloakSetting(tabCloakPreset, tabCloakCustomTitle, c.toDataURL("image/png"));
+    };
+    img.onerror = () => URL.revokeObjectURL(objUrl);
+    img.src = objUrl;
   });
 }
 if (btnWispPill && wispPopoverEl) {
