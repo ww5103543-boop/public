@@ -10,28 +10,28 @@
 :root{--w-bg:#101219;--w-surf:#181c27;--w-soft:#222737;--w-acc:#8ab4f8}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-html,body{height:100%;background:var(--w-bg);color:#f1f5f9;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
-body{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse 80% 60% at 50% 0%,color-mix(in srgb,var(--w-acc) 14%,transparent),transparent 65%),var(--w-bg)}
-.stage{display:flex;flex-direction:column;align-items:center;gap:18px;width:min(360px,calc(100vw - 32px));transition:opacity .24s ease,transform .24s ease}
-.stage.out{opacity:0;transform:scale(.97);pointer-events:none}
-.ico{width:52px;height:52px;object-fit:contain;image-rendering:pixelated;display:block;animation:flt 3.2s ease-in-out infinite}
-@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-.brand{font-size:20px;font-weight:600;letter-spacing:-.025em;color:#f8fafc}
-.bar-track{width:210px;height:4px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;position:relative}
-.bar-fill{height:100%;width:16%;border-radius:999px;background:var(--w-acc);transition:width .32s cubic-bezier(.16,1,.3,1)}
-.card{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 20px 20px;border-radius:20px;background:color-mix(in srgb,var(--w-surf) 88%,transparent);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 60px rgba(0,0,0,.55)}
-.sub{font-size:13px;color:#94a3b8;margin-top:-6px}
-.pill{width:100%;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 15px;border-radius:14px;background:var(--w-bg);border:1px solid rgba(255,255,255,.11);transition:border-color .16s,box-shadow .16s}
-.pill:focus-within{border-color:var(--w-acc);box-shadow:0 0 0 1px var(--w-acc)}
-input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#f8fafc;font:14.5px inherit;height:36px}
-input::placeholder{color:rgba(148,163,184,.58)}
-button{width:36px;height:36px;border-radius:10px;border:0;background:var(--w-acc);color:var(--w-bg);display:grid;place-items:center;cursor:pointer;flex:none;transition:opacity .15s,transform .15s}
-button:hover:not(:disabled){opacity:.9}
-button:active:not(:disabled){transform:scale(.96)}
-button:disabled{opacity:.45;cursor:default}
+html,body{height:100%;background:var(--w-bg);color:#e8eaed;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+body{display:flex;align-items:center;justify-content:center;padding:24px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(312px,100%);transition:opacity .16s ease}
+.stage.out{opacity:0;pointer-events:none}
+.ico{width:38px;height:38px;object-fit:contain;image-rendering:pixelated;display:block}
+.title{font-size:18px;font-weight:600;letter-spacing:-.02em;color:#f1f3f4}
+.bar-track{width:168px;height:2px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar-fill{height:100%;width:16%;background:var(--w-acc);transition:width .26s ease}
+.box{width:100%;display:flex;flex-direction:column;gap:10px}
+.head{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:6px}
+.lbl{display:block;font-size:12px;color:#9aa0a6;margin-bottom:5px}
+.in{width:100%;height:38px;padding:0 11px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:var(--w-surf);color:#f1f3f4;font:14px inherit;outline:0;transition:border-color .12s}
+.in:focus{border-color:rgba(255,255,255,.32)}
+.in::placeholder{color:rgba(154,160,166,.55)}
+.submit-btn{width:100%;height:38px;margin-top:4px;border-radius:8px;border:0;background:#f1f3f4;color:#101219;font:600 13.5px inherit;cursor:pointer;transition:opacity .12s}
+.submit-btn:hover:not(:disabled){opacity:.88}
+.submit-btn:disabled{opacity:.4;cursor:default}
 #m{min-height:1.1em;font-size:12.5px;color:#f28b82;text-align:center}
-.press-prompt{font-size:14px;font-weight:500;letter-spacing:.02em;color:color-mix(in srgb,var(--w-acc) 85%,#f8fafc);cursor:pointer;user-select:none;animation:pulse 2.2s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+.swap{font-size:12.5px;color:#9aa0a6;text-align:center;margin-top:2px}
+.swap button{border:0;background:transparent;color:#f1f3f4;font:500 12.5px inherit;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+.swap button:hover{opacity:.8}
+.press-prompt{font-size:13px;color:#9aa0a6;cursor:pointer;user-select:none}
 </style>
 <script>
 (()=>{const T={waved:["#101219","#181c27","#222737","#8ab4f8"],midnight:["#090c14","#111726","#1a2236","#60a5fa"],void:["#09090b","#141417","#1f1f24","#e4e4e7"],rose:["#180d13","#24141d","#331c29","#f472b6"],violet:["#110e1b","#1b162b","#27203d","#a78bfa"],ocean:["#09141a","#10212b","#172f3d","#38bdf8"],forest:["#0b1410","#13211b","#1c3027","#4ade80"],ember:["#170f0b","#241812","#33221a","#fb923c"]};try{const id=localStorage.getItem("waved_theme_v1"),t=T[id]||T.waved,r=document.documentElement.style;r.setProperty("--w-bg",t[0]);r.setProperty("--w-surf",t[1]);r.setProperty("--w-soft",t[2]);r.setProperty("--w-acc",t[3])}catch{}})();
@@ -40,48 +40,125 @@ button:disabled{opacity:.45;cursor:default}
 <body>
 <div id="loader" class="stage">
   <img class="ico" src="https://minecraft.wiki/images/Debug_Stick.gif?c7249" alt="Waved" />
-  <div class="brand">Waved</div>
   <div id="bar-track" class="bar-track"><div id="bar" class="bar-fill"></div></div>
   <div id="press-prompt" class="press-prompt" hidden>Press any key</div>
 </div>
 <form id="f" class="stage" autocomplete="off" hidden>
-  <div class="card">
-    <img class="ico" src="https://minecraft.wiki/images/Debug_Stick.gif?c7249" alt="Waved" />
-    <div class="brand">Waved</div>
-    <div class="sub">Enter your access key to continue</div>
-    <div class="pill">
-      <input id="k" type="text" placeholder="Access key" spellcheck="false" required />
-      <button id="b" type="submit" aria-label="Unlock"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+  <div class="box">
+    <div class="head">
+      <img class="ico" src="https://minecraft.wiki/images/Debug_Stick.gif?c7249" alt="Waved" />
+      <div id="title" class="title">Sign in</div>
     </div>
+    <div>
+      <label class="lbl" for="u">Username</label>
+      <input id="u" class="in" type="text" autocomplete="username" spellcheck="false" required />
+    </div>
+    <div>
+      <label class="lbl" for="p">Password</label>
+      <input id="p" class="in" type="password" autocomplete="current-password" required />
+    </div>
+    <button id="b" class="submit-btn" type="submit">Continue</button>
     <div id="m"></div>
+    <div class="swap"><span id="swap-txt">No account?</span> <button id="swap-btn" type="button">Create one</button></div>
   </div>
 </form>
 <script>
-(()=>{const A="https://token.idont.study/unlock",K="waved_access_key_v1",D="waved_device_id_v1",AB="waved_autoblank_v1",loader=document.getElementById("loader"),bar=document.getElementById("bar"),barTrack=document.getElementById("bar-track"),pressPrompt=document.getElementById("press-prompt"),f=document.getElementById("f"),k=document.getElementById("k"),b=document.getElementById("b"),m=document.getElementById("m");
-const setP=p=>{bar.style.width=Math.max(8,Math.min(100,p))+"%"};
-const did=()=>{try{let d=localStorage.getItem(D);if(d&&d.length>=16)return d;const u=new Uint8Array(16);crypto.getRandomValues(u);d=[...u].map(x=>x.toString(16).padStart(2,"0")).join("");localStorage.setItem(D,d);return d}catch{return"d_"+Math.random().toString(36).slice(2)+Date.now()}};
+(()=>{
+const BASE="https://token.idont.study",TOK="waved_session_token_v1",USR="waved_username_v1",D="waved_device_id_v1",AB="waved_autoblank_v1";
+const loader=document.getElementById("loader"),bar=document.getElementById("bar"),barTrack=document.getElementById("bar-track"),pressPrompt=document.getElementById("press-prompt");
+const f=document.getElementById("f"),u=document.getElementById("u"),p=document.getElementById("p"),b=document.getElementById("b"),m=document.getElementById("m");
+const titleEl=document.getElementById("title"),swapTxt=document.getElementById("swap-txt"),swapBtn=document.getElementById("swap-btn");
+let mode="login";
+const setP=v=>{bar.style.width=Math.max(8,Math.min(100,v))+"%"};
 const db=()=>new Promise((res,rej)=>{try{const r=indexedDB.open("waved_c",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>res(r.result);r.onerror=()=>rej()}catch{rej()}});
-const getC=()=>db().then(d=>new Promise(res=>{const r=d.transaction("s").objectStore("s").get("a");r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)})).catch(()=>null);
-const setC=v=>db().then(d=>new Promise(res=>{const t=d.transaction("s","readwrite");t.objectStore("s").put(v,"a");t.oncomplete=t.onerror=()=>res()})).catch(()=>{});
-const delC=()=>db().then(d=>new Promise(res=>{const t=d.transaction("s","readwrite");t.objectStore("s").delete("a");t.oncomplete=t.onerror=()=>res()})).catch(()=>{});
+const getK=k=>db().then(d=>new Promise(res=>{const r=d.transaction("s").objectStore("s").get(k);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)})).catch(()=>null);
+const setK=(k,v)=>db().then(d=>new Promise(res=>{const t=d.transaction("s","readwrite");t.objectStore("s").put(v,k);t.oncomplete=t.onerror=()=>res()})).catch(()=>{});
+const delK=k=>db().then(d=>new Promise(res=>{const t=d.transaction("s","readwrite");t.objectStore("s").delete(k);t.oncomplete=t.onerror=()=>res()})).catch(()=>{});
+const readCk=name=>{try{const m=document.cookie.match(new RegExp("(?:^|; )"+name+"=([^;]*)"));return m?decodeURIComponent(m[1]):""}catch{return""}};
+const writeCk=(name,val)=>{try{document.cookie=name+"="+encodeURIComponent(val)+";path=/;max-age=31536000;SameSite=Lax"}catch{}};
+const getDid=async()=>{
+  let d="";
+  try{d=localStorage.getItem(D)||""}catch{}
+  if(!d||d.length<16)d=readCk(D);
+  if(!d||d.length<16)d=(await getK("did"))||"";
+  if(!d||d.length<16){
+    try{const buf=new Uint8Array(16);crypto.getRandomValues(buf);d=[...buf].map(x=>x.toString(16).padStart(2,"0")).join("")}
+    catch{d="d_"+Math.random().toString(36).slice(2)+Date.now()}
+  }
+  try{localStorage.setItem(D,d)}catch{}
+  writeCk(D,d);
+  setK("did",d);
+  return d;
+};
+const getFp=async()=>{
+  try{
+    let gl="";
+    try{const c=document.createElement("canvas"),g=c.getContext("webgl")||c.getContext("experimental-webgl");if(g){const e=g.getExtension("WEBGL_debug_renderer_info");gl=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):""}}catch{}
+    const raw=[navigator.platform,navigator.hardwareConcurrency||0,navigator.deviceMemory||0,screen.width+"x"+screen.height+"x"+screen.colorDepth,Intl.DateTimeFormat().resolvedOptions().timeZone||"",navigator.language||"",gl].join("|");
+    if(crypto&&crypto.subtle){
+      const dig=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(raw));
+      return "fp_"+[...new Uint8Array(dig)].slice(0,12).map(x=>x.toString(16).padStart(2,"0")).join("");
+    }
+    let h=2166136261;for(let i=0;i<raw.length;i++){h^=raw.charCodeAt(i);h=Math.imul(h,16777619)}
+    return "fp_"+(h>>>0).toString(16).padStart(8,"0");
+  }catch{return""}
+};
 const launchBlank=h=>{try{const w=window.open("about:blank","_blank");if(w&&!w.closed){w.document.open();w.document.write(h);w.document.close();setTimeout(()=>{try{window.opener=null;window.open("","_self");window.close()}catch{}try{location.replace("https://www.google.com")}catch{}},180);return}}catch{}document.open();document.write(h);document.close()};
-const boot=h=>{setP(100);let wantAb=false;try{wantAb=localStorage.getItem(AB)==="1"&&location.href!=="about:blank"}catch{}if(wantAb&&pressPrompt){setTimeout(()=>{if(barTrack)barTrack.hidden=true;pressPrompt.hidden=false;let fired=false;const go=()=>{if(fired)return;fired=true;window.removeEventListener("keydown",go,true);window.removeEventListener("pointerdown",go,true);launchBlank(h)};window.addEventListener("keydown",go,true);window.addEventListener("pointerdown",go,true)},160);return}setTimeout(()=>{document.open();document.write(h);document.close()},140)};
-const showLogin=err=>{setP(100);loader.classList.add("out");setTimeout(()=>{loader.hidden=true;f.hidden=false;b.disabled=k.disabled=false;m.textContent=err||"";k.focus()},200)};
-const run=async(v)=>{v=String(v||"").trim();if(!v)return;m.textContent="";
-loader.hidden=false;loader.classList.remove("out");f.hidden=true;setP(38);
-try{const c=await getC(),p=new URLSearchParams({key:v,deviceId:did()});if(c&&c.e&&c.h)p.set("etag",c.e);
-setP(65);
-const r=await fetch(A,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:p});
-if(r.status===204&&c&&c.h){try{localStorage.setItem(K,v)}catch{}return boot(c.h)}
-if(!r.ok){let t=r.status>=500?"Server restarting, retry in a moment":"Invalid key";try{t=(await r.json()).error||t}catch{}if(r.status===401||r.status===403){try{localStorage.removeItem(K)}catch{}delC()}return showLogin(t)}
-setP(86);
-const h=await r.text(),e=r.headers.get("etag")||"";try{localStorage.setItem(K,v)}catch{}if(e)await setC({h,e});boot(h)}
-catch{showLogin("Server unreachable")}};
-f.onsubmit=e=>{e.preventDefault();run(k.value)};
-const cl=new URLSearchParams(location.search).get("claim");
-if(cl){setP(32);fetch("https://token.idont.study/claim",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({code:cl})}).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{try{history.replaceState(null,"",location.pathname)}catch{}if(ok&&d.key){k.value=d.key;return run(d.key)}showLogin(d.error||"Invalid claim link")}).catch(()=>showLogin("Server unreachable"));return}
-let s="";try{s=localStorage.getItem(K)||""}catch{}
-if(s){k.value=s;run(s)}else{setP(70);setTimeout(()=>showLogin(""),220)}})();
+const boot=h=>{setP(100);let wantAb=false;try{wantAb=localStorage.getItem(AB)==="1"&&location.href!=="about:blank"}catch{}if(wantAb&&pressPrompt){setTimeout(()=>{if(barTrack)barTrack.hidden=true;pressPrompt.hidden=false;let fired=false;const go=()=>{if(fired)return;fired=true;window.removeEventListener("keydown",go,true);window.removeEventListener("pointerdown",go,true);launchBlank(h)};window.addEventListener("keydown",go,true);window.addEventListener("pointerdown",go,true)},140);return}setTimeout(()=>{document.open();document.write(h);document.close()},120)};
+const showAuth=err=>{setP(100);loader.classList.add("out");setTimeout(()=>{loader.hidden=true;f.hidden=false;b.disabled=u.disabled=p.disabled=false;m.textContent=err||"";u.focus()},160)};
+swapBtn.onclick=()=>{
+  mode=mode==="login"?"register":"login";
+  const reg=mode==="register";
+  titleEl.textContent=reg?"Create account":"Sign in";
+  b.textContent=reg?"Create account":"Continue";
+  swapTxt.textContent=reg?"Have an account?":"No account?";
+  swapBtn.textContent=reg?"Sign in":"Create one";
+  p.autocomplete=reg?"new-password":"current-password";
+  m.textContent="";
+  u.focus();
+};
+const sendAuth=async(endpoint,params,clearOnFail)=>{
+  m.textContent="";
+  loader.hidden=false;loader.classList.remove("out");f.hidden=true;setP(35);
+  try{
+    const [c,did,fp]=await Promise.all([getK("a"),getDid(),getFp()]);
+    const body=new URLSearchParams({deviceId:did,fp,...params});
+    if(c&&c.e&&c.h)body.set("etag",c.e);
+    setP(65);
+    const r=await fetch(BASE+endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body});
+    const tok=r.headers.get("x-waved-token")||params.token||"";
+    const usr=r.headers.get("x-waved-user")||params.username||"";
+    if(r.status===204&&c&&c.h){
+      try{if(tok)localStorage.setItem(TOK,tok);if(usr)localStorage.setItem(USR,usr)}catch{}
+      return boot(c.h);
+    }
+    if(!r.ok){
+      let t=r.status>=500?"Server restarting, retry in a moment":"Authentication failed";
+      try{t=(await r.json()).error||t}catch{}
+      if(clearOnFail&&(r.status===401||r.status===403)){
+        try{localStorage.removeItem(TOK);localStorage.removeItem(USR)}catch{}
+        delK("a");
+      }
+      return showAuth(t);
+    }
+    setP(88);
+    const h=await r.text(),e=r.headers.get("etag")||"";
+    try{if(tok)localStorage.setItem(TOK,tok);if(usr)localStorage.setItem(USR,usr)}catch{}
+    if(e)await setK("a",{h,e});
+    boot(h);
+  }catch{showAuth("Server unreachable")}
+};
+f.onsubmit=e=>{
+  e.preventDefault();
+  const uv=u.value.trim(),pv=p.value;
+  if(!uv||!pv)return;
+  b.disabled=u.disabled=p.disabled=true;
+  sendAuth(mode==="register"?"/auth/register":"/auth/login",{username:uv,password:pv},false);
+};
+let savedTok="";try{savedTok=localStorage.getItem(TOK)||""}catch{}
+if(savedTok){sendAuth("/auth/session",{token:savedTok},true)}
+else{setP(70);setTimeout(()=>showAuth(""),180)}
+})();
 </script>
 </body>
 </html>
