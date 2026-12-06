@@ -77,6 +77,7 @@
     <link rel="preload" as="image" href="https://minecraft.wiki/images/Breeze_Rod_JE1_BE1.png?28670" referrerpolicy="no-referrer" />
     <link rel="preload" as="image" href="https://minecraft.wiki/images/Nether_Star.gif" referrerpolicy="no-referrer" />
     <link rel="preload" as="image" href="https://minecraft.wiki/images/Paper_JE2_BE2.png" referrerpolicy="no-referrer" />
+    <link rel="preload" as="image" href="https://minecraft.wiki/images/Eye_of_Ender_JE2_BE2.png" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/rylone" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -3885,6 +3886,424 @@ body {
   border-bottom-left-radius: 10px;
   border-bottom-right-radius: 10px;
 }
+
+#ai-page-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: var(--w-bg);
+  color: var(--w-tx);
+  display: flex;
+  overflow: hidden;
+}
+
+.ai-rail {
+  width: 224px;
+  flex-shrink: 0;
+  background: var(--w-surf);
+  border-right: 1px solid var(--w-bd);
+  display: flex;
+  flex-direction: column;
+  padding: 12px 10px;
+  gap: 8px;
+}
+
+.ai-new-btn {
+  width: 100%;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--w-bd);
+  background: var(--w-soft);
+  color: var(--w-tx);
+  font: 500 13px inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.ai-new-btn:hover {
+  background: var(--w-hover);
+  border-color: var(--w-bd-hi);
+}
+
+.ai-threads {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ai-thread-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  color: var(--w-mut);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.ai-thread-item:hover {
+  background: var(--w-soft);
+  color: var(--w-tx);
+}
+
+.ai-thread-item.active {
+  background: var(--w-soft);
+  color: var(--w-tx);
+}
+
+.ai-thread-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-thread-del {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--w-mut);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  flex-shrink: 0;
+  transition: opacity 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+}
+
+.ai-thread-item:hover .ai-thread-del {
+  opacity: 1;
+}
+
+.ai-thread-del:hover {
+  background: rgba(242, 139, 130, 0.14);
+  color: var(--w-dan);
+}
+
+.ai-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.ai-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 28px 20px 18px;
+}
+
+.ai-messages {
+  width: min(740px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ai-empty {
+  width: min(740px, 100%);
+  margin: 18vh auto 0;
+  text-align: center;
+  color: var(--w-mut);
+  font-size: 14px;
+}
+
+.ai-empty-title {
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  color: var(--w-tx);
+  margin-bottom: 6px;
+  letter-spacing: 0.02em;
+}
+
+.ai-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ai-msg.user {
+  align-items: flex-end;
+}
+
+.ai-msg.assistant {
+  align-items: flex-start;
+}
+
+.ai-bubble {
+  max-width: min(82%, 620px);
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--w-soft);
+  border: 1px solid var(--w-bd);
+  color: var(--w-tx);
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.ai-prose {
+  width: 100%;
+  color: var(--w-tx);
+  font-size: 14.5px;
+  line-height: 1.65;
+  word-break: break-word;
+}
+
+.ai-prose p {
+  margin: 0 0 10px;
+}
+
+.ai-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.ai-prose h1, .ai-prose h2, .ai-prose h3 {
+  margin: 14px 0 8px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--w-tx);
+}
+
+.ai-prose h1 { font-size: 1.25em; }
+.ai-prose h2 { font-size: 1.12em; }
+.ai-prose h3 { font-size: 1.02em; }
+
+.ai-prose ul, .ai-prose ol {
+  margin: 6px 0 10px 20px;
+}
+
+.ai-prose li {
+  margin: 3px 0;
+}
+
+.ai-prose blockquote {
+  margin: 8px 0;
+  padding: 4px 12px;
+  border-left: 2px solid var(--w-bd-hi);
+  color: var(--w-mut);
+}
+
+.ai-prose a {
+  color: var(--w-acc);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ai-prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  background: var(--w-surf);
+  border: 1px solid var(--w-bd);
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+
+.ai-code-wrap {
+  margin: 10px 0;
+  border-radius: 8px;
+  background: var(--w-surf);
+  border: 1px solid var(--w-bd);
+  overflow: hidden;
+}
+
+.ai-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--w-bd);
+  font-size: 11.5px;
+  color: var(--w-mut);
+}
+
+.ai-code-copy {
+  border: 0;
+  background: transparent;
+  color: var(--w-mut);
+  font: 500 11.5px inherit;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+.ai-code-copy:hover {
+  background: var(--w-soft);
+  color: var(--w-tx);
+}
+
+.ai-code-wrap pre {
+  margin: 0;
+  padding: 12px;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.ai-code-wrap pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.ai-prose img {
+  display: block;
+  max-width: min(440px, 100%);
+  border-radius: 9px;
+  border: 1px solid var(--w-bd);
+  margin-top: 4px;
+}
+
+.ai-thinking {
+  color: var(--w-mut);
+  font-size: 13.5px;
+}
+
+.ai-msg-actions {
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.ai-msg.assistant:hover .ai-msg-actions {
+  opacity: 1;
+}
+
+.ai-act-btn {
+  border: 0;
+  background: transparent;
+  color: var(--w-mut);
+  font: 500 11.5px inherit;
+  padding: 3px 7px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.ai-act-btn:hover {
+  background: var(--w-soft);
+  color: var(--w-tx);
+}
+
+.ai-composer-wrap {
+  padding: 10px 20px 18px;
+  background: var(--w-bg);
+}
+
+.ai-composer {
+  width: min(740px, 100%);
+  margin: 0 auto;
+  background: var(--w-surf);
+  border: 1px solid var(--w-bd);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.14s ease;
+}
+
+.ai-composer:focus-within {
+  border-color: var(--w-bd-hi);
+}
+
+.ai-input {
+  width: 100%;
+  min-height: 24px;
+  max-height: 160px;
+  resize: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--w-tx);
+  font: 14px/1.5 inherit;
+  padding: 2px 4px;
+}
+
+.ai-input::placeholder {
+  color: var(--w-mut);
+}
+
+.ai-composer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ai-mode-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--w-bg);
+  border: 1px solid var(--w-bd);
+}
+
+.ai-mode-btn {
+  border: 0;
+  background: transparent;
+  color: var(--w-mut);
+  font: 500 11.5px inherit;
+  padding: 4px 9px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.ai-mode-btn.active {
+  background: var(--w-soft);
+  color: var(--w-tx);
+}
+
+.ai-send-btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 0;
+  background: var(--w-acc);
+  color: #0d1017;
+  font: 600 12.5px inherit;
+  cursor: pointer;
+  transition: opacity 0.12s ease;
+}
+
+.ai-send-btn:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.ai-send-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.ai-send-btn.stop {
+  background: var(--w-soft);
+  color: var(--w-tx);
+  border: 1px solid var(--w-bd-hi);
+}
+
+@media (max-width: 720px) {
+  .ai-rail {
+    display: none;
+  }
+}
 </style>
     <meta name="robots" content="noindex" />
 <script>
@@ -4443,6 +4862,9 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             <button type="button" id="btn-sidebar-music" class="nav-btn" title="Music Player" aria-label="Music Player">
               <img src="https://minecraft.wiki/images/Music_Disc_11_JE2_BE2.png?daaef" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />
             </button>
+            <button type="button" id="btn-sidebar-ai" class="nav-btn" title="AI" aria-label="AI">
+              <img src="https://minecraft.wiki/images/Eye_of_Ender_JE2_BE2.png" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />
+            </button>
           </div>
           <div id="tab-list" class="tab-list"></div>
         </aside>
@@ -4795,6 +5217,33 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                 <div class="setp-card"><span class="setp-k">Installed Extensions</span><span id="setp-ver-exts" class="setp-v">0</span></div>
                 <div class="setp-card"><span class="setp-k">New Tab Shortcuts</span><span id="setp-ver-sc" class="setp-v">0</span></div>
                 <div class="setp-card"><span class="setp-k">Backend API</span><span class="setp-v">token.idont.study</span></div>
+              </div>
+            </div>
+          </div>
+          <div id="ai-page-panel" hidden>
+            <aside class="ai-rail">
+              <button type="button" id="ai-new-btn" class="ai-new-btn">+ New chat</button>
+              <div id="ai-threads" class="ai-threads"></div>
+            </aside>
+            <div class="ai-main">
+              <div id="ai-scroll" class="ai-scroll">
+                <div id="ai-empty" class="ai-empty">
+                  <div class="ai-empty-title">AI</div>
+                  <div>Ask anything or switch to Image mode.</div>
+                </div>
+                <div id="ai-messages" class="ai-messages"></div>
+              </div>
+              <div class="ai-composer-wrap">
+                <div class="ai-composer">
+                  <textarea id="ai-input" class="ai-input" rows="1" placeholder="Message..."></textarea>
+                  <div class="ai-composer-foot">
+                    <div id="ai-mode-seg" class="ai-mode-seg">
+                      <button type="button" class="ai-mode-btn active" data-aimode="text">Text</button>
+                      <button type="button" class="ai-mode-btn" data-aimode="image">Image</button>
+                    </div>
+                    <button type="button" id="ai-send-btn" class="ai-send-btn">Send</button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -5356,6 +5805,7 @@ function openNewTabHome() {
       cur.loaded = false;
       cur.isGame = false;
       cur.isGamesPage = false;
+      cur.isAiPage = false;
       cur.isExtPage = false;
       cur.isSettingsPage = false;
       if (cur.frameEl) {
@@ -5471,6 +5921,11 @@ async function navigate(input, autoFullscreen = false, updateHistory = true) {
       if (slug === "settings") {
         resetProgress();
         if (typeof openSettingsTab === "function") openSettingsTab();
+        return;
+      }
+      if (slug === "ai") {
+        resetProgress();
+        if (typeof openAiTab === "function") openAiTab();
         return;
       }
       startProgress();
@@ -6646,6 +7101,7 @@ function showNewTabPanel() {
   hideExtPagePanel();
   hideSettingsPagePanel();
   hideGamesPagePanel();
+  hideAiPagePanel();
   for (const t of browserTabs) {
     if (t.frameEl) t.frameEl.hidden = true;
   }
@@ -6729,6 +7185,45 @@ function hideGamesPagePanel() {
   if (gamesViewEl) gamesViewEl.hidden = true;
 }
 
+function hideAiPagePanel() {
+  const el = $("ai-page-panel");
+  if (el) el.hidden = true;
+}
+
+function showAiPagePanel() {
+  for (const t of browserTabs) {
+    if (t.frameEl) t.frameEl.hidden = true;
+  }
+  if (frameElement) frameElement.hidden = true;
+  hideNewTabPanel();
+  hideExtPagePanel();
+  hideSettingsPagePanel();
+  hideGamesPagePanel();
+  const el = $("ai-page-panel");
+  if (el) {
+    const wasHidden = el.hidden;
+    el.hidden = false;
+    if (wasHidden) animateStageView(el);
+  }
+  const inp = $("ai-input");
+  if (inp) requestAnimationFrame(() => inp.focus());
+}
+
+function openAiTab() {
+  showBrowser();
+  const existing = browserTabs.find((t) => t.isAiPage);
+  if (existing) {
+    switchTab(existing.id);
+    return;
+  }
+  const tab = { id: tabSeq++, url: "waved://ai", title: "AI", frameEl: null, loaded: true, isAiPage: true };
+  browserTabs.push(tab);
+  activeTabId = tab.id;
+  showAiPagePanel();
+  renderTabs();
+  if (addressInput) addressInput.value = "waved://ai";
+}
+
 function showExtPagePanel() {
   for (const t of browserTabs) {
     if (t.frameEl) t.frameEl.hidden = true;
@@ -6737,6 +7232,7 @@ function showExtPagePanel() {
   hideNewTabPanel();
   hideSettingsPagePanel();
   hideGamesPagePanel();
+  hideAiPagePanel();
   const el = $("ext-page-panel");
   if (el) {
     const wasHidden = el.hidden;
@@ -6754,6 +7250,7 @@ function showSettingsPagePanel() {
   hideNewTabPanel();
   hideExtPagePanel();
   hideGamesPagePanel();
+  hideAiPagePanel();
   const el = $("settings-page-panel");
   if (el) {
     const wasHidden = el.hidden;
@@ -6772,6 +7269,7 @@ function showGamesPagePanel() {
   hideNewTabPanel();
   hideExtPagePanel();
   hideSettingsPagePanel();
+  hideAiPagePanel();
   if (gamesViewEl) {
     const wasHidden = gamesViewEl.hidden;
     gamesViewEl.hidden = false;
@@ -6940,6 +7438,23 @@ function renderTabs() {
         im.onerror = () => im.replaceWith(makeTabFallbackIcon());
         row.appendChild(im);
       }
+    } else if (t.isAiPage) {
+      if (useLegacy) {
+        const ico = document.createElement("span");
+        ico.style.display = "grid";
+        ico.style.placeItems = "center";
+        ico.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>';
+        row.appendChild(ico);
+      } else {
+        const im = document.createElement("img");
+        im.className = "tab-icon";
+        im.src = "https://minecraft.wiki/images/Eye_of_Ender_JE2_BE2.png";
+        im.alt = "";
+        im.referrerPolicy = "no-referrer";
+        im.style.imageRendering = "pixelated";
+        im.onerror = () => im.replaceWith(makeTabFallbackIcon());
+        row.appendChild(im);
+      }
     } else if (!t.url) {
       if (useLegacy) {
         row.appendChild(makeTabFallbackIcon());
@@ -6998,10 +7513,11 @@ function syncActiveTab(url) {
     browserTabs.push(tab);
     activeTabId = tab.id;
   } else {
-    if (tab.isExtPage || tab.isSettingsPage || tab.isGamesPage) {
+    if (tab.isExtPage || tab.isSettingsPage || tab.isGamesPage || tab.isAiPage) {
       tab.isExtPage = false;
       tab.isSettingsPage = false;
       tab.isGamesPage = false;
+      tab.isAiPage = false;
       if (!tab.frameEl) {
         const useBaseFrame = !browserTabs.some((t) => t.frameEl === frameElement);
         tab.frameEl = useBaseFrame ? frameElement : createTabFrame();
@@ -7047,9 +7563,16 @@ function switchTab(id) {
     addressInput.value = "waved://games";
     return;
   }
+  if (tab.isAiPage) {
+    showAiPagePanel();
+    renderTabs();
+    addressInput.value = "waved://ai";
+    return;
+  }
   hideExtPagePanel();
   hideSettingsPagePanel();
   hideGamesPagePanel();
+  hideAiPagePanel();
   showOnlyTabFrame(tab.frameEl);
   renderTabs();
   if (tab.isGame) {
@@ -7113,10 +7636,15 @@ function closeTab(id) {
         showGamesPagePanel();
         renderTabs();
         addressInput.value = "waved://games";
+      } else if (next.isAiPage) {
+        showAiPagePanel();
+        renderTabs();
+        addressInput.value = "waved://ai";
       } else {
         hideExtPagePanel();
         hideSettingsPagePanel();
         hideGamesPagePanel();
+        hideAiPagePanel();
         showOnlyTabFrame(next.frameEl);
         renderTabs();
         if (next.isGame) {
@@ -7508,11 +8036,11 @@ window.__WAVED_CRX_BRIDGE = {
     return this.bgWindows.get(extId) || null;
   },
   getActiveTab() {
-    let tab = browserTabs.find((t) => t.id === activeTabId && !t.isExtPage && !t.isSettingsPage && !t.isGamesPage && !t.isGame && t.url && t.frameEl);
+    let tab = browserTabs.find((t) => t.id === activeTabId && !t.isExtPage && !t.isSettingsPage && !t.isGamesPage && !t.isAiPage && !t.isGame && t.url && t.frameEl);
     if (!tab) {
       for (let i = browserTabs.length - 1; i >= 0; i--) {
         const t = browserTabs[i];
-        if (t && !t.isExtPage && !t.isSettingsPage && !t.isGamesPage && !t.isGame && t.url && t.frameEl) { tab = t; break; }
+        if (t && !t.isExtPage && !t.isSettingsPage && !t.isGamesPage && !t.isAiPage && !t.isGame && t.url && t.frameEl) { tab = t; break; }
       }
     }
     if (!tab) return null;
@@ -7522,7 +8050,7 @@ window.__WAVED_CRX_BRIDGE = {
     const out = [];
     let idx = 0;
     for (const t of browserTabs) {
-      if (!t || t.isExtPage || t.isSettingsPage || t.isGamesPage || t.isGame || !t.url) continue;
+      if (!t || t.isExtPage || t.isSettingsPage || t.isGamesPage || t.isAiPage || t.isGame || !t.url) continue;
       out.push({ id: t.id, index: idx++, active: t.id === activeTabId, highlighted: t.id === activeTabId, currentWindow: true, windowId: 1, url: t.url, title: t.title || t.url, status: "complete", incognito: false });
     }
     if (!out.length) {
@@ -9748,7 +10276,8 @@ const WAVED_ICON_HTML = {
     "btn-cloak-window": '<img src="https://minecraft.wiki/images/Paper_JE2_BE2.png" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />',
     "btn-new-tab": '<img src="https://minecraft.wiki/images/Nether_Star.gif" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />',
     "btn-sidebar-games": '<img src="https://minecraft.wiki/images/Breeze_Rod_JE1_BE1.png?28670" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />',
-    "btn-sidebar-music": '<img src="https://minecraft.wiki/images/Music_Disc_11_JE2_BE2.png?daaef" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />'
+    "btn-sidebar-music": '<img src="https://minecraft.wiki/images/Music_Disc_11_JE2_BE2.png?daaef" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />',
+    "btn-sidebar-ai": '<img src="https://minecraft.wiki/images/Eye_of_Ender_JE2_BE2.png" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />'
   },
   legacy: {
     "btn-extensions": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11H19V7a2 2 0 0 0-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4a2 2 0 0 0-2 2v3.8h1.5a2.7 2.7 0 0 1 0 5.4H2V20a2 2 0 0 0 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17a2 2 0 0 0 2-2v-4h1.5a2.5 2.5 0 0 0 0-5Z"/></svg>',
@@ -9756,7 +10285,8 @@ const WAVED_ICON_HTML = {
     "btn-cloak-window": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>',
     "btn-new-tab": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
     "btn-sidebar-games": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h4M8 9v4"></path><circle cx="15" cy="12" r="0.8" fill="currentColor"></circle><circle cx="17.5" cy="10" r="0.8" fill="currentColor"></circle><path d="M16.5 6h-9C4.7 6 3 8.1 2.4 11.4l-.8 4.4c-.3 1.7.9 3.2 2.6 3.2 1 0 1.9-.5 2.4-1.4l1.2-1.8c.4-.5 1-.8 1.7-.8h5c.7 0 1.3.3 1.7.8l1.2 1.8c.5.9 1.4 1.4 2.4 1.4 1.7 0 2.9-1.5 2.6-3.2l-.8-4.4C21 8.1 19.3 6 16.5 6Z"></path></svg>',
-    "btn-sidebar-music": '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>'
+    "btn-sidebar-music": '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>',
+    "btn-sidebar-ai": '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>'
   }
 };
 
@@ -10667,6 +11197,9 @@ function buildAutocompleteItems(query) {
     }
     if (!slugQuery || "settings".startsWith(slugQuery)) {
       out.push({ type: "url", title: "Settings", label: "Settings", url: "waved://settings", icon: mc ? "https://minecraft.wiki/images/Lodestone_Compass_JE2_BE2.gif?bf28b" : "", hint: "waved://settings" });
+    }
+    if (!slugQuery || "ai".startsWith(slugQuery)) {
+      out.push({ type: "url", title: "AI", label: "AI", url: "waved://ai", icon: mc ? "https://minecraft.wiki/images/Eye_of_Ender_JE2_BE2.png" : "", hint: "waved://ai" });
     }
     const idx = getAutocompleteGameIndex();
     const prefix = [], sub = [];
@@ -12624,6 +13157,7 @@ if (document.readyState === "loading") {
     { id: "home", name: "Home", sub: "waved://newtab", group: "Waved", icon: "https://minecraft.wiki/images/Debug_Stick.gif?c7249", legacySvg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path></svg>', run: () => { if (typeof openNewTabHome === "function") openNewTabHome(); else if (typeof navigate === "function") navigate("waved://newtab"); } },
     { id: "games", name: "Games", sub: "waved://games", group: "Waved", icon: "https://minecraft.wiki/images/Breeze_Rod_JE1_BE1.png?28670", legacySvg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4"></path><circle cx="15" cy="12" r="0.8" fill="currentColor"></circle><circle cx="17.5" cy="10" r="0.8" fill="currentColor"></circle><path d="M16.5 6h-9C4.7 6 3 8.1 2.4 11.4l-.8 4.4c-.3 1.7.9 3.2 2.6 3.2 1 0 1.9-.5 2.4-1.4L8 15.5h8l1.4 2.1c.5.9 1.4 1.4 2.4 1.4 1.7 0 2.9-1.5 2.6-3.2l-.8-4.4C21 8.1 19.3 6 16.5 6z"></path></svg>', run: () => { const b = document.getElementById("btn-sidebar-games"); if (b) b.click(); else if (typeof navigate === "function") navigate("waved://games"); } },
     { id: "music", name: "Music", sub: "Music", group: "Waved", icon: "https://minecraft.wiki/images/Music_Disc_11_JE2_BE2.png?daaef", legacySvg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>', run: () => { const b = document.getElementById("btn-sidebar-music"); if (b) b.click(); } },
+    { id: "ai", name: "AI", sub: "waved://ai", group: "Waved", icon: "https://minecraft.wiki/images/Eye_of_Ender_JE2_BE2.png", legacySvg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>', run: () => { if (typeof openAiTab === "function") openAiTab(); else if (typeof navigate === "function") navigate("waved://ai"); } },
     { id: "extensions", name: "Extensions", sub: "waved://extensions", group: "Waved", icon: "https://minecraft.wiki/images/Enchanted_Book.gif?b21c4", legacySvg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a2.2 2.2 0 1 0-3.4 0H7a1 1 0 0 0-1 1v4.3a2.2 2.2 0 1 1 0 3.4V19a1 1 0 0 0 1 1h4.3a2.2 2.2 0 1 0 3.4 0H19a1 1 0 0 0 1-1v-4.3a2.2 2.2 0 1 1 0-3.4V7.3a1 1 0 0 0-1-1h-4.3z"></path></svg>', run: () => { if (typeof openExtensionsTab === "function") openExtensionsTab(); else if (typeof navigate === "function") navigate("waved://extensions"); } },
     { id: "settings", name: "Settings", sub: "waved://settings", group: "Waved", icon: "https://minecraft.wiki/images/Lodestone_Compass_JE2_BE2.gif?bf28b", legacySvg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>', run: () => { if (typeof openSettingsTab === "function") openSettingsTab(); else if (typeof navigate === "function") navigate("waved://settings"); } },
     { id: "wisp", name: "Wisp Network", sub: "Network", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>', run: () => { const b = document.getElementById("btn-wisp-pill"); if (b) b.click(); } },
@@ -12823,6 +13357,458 @@ if (document.readyState === "loading") {
       closeApps();
     }
   }, true);
+})();
+
+(function initWavedAi() {
+  const btnSide = document.getElementById("btn-sidebar-ai");
+  if (btnSide) btnSide.addEventListener("click", () => { if (typeof openAiTab === "function") openAiTab(); });
+
+  const threadsEl = document.getElementById("ai-threads");
+  const newBtn = document.getElementById("ai-new-btn");
+  const scrollEl = document.getElementById("ai-scroll");
+  const emptyEl = document.getElementById("ai-empty");
+  const msgsEl = document.getElementById("ai-messages");
+  const inputEl = document.getElementById("ai-input");
+  const sendBtn = document.getElementById("ai-send-btn");
+  const modeSeg = document.getElementById("ai-mode-seg");
+  if (!threadsEl || !msgsEl || !inputEl || !sendBtn) return;
+
+  const STORE_KEY = "waved_ai_chats_v1";
+  const MAX_CTX = 15;
+  let chats = [];
+  let activeId = null;
+  let mode = "text";
+  let generating = false;
+  let abortCtrl = null;
+
+  const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+  const loadChats = () => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+      if (Array.isArray(parsed)) chats = parsed;
+    } catch { chats = []; }
+    if (chats.length && !activeId) activeId = chats[0].id;
+  };
+
+  const saveChats = () => {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(chats.slice(0, 40))); } catch {}
+  };
+
+  const getChat = () => chats.find((c) => c.id === activeId) || null;
+
+  const createChat = (title = "New chat") => {
+    const c = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title, messages: [], createdAt: Date.now() };
+    chats.unshift(c);
+    activeId = c.id;
+    saveChats();
+    return c;
+  };
+
+  const renderInline = (s) => {
+    let out = esc(s);
+    const codes = [];
+    out = out.replace(/`([^`\n]+)`/g, (_, code) => {
+      const idx = codes.length;
+      codes.push("<code>" + code + "</code>");
+      return "\u0000C" + idx + "\u0000";
+    });
+    out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    out = out.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+    out = out.replace(/\u0000C(\d+)\u0000/g, (_, i) => codes[Number(i)] || "");
+    return out;
+  };
+
+  const renderMarkdown = (raw) => {
+    const src = String(raw || "").replace(/\r\n/g, "\n");
+    const blocks = [];
+    const fenceRe = /```([a-zA-Z0-9_+-]*)\n([\s\S]*?)```/g;
+    let last = 0;
+    let m;
+    while ((m = fenceRe.exec(src)) !== null) {
+      if (m.index > last) blocks.push({ type: "text", val: src.slice(last, m.index) });
+      blocks.push({ type: "code", lang: m[1] || "code", val: m[2].replace(/\n$/, "") });
+      last = fenceRe.lastIndex;
+    }
+    if (last < src.length) blocks.push({ type: "text", val: src.slice(last) });
+
+    let html = "";
+    for (const b of blocks) {
+      if (b.type === "code") {
+        html += '<div class="ai-code-wrap"><div class="ai-code-head"><span>' + esc(b.lang) + '</span><button type="button" class="ai-code-copy">Copy</button></div><pre><code>' + esc(b.val) + '</code></pre></div>';
+        continue;
+      }
+      const lines = b.val.split("\n");
+      let inUl = false, inOl = false, para = [];
+      const flushPara = () => {
+        if (!para.length) return;
+        html += "<p>" + para.map(renderInline).join("<br>") + "</p>";
+        para = [];
+      };
+      const closeLists = () => {
+        if (inUl) { html += "</ul>"; inUl = false; }
+        if (inOl) { html += "</ol>"; inOl = false; }
+      };
+      for (const line of lines) {
+        const t = line.trim();
+        if (!t) { flushPara(); closeLists(); continue; }
+        const hMatch = t.match(/^(#{1,3})\s+(.+)$/);
+        if (hMatch) {
+          flushPara(); closeLists();
+          const lvl = hMatch[1].length;
+          html += "<h" + lvl + ">" + renderInline(hMatch[2]) + "</h" + lvl + ">";
+          continue;
+        }
+        const bqMatch = t.match(/^>\s?(.*)$/);
+        if (bqMatch) {
+          flushPara(); closeLists();
+          html += "<blockquote>" + renderInline(bqMatch[1]) + "</blockquote>";
+          continue;
+        }
+        const ulMatch = t.match(/^[-*]\s+(.+)$/);
+        if (ulMatch) {
+          flushPara();
+          if (inOl) { html += "</ol>"; inOl = false; }
+          if (!inUl) { html += "<ul>"; inUl = true; }
+          html += "<li>" + renderInline(ulMatch[1]) + "</li>";
+          continue;
+        }
+        const olMatch = t.match(/^\d+\.\s+(.+)$/);
+        if (olMatch) {
+          flushPara();
+          if (inUl) { html += "</ul>"; inUl = false; }
+          if (!inOl) { html += "<ol>"; inOl = true; }
+          html += "<li>" + renderInline(olMatch[1]) + "</li>";
+          continue;
+        }
+        closeLists();
+        para.push(line);
+      }
+      flushPara();
+      closeLists();
+    }
+    return html || "<p></p>";
+  };
+
+  const renderThreads = () => {
+    threadsEl.innerHTML = "";
+    for (const c of chats) {
+      const row = document.createElement("div");
+      row.className = "ai-thread-item" + (c.id === activeId ? " active" : "");
+      const title = document.createElement("span");
+      title.className = "ai-thread-title";
+      title.textContent = c.title || "New chat";
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "ai-thread-del";
+      del.title = "Delete";
+      del.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+      del.addEventListener("click", (e) => {
+        e.stopPropagation();
+        chats = chats.filter((x) => x.id !== c.id);
+        if (activeId === c.id) activeId = chats[0]?.id || null;
+        saveChats();
+        renderThreads();
+        renderMessages();
+      });
+      row.addEventListener("click", () => {
+        if (generating) stopGen();
+        activeId = c.id;
+        renderThreads();
+        renderMessages();
+      });
+      row.append(title, del);
+      threadsEl.appendChild(row);
+    }
+  };
+
+  const scrollBottom = () => {
+    if (scrollEl) scrollEl.scrollTop = scrollEl.scrollHeight;
+  };
+
+  const makeAssistantNode = (msg, msgIdx) => {
+    const wrap = document.createElement("div");
+    wrap.className = "ai-msg assistant";
+    const prose = document.createElement("div");
+    prose.className = "ai-prose";
+    if (msg.imageUrl) {
+      const im = document.createElement("img");
+      im.src = msg.imageUrl;
+      im.alt = msg.prompt || "Generated image";
+      im.referrerPolicy = "no-referrer";
+      prose.appendChild(im);
+    } else if (msg.pending) {
+      prose.innerHTML = '<span class="ai-thinking">Thinking...</span>';
+    } else {
+      prose.innerHTML = renderMarkdown(msg.content);
+    }
+    wrap.appendChild(prose);
+    if (!msg.pending) {
+      const acts = document.createElement("div");
+      acts.className = "ai-msg-actions";
+      if (!msg.imageUrl && msg.content) {
+        const cp = document.createElement("button");
+        cp.type = "button";
+        cp.className = "ai-act-btn";
+        cp.textContent = "Copy";
+        cp.addEventListener("click", () => {
+          navigator.clipboard?.writeText(msg.content).catch(() => {});
+          cp.textContent = "Copied";
+          setTimeout(() => { cp.textContent = "Copy"; }, 1200);
+        });
+        acts.appendChild(cp);
+      }
+      const chat = getChat();
+      if (chat && msgIdx === chat.messages.length - 1 && !generating) {
+        const reg = document.createElement("button");
+        reg.type = "button";
+        reg.className = "ai-act-btn";
+        reg.textContent = "Retry";
+        reg.addEventListener("click", () => regenerateLast());
+        acts.appendChild(reg);
+      }
+      if (acts.childElementCount) wrap.appendChild(acts);
+    }
+    return { wrap, prose };
+  };
+
+  const renderMessages = () => {
+    const chat = getChat();
+    const list = chat ? chat.messages : [];
+    if (emptyEl) emptyEl.hidden = list.length > 0;
+    msgsEl.innerHTML = "";
+    list.forEach((msg, idx) => {
+      if (msg.role === "user") {
+        const wrap = document.createElement("div");
+        wrap.className = "ai-msg user";
+        const bub = document.createElement("div");
+        bub.className = "ai-bubble";
+        bub.textContent = msg.content;
+        wrap.appendChild(bub);
+        msgsEl.appendChild(wrap);
+      } else {
+        msgsEl.appendChild(makeAssistantNode(msg, idx).wrap);
+      }
+    });
+    scrollBottom();
+  };
+
+  msgsEl.addEventListener("click", (e) => {
+    const btn = e.target.closest(".ai-code-copy");
+    if (!btn) return;
+    const code = btn.closest(".ai-code-wrap")?.querySelector("pre code")?.textContent || "";
+    navigator.clipboard?.writeText(code).catch(() => {});
+    btn.textContent = "Copied";
+    setTimeout(() => { btn.textContent = "Copy"; }, 1200);
+  });
+
+  const setGenerating = (on) => {
+    generating = on;
+    sendBtn.textContent = on ? "Stop" : "Send";
+    sendBtn.classList.toggle("stop", on);
+  };
+
+  const stopGen = () => {
+    if (abortCtrl) {
+      try { abortCtrl.abort(); } catch {}
+      abortCtrl = null;
+    }
+    setGenerating(false);
+  };
+
+  const streamCherriText = async (history, onDelta, signal) => {
+    const payload = {
+      model: "openai",
+      stream: true,
+      messages: history.slice(-MAX_CTX).map((m) => ({ role: m.role, content: m.content }))
+    };
+    try {
+      const res = await fetch("https://text.pollinations.ai/openai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const ct = (res.headers.get("content-type") || "").toLowerCase();
+      if (res.body && ct.includes("event-stream")) {
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let buf = "";
+        let full = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("\n");
+          buf = lines.pop() || "";
+          for (const line of lines) {
+            const t = line.trim();
+            if (!t.startsWith("data:")) continue;
+            const raw = t.slice(5).trim();
+            if (!raw || raw === "[DONE]") continue;
+            try {
+              const obj = JSON.parse(raw);
+              const delta = obj?.choices?.[0]?.delta?.content;
+              if (typeof delta === "string" && delta) {
+                full += delta;
+                onDelta(full);
+              }
+            } catch {}
+          }
+        }
+        if (full.trim()) return full.trim();
+      } else {
+        const data = await res.json().catch(() => null);
+        const text = data?.choices?.[0]?.message?.content;
+        if (typeof text === "string" && text.trim()) {
+          onDelta(text.trim());
+          return text.trim();
+        }
+      }
+    } catch (err) {
+      if (signal?.aborted) throw err;
+    }
+
+    const lastUser = [...history].reverse().find((m) => m.role === "user")?.content || "";
+    const r2 = await fetch("https://text.pollinations.ai/" + encodeURIComponent(lastUser), { signal });
+    if (!r2.ok) throw new Error("AI request failed (" + r2.status + ")");
+    const txt = (await r2.text()).trim();
+    if (!txt) throw new Error("Empty response");
+    onDelta(txt);
+    return txt;
+  };
+
+  const runAssistantTurn = async (chat, promptText, useImageMode) => {
+    setGenerating(true);
+    abortCtrl = new AbortController();
+    const assistantMsg = { role: "assistant", content: "", pending: true };
+    chat.messages.push(assistantMsg);
+    renderMessages();
+    const proseNodes = msgsEl.querySelectorAll(".ai-msg.assistant .ai-prose");
+    const liveProse = proseNodes[proseNodes.length - 1];
+
+    try {
+      if (useImageMode) {
+        const imgUrl = "https://image.pollinations.ai/prompt/" + encodeURIComponent(promptText) + "?nologo=true&seed=" + Math.floor(Math.random() * 999999);
+        await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.referrerPolicy = "no-referrer";
+          const onAbort = () => reject(new DOMException("Aborted", "AbortError"));
+          abortCtrl.signal.addEventListener("abort", onAbort, { once: true });
+          im.onload = () => { abortCtrl?.signal?.removeEventListener("abort", onAbort); resolve(); };
+          im.onerror = () => { abortCtrl?.signal?.removeEventListener("abort", onAbort); reject(new Error("Image generation failed")); };
+          im.src = imgUrl;
+        });
+        assistantMsg.pending = false;
+        assistantMsg.imageUrl = imgUrl;
+        assistantMsg.prompt = promptText;
+        assistantMsg.content = "[Image: " + promptText + "]";
+      } else {
+        const history = chat.messages.filter((m) => !m.pending && !m.imageUrl);
+        let rafPending = false;
+        let latest = "";
+        const flush = () => {
+          rafPending = false;
+          if (liveProse && latest) {
+            liveProse.innerHTML = renderMarkdown(latest);
+            scrollBottom();
+          }
+        };
+        const finalTxt = await streamCherriText(history, (acc) => {
+          latest = acc;
+          assistantMsg.content = acc;
+          if (!rafPending) {
+            rafPending = true;
+            requestAnimationFrame(flush);
+          }
+        }, abortCtrl.signal);
+        assistantMsg.pending = false;
+        assistantMsg.content = finalTxt;
+      }
+    } catch (err) {
+      assistantMsg.pending = false;
+      if (err?.name === "AbortError") {
+        if (!assistantMsg.content) assistantMsg.content = "Stopped.";
+      } else {
+        assistantMsg.content = "Failed to get a response. Try again.";
+      }
+    } finally {
+      abortCtrl = null;
+      setGenerating(false);
+      saveChats();
+      renderMessages();
+    }
+  };
+
+  const sendMessage = async () => {
+    if (generating) {
+      stopGen();
+      return;
+    }
+    const text = inputEl.value.trim();
+    if (!text) return;
+    let chat = getChat();
+    if (!chat) chat = createChat(text.slice(0, 42));
+    else if (!chat.messages.length) chat.title = text.slice(0, 42);
+    chat.messages.push({ role: "user", content: text });
+    inputEl.value = "";
+    inputEl.style.height = "auto";
+    saveChats();
+    renderThreads();
+    await runAssistantTurn(chat, text, mode === "image");
+  };
+
+  const regenerateLast = async () => {
+    if (generating) return;
+    const chat = getChat();
+    if (!chat || chat.messages.length < 2) return;
+    const last = chat.messages[chat.messages.length - 1];
+    const wasImg = Boolean(last.imageUrl);
+    if (last.role === "assistant") chat.messages.pop();
+    const prevUser = [...chat.messages].reverse().find((m) => m.role === "user");
+    if (!prevUser) return;
+    await runAssistantTurn(chat, prevUser.content, wasImg);
+  };
+
+  if (newBtn) {
+    newBtn.addEventListener("click", () => {
+      if (generating) stopGen();
+      createChat("New chat");
+      renderThreads();
+      renderMessages();
+      inputEl.focus();
+    });
+  }
+
+  if (modeSeg) {
+    modeSeg.querySelectorAll(".ai-mode-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        mode = b.dataset.aimode === "image" ? "image" : "text";
+        modeSeg.querySelectorAll(".ai-mode-btn").forEach((x) => x.classList.toggle("active", x === b));
+        inputEl.placeholder = mode === "image" ? "Describe an image..." : "Message...";
+      });
+    });
+  }
+
+  inputEl.addEventListener("input", () => {
+    inputEl.style.height = "auto";
+    inputEl.style.height = Math.min(160, inputEl.scrollHeight) + "px";
+  });
+
+  inputEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  sendBtn.addEventListener("click", sendMessage);
+
+  loadChats();
+  renderThreads();
+  renderMessages();
 })();
 </script>
   </body>

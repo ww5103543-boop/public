@@ -134,7 +134,8 @@ const MC_ICONS=[
   "https://minecraft.wiki/images/Music_Disc_11_JE2_BE2.png?daaef",
   "https://minecraft.wiki/images/Breeze_Rod_JE1_BE1.png?28670",
   "https://minecraft.wiki/images/Nether_Star.gif",
-  "https://minecraft.wiki/images/Paper_JE2_BE2.png"
+  "https://minecraft.wiki/images/Paper_JE2_BE2.png",
+  "https://minecraft.wiki/images/Eye_of_Ender_JE2_BE2.png"
 ];
 const preloadImg=src=>new Promise(res=>{const im=new Image();im.referrerPolicy="no-referrer";const ok=()=>{if(typeof im.decode==="function")im.decode().catch(()=>{}).finally(res);else res()};im.onload=ok;im.onerror=res;im.src=src;if(im.complete&&im.naturalWidth>0)ok()});
 let useLegacyIcons=false;try{useLegacyIcons=localStorage.getItem("waved_icon_pack_v1")==="legacy"}catch{}
