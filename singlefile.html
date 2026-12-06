@@ -434,7 +434,7 @@ body {
   position: relative;
   background: var(--w-surf);
   border: 1px solid var(--w-bd);
-  border-radius: 16px;
+  border-radius: 11px;
   overflow: hidden;
   cursor: pointer;
   display: flex;
@@ -442,14 +442,12 @@ body {
   content-visibility: auto;
   contain-intrinsic-size: 172px 218px;
   contain: layout style paint;
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.18s ease;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 
 .game-card:hover {
-  transform: translateY(-3px);
   background: var(--w-soft);
-  border-color: var(--w-acc);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
+  border-color: color-mix(in srgb, var(--w-tx) 22%, transparent);
 }
 
 .game-card-thumb {
@@ -461,20 +459,7 @@ body {
 }
 
 .game-card-play {
-  position: absolute;
-  right: 9px;
-  bottom: 9px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--w-acc);
-  color: var(--w-bg);
-  display: grid;
-  place-items: center;
-  opacity: 0;
-  transform: translateY(4px) scale(0.92);
-  transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  display: none;
 }
 
 .game-card:hover .game-card-play {
@@ -1245,8 +1230,8 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 14px 16px;
-  border-radius: 14px;
+  padding: 13px 15px;
+  border-radius: 11px;
   background: var(--w-surf);
   border: 1px solid var(--w-bd);
 }
@@ -1325,15 +1310,14 @@ body {
 .setp-warn-banner {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: rgba(251, 191, 36, 0.1);
-  border: 1px solid rgba(251, 191, 36, 0.34);
-  color: #fde68a;
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: rgba(251, 191, 36, 0.07);
+  border: 1px solid rgba(251, 191, 36, 0.22);
+  color: #e9d28a;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .setp-warn-banner svg {
@@ -3715,14 +3699,14 @@ body {
 }
 
 .apps-card {
-  width: min(560px, 94vw);
-  max-height: min(74vh, 580px);
+  width: min(440px, 92vw);
+  max-height: min(70vh, 520px);
   display: flex;
   flex-direction: column;
   background: var(--w-surf);
   border: 1px solid var(--w-bd);
-  border-radius: 16px;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
   overflow: hidden;
   color: var(--w-tx);
 }
@@ -3774,18 +3758,16 @@ body {
 }
 
 .apps-sec {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 11.5px;
+  font-weight: 500;
   color: var(--w-mut);
   padding: 8px 10px 4px;
 }
 
 .apps-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
-  gap: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .app-item {
@@ -3793,46 +3775,48 @@ body {
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 9px 10px;
-  border: 1px solid transparent;
-  border-radius: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
   background: transparent;
   color: var(--w-tx);
   cursor: pointer;
   text-align: left;
   font-family: inherit;
-  transition: background 0.12s ease, border-color 0.12s ease;
+  transition: background 0.1s ease;
 }
 
 .app-item:hover,
 .app-item.active {
   background: var(--w-soft);
-  border-color: var(--w-bd);
 }
 
 .app-ico {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--w-soft) 90%, transparent);
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
-  color: var(--w-tx);
+  color: var(--w-mut);
 }
 
 .app-ico img {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   object-fit: contain;
-  border-radius: 4px;
+  border-radius: 3px;
 }
 
 .app-meta {
   min-width: 0;
   flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .app-name {
@@ -3844,11 +3828,12 @@ body {
 }
 
 .app-sub {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--w-mut);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  flex-shrink: 0;
 }
 
 .apps-empty {
@@ -4563,7 +4548,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                 <div class="setp-card col">
                   <div class="settings-row-text">
                     <span class="settings-row-title">Tab Cloak Preset</span>
-                    <span class="settings-row-sub">Disguise tab title &amp; icon (works in about:blank)</span>
+                    <span class="settings-row-sub">Disguise tab title and icon</span>
                   </div>
                   <div id="setp-cloak-seg" class="setp-cloak-grid">
                     <button type="button" class="setp-cloak-card" data-cloak="off"><img src="https://minecraft.wiki/images/Debug_Stick.gif?c7249" style="image-rendering:pixelated;" alt="" /><span>Waved (Off)</span></button>
@@ -4577,14 +4562,14 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                 <div class="setp-card col">
                   <div class="settings-row-text">
                     <span class="settings-row-title">Custom Tab Title</span>
-                    <span class="settings-row-sub">Overrides the preset title when set</span>
+                    <span class="settings-row-sub">Overrides preset title</span>
                   </div>
                   <input type="text" id="setp-cloak-title" class="setp-in" placeholder="Custom tab title (optional)" autocomplete="off" spellcheck="false" />
                 </div>
                 <div class="setp-card col">
                   <div class="settings-row-text">
                     <span class="settings-row-title">Custom Favicon</span>
-                    <span class="settings-row-sub">Paste an image URL, type a domain, or upload an image</span>
+                    <span class="settings-row-sub">Image URL, domain, or upload</span>
                   </div>
                   <div class="setp-in-row">
                     <input type="text" id="setp-cloak-icon" class="setp-in" placeholder="URL or domain (e.g. khanacademy.org)" autocomplete="off" spellcheck="false" />
@@ -4595,14 +4580,14 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                 <div class="setp-card">
                   <div class="settings-row-text">
                     <span class="settings-row-title">about:blank Cloak Window</span>
-                    <span class="settings-row-sub">Launch Waved inside a clean about:blank tab and close this tab</span>
+                    <span class="settings-row-sub">Open in about:blank and close this tab</span>
                   </div>
                   <button type="button" id="setp-open-blank" class="extp-btn pri">Open in about:blank</button>
                 </div>
                 <div class="setp-card">
                   <div class="settings-row-text">
                     <span class="settings-row-title">about:blank on Startup</span>
-                    <span class="settings-row-sub">Show a "Press any key" screen while loading that launches Waved in about:blank</span>
+                    <span class="settings-row-sub">Prompt to launch in about:blank on load</span>
                   </div>
                   <button type="button" id="setp-autoblank-sw" class="settings-switch" role="switch" aria-checked="false"></button>
                 </div>
@@ -4612,14 +4597,14 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                 <div class="setp-card col">
                   <div class="settings-row-text">
                     <span class="settings-row-title">Interface Theme</span>
-                    <span class="settings-row-sub">Customize the color palette across the entire Waved browser</span>
+                    <span class="settings-row-sub">Color theme</span>
                   </div>
                   <div id="setp-theme-grid" class="setp-themes"></div>
                 </div>
                 <div class="setp-card col">
                   <div class="settings-row-text">
                     <span class="settings-row-title">Search Engine</span>
-                    <span class="settings-row-sub">Default search engine for the omnibox and address bar</span>
+                    <span class="settings-row-sub">Default search engine</span>
                   </div>
                   <div id="setp-engine-seg" class="settings-seg" style="flex-wrap:wrap;">
                     <button type="button" class="settings-seg-btn" data-engine="duckduckgo">DuckDuckGo</button>
@@ -4635,7 +4620,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                 <div class="setp-card col">
                   <div class="settings-row-text">
                     <span class="settings-row-title">Browser Identity</span>
-                    <span class="settings-row-sub">Control how your fingerprint is presented to proxied websites</span>
+                    <span class="settings-row-sub">Mirror real fingerprint or spoof</span>
                   </div>
                   <div id="setp-identity-grid" class="setp-id-grid">
                     <button type="button" class="setp-id-card" data-idmode="mirror">
@@ -4651,7 +4636,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                 <div class="setp-card col">
                   <div class="settings-row-text">
                     <span class="settings-row-title">User Agent</span>
-                    <span class="settings-row-sub">Choose a browser User-Agent header &amp; navigator identity</span>
+                    <span class="settings-row-sub">Custom User-Agent header</span>
                   </div>
                   <select id="setp-ua-select" class="setp-select">
                     <option value="auto">Auto (Match Browser Identity)</option>
@@ -4667,14 +4652,14 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                 <div class="setp-card">
                   <div class="settings-row-text">
                     <span class="settings-row-title">Ad Blocker</span>
-                    <span class="settings-row-sub">Block ad networks and trackers inside proxied pages</span>
+                    <span class="settings-row-sub">Block ads and trackers</span>
                   </div>
                   <button type="button" id="setp-adblock-sw" class="settings-switch" role="switch" aria-checked="true"></button>
                 </div>
                 <div class="setp-card">
                   <div class="settings-row-text">
                     <span class="settings-row-title">Toolbar Wisp Status Pill</span>
-                    <span class="settings-row-sub">Show the live Wisp latency indicator in the toolbar</span>
+                    <span class="settings-row-sub">Show Wisp latency in toolbar</span>
                   </div>
                   <button type="button" id="setp-wisppill-sw" class="settings-switch" role="switch" aria-checked="false"></button>
                 </div>
@@ -4696,48 +4681,47 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
 
               <div id="setp-pane-experimental" class="setp-section" hidden>
                 <div class="setp-warn-banner">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                  <span>EXPERIMENTAL</span>
+                  <span>Experimental — features here may break sites.</span>
                 </div>
                 <div class="setp-card">
                   <div class="settings-row-text">
                     <span class="settings-row-title">Riptide</span>
-                    <span class="settings-row-sub">Experimental high-speed proxy pipeline with aggressive prefetching and stream multiplexing.</span>
+                    <span class="settings-row-sub">Prefetching and stream multiplexing</span>
                   </div>
                   <button type="button" class="settings-switch setp-exp-sw" data-exp="riptide" role="switch" aria-checked="false"></button>
                 </div>
                 <div class="setp-card">
                   <div class="settings-row-text">
                     <span class="settings-row-title">Membrane</span>
-                    <span class="settings-row-sub">Virtualizes browser identity at the prototype level so sites can't fingerprint their way past it. On by default. Turn it off if a site breaks.</span>
+                    <span class="settings-row-sub">Prototype-level identity virtualization</span>
                   </div>
                   <button type="button" class="settings-switch setp-exp-sw" data-exp="membrane" role="switch" aria-checked="true"></button>
                 </div>
                 <div class="setp-card">
                   <div class="settings-row-text">
                     <span class="settings-row-title">WebRTC IP Leak Protection</span>
-                    <span class="settings-row-sub">Disable RTCPeerConnection inside proxied pages</span>
+                    <span class="settings-row-sub">Block RTCPeerConnection</span>
                   </div>
                   <button type="button" class="settings-switch setp-exp-sw" data-exp="blockWebRtc" role="switch" aria-checked="false"></button>
                 </div>
                 <div class="setp-card">
                   <div class="settings-row-text">
                     <span class="settings-row-title">Strict Referrer Policy</span>
-                    <span class="settings-row-sub">Strip Referer headers on cross-origin proxy requests</span>
+                    <span class="settings-row-sub">Strip cross-origin Referer headers</span>
                   </div>
                   <button type="button" class="settings-switch setp-exp-sw" data-exp="stripReferer" role="switch" aria-checked="false"></button>
                 </div>
                 <div class="setp-card">
                   <div class="settings-row-text">
                     <span class="settings-row-title">Spoof UTC Timezone</span>
-                    <span class="settings-row-sub">Report UTC timezone offset and Intl locale inside proxied pages</span>
+                    <span class="settings-row-sub">Report UTC timezone and locale</span>
                   </div>
                   <button type="button" class="settings-switch setp-exp-sw" data-exp="spoofTz" role="switch" aria-checked="false"></button>
                 </div>
                 <div class="setp-card">
                   <div class="settings-row-text">
                     <span class="settings-row-title">Verbose Proxy &amp; Extension Diagnostics</span>
-                    <span class="settings-row-sub">Output detailed proxy and CRX runtime logs to DevTools console</span>
+                    <span class="settings-row-sub">Log proxy and extension events to console</span>
                   </div>
                   <button type="button" class="settings-switch setp-exp-sw" data-exp="verboseLogs" role="switch" aria-checked="false"></button>
                 </div>
@@ -4766,7 +4750,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                 <div class="setp-card">
                   <div class="settings-row-text">
                     <span class="settings-row-title">Account &amp; App Cache</span>
-                    <span id="setp-signout-sub" class="settings-row-sub">Sign out of your account and clear cached bundle</span>
+                    <span id="setp-signout-sub" class="settings-row-sub">Sign out and clear cache</span>
                   </div>
                   <button type="button" id="setp-signout" class="extp-btn" style="color:#f28b82;border-color:rgba(242,139,130,.35);">Sign Out</button>
                 </div>
@@ -4919,7 +4903,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         </div>
       </div>
       <div id="mp-list" class="mp-list">
-        <div class="mp-status">Loading recommended...</div>
+        <div class="mp-status">Loading...</div>
       </div>
     </div>
     <div id="crx-bg-host" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;"></div>
@@ -4974,7 +4958,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           <div class="settings-row settings-row-col">
             <div class="settings-row-text">
               <span class="settings-row-title">Tab Cloak</span>
-              <span class="settings-row-sub">Disguise tab title &amp; icon (works in about:blank)</span>
+              <span class="settings-row-sub">Disguise tab title and icon</span>
             </div>
             <div id="select-tab-cloak" class="settings-seg" role="radiogroup" aria-label="Tab Cloak">
               <button type="button" class="settings-seg-btn" data-cloak="off">Off</button>
@@ -5038,8 +5022,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       <div class="apps-card" role="dialog" aria-label="Applications">
         <div class="apps-search-row">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          <input id="apps-search" type="text" placeholder="Search applications..." autocomplete="off" spellcheck="false" />
-          <span class="apps-kbd">ESC</span>
+          <input id="apps-search" type="text" placeholder="Search apps..." autocomplete="off" spellcheck="false" />
         </div>
         <div id="apps-list" class="apps-list"></div>
       </div>
@@ -5888,8 +5871,8 @@ function renderGamesGrid(forceRender = false) {
     const empty = document.createElement("div");
     empty.className = "games-status";
     empty.textContent = activeGamesFilter === "recent" && !query
-      ? "No recently played games yet. Pick one from All to get started."
-      : "No games found.";
+      ? "No recent games"
+      : "No games found";
     gamesGridEl.appendChild(empty);
     return;
   }
@@ -11821,7 +11804,7 @@ renderNewTabShortcuts();
         if (albumArt) { albumArtEl.src = albumArt; albumArtEl.hidden = false; }
         else albumArtEl.hidden = true;
       }
-      if (listEl) listEl.innerHTML = '<div class="mp-status">Loading album tracks...</div>';
+      if (listEl) listEl.innerHTML = '<div class="mp-status">Loading...</div>';
       let d = await tidalApi("/v1/albums/" + encodeURIComponent(albumId) + "/tracks", { limit: 60 });
       if (!d || !Array.isArray(d.items)) {
         d = await hifiGet("/album/?id=" + encodeURIComponent(albumId));
@@ -11835,7 +11818,7 @@ renderNewTabShortcuts();
         albumSubEl.textContent = (aName ? aName + " · " : "") + tracks.length + " tracks";
       }
       if (!tracks.length) {
-        if (listEl) listEl.innerHTML = '<div class="mp-status">Could not load album tracks</div>';
+        if (listEl) listEl.innerHTML = '<div class="mp-status">Failed to load tracks</div>';
         return;
       }
       queue = tracks;
@@ -12199,7 +12182,7 @@ renderNewTabShortcuts();
         secLabelEl.textContent = rawQ ? "Results" : "Recommended";
         secLabelEl.hidden = false;
       }
-      if (listEl) listEl.innerHTML = '<div class="mp-status">' + (rawQ ? "Searching..." : "Loading recommended...") + '</div>';
+      if (listEl) listEl.innerHTML = '<div class="mp-status">' + (rawQ ? "Searching..." : "Loading...") + '</div>';
       const query = rawQ || "Juice WRLD The Weeknd Travis Scott SZA";
       let tracks = [];
 
@@ -12497,12 +12480,12 @@ if (document.readyState === "loading") {
   const BUILTIN_APPS = [
     { id: "home", name: "Home", sub: "waved://newtab", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path></svg>', run: () => { if (typeof openNewTabHome === "function") openNewTabHome(); else if (typeof navigate === "function") navigate("waved://newtab"); } },
     { id: "games", name: "Games", sub: "waved://games", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4"></path><circle cx="15" cy="12" r="0.8" fill="currentColor"></circle><circle cx="17.5" cy="10" r="0.8" fill="currentColor"></circle><path d="M16.5 6h-9C4.7 6 3 8.1 2.4 11.4l-.8 4.4c-.3 1.7.9 3.2 2.6 3.2 1 0 1.9-.5 2.4-1.4L8 15.5h8l1.4 2.1c.5.9 1.4 1.4 2.4 1.4 1.7 0 2.9-1.5 2.6-3.2l-.8-4.4C21 8.1 19.3 6 16.5 6z"></path></svg>', run: () => { const b = document.getElementById("btn-sidebar-games"); if (b) b.click(); else if (typeof navigate === "function") navigate("waved://games"); } },
-    { id: "music", name: "Music", sub: "Player & Lyrics", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>', run: () => { const b = document.getElementById("btn-sidebar-music"); if (b) b.click(); } },
+    { id: "music", name: "Music", sub: "Music", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>', run: () => { const b = document.getElementById("btn-sidebar-music"); if (b) b.click(); } },
     { id: "extensions", name: "Extensions", sub: "waved://extensions", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a2.2 2.2 0 1 0-3.4 0H7a1 1 0 0 0-1 1v4.3a2.2 2.2 0 1 1 0 3.4V19a1 1 0 0 0 1 1h4.3a2.2 2.2 0 1 0 3.4 0H19a1 1 0 0 0 1-1v-4.3a2.2 2.2 0 1 1 0-3.4V7.3a1 1 0 0 0-1-1h-4.3z"></path></svg>', run: () => { if (typeof openExtensionsTab === "function") openExtensionsTab(); else if (typeof navigate === "function") navigate("waved://extensions"); } },
     { id: "settings", name: "Settings", sub: "waved://settings", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>', run: () => { if (typeof openSettingsTab === "function") openSettingsTab(); else if (typeof navigate === "function") navigate("waved://settings"); } },
-    { id: "wisp", name: "Wisp Network", sub: "Switch proxy server", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>', run: () => { const b = document.getElementById("btn-wisp-pill"); if (b) b.click(); } },
-    { id: "cloak", name: "Cloak Tab", sub: "Disguise window", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>', run: () => { const b = document.getElementById("btn-cloak-window"); if (b) b.click(); } },
-    { id: "newtab", name: "New Tab", sub: "Open a blank tab", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>', run: () => { const b = document.getElementById("btn-new-tab"); if (b) b.click(); } }
+    { id: "wisp", name: "Wisp Network", sub: "Network", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>', run: () => { const b = document.getElementById("btn-wisp-pill"); if (b) b.click(); } },
+    { id: "cloak", name: "Cloak Tab", sub: "about:blank", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>', run: () => { const b = document.getElementById("btn-cloak-window"); if (b) b.click(); } },
+    { id: "newtab", name: "New Tab", sub: "Tab", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>', run: () => { const b = document.getElementById("btn-new-tab"); if (b) b.click(); } }
   ];
 
   const WEB_APPS = [
@@ -12564,7 +12547,7 @@ if (document.readyState === "loading") {
     if (activeIdx >= flatItems.length) activeIdx = 0;
     listEl.innerHTML = "";
     if (!filtered.length) {
-      listEl.innerHTML = '<div class="apps-empty">No matching applications</div>';
+      listEl.innerHTML = '<div class="apps-empty">No results</div>';
       return;
     }
     const groups = [];
