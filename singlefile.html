@@ -4576,8 +4576,8 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                 </div>
                 <div class="setp-card">
                   <div class="settings-row-text">
-                    <span class="settings-row-title">Access Key &amp; App Cache</span>
-                    <span class="settings-row-sub">Sign out of your current access key and clear cached bundle</span>
+                    <span class="settings-row-title">Account &amp; App Cache</span>
+                    <span id="setp-signout-sub" class="settings-row-sub">Sign out of your account and clear cached bundle</span>
                   </div>
                   <button type="button" id="setp-signout" class="extp-btn" style="color:#f28b82;border-color:rgba(242,139,130,.35);">Sign Out</button>
                 </div>
@@ -9909,11 +9909,46 @@ if (setpHistClear) {
   });
 }
 const setpSignout = $("setp-signout");
+const setpSignoutSub = $("setp-signout-sub");
+if (setpSignoutSub) {
+  try {
+    const u = localStorage.getItem("waved_username_v1");
+    if (u) setpSignoutSub.textContent = "Signed in as " + u + " — sign out and clear cached bundle";
+  } catch {}
+}
 if (setpSignout) {
   setpSignout.addEventListener("click", () => {
-    try { localStorage.removeItem("waved_access_key_v1"); } catch {}
-    try { indexedDB.deleteDatabase("waved_c"); } catch {}
-    location.reload();
+    try {
+      localStorage.removeItem("waved_session_token_v1");
+      localStorage.removeItem("waved_username_v1");
+      localStorage.removeItem("waved_access_key_v1");
+    } catch {}
+    const finish = () => {
+      if (location.href === "about:blank") {
+        try { window.close(); } catch {}
+        document.body.innerHTML = '<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--w-bg,#101219);color:#e8eaed;font:14px -apple-system,BlinkMacSystemFont,Segoe UI,Inter,sans-serif;">Signed out. Re-open Waved to sign in again.</div>';
+      } else {
+        location.reload();
+      }
+    };
+    try {
+      const req = indexedDB.open("waved_c", 1);
+      req.onsuccess = () => {
+        try {
+          const db = req.result;
+          if (db.objectStoreNames.contains("s")) {
+            const tx = db.transaction("s", "readwrite");
+            tx.objectStore("s").delete("a");
+            tx.oncomplete = tx.onerror = finish;
+            return;
+          }
+        } catch {}
+        finish();
+      };
+      req.onerror = finish;
+    } catch {
+      finish();
+    }
   });
 }
 window.addEventListener("waved-wisp-change", () => {
