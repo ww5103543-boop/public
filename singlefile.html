@@ -835,7 +835,8 @@ body {
   text-decoration: underline;
 }
 
-#ext-page-panel {
+#ext-page-panel,
+#settings-page-panel {
   position: absolute;
   inset: 0;
   z-index: 6;
@@ -843,6 +844,111 @@ body {
   color: #e8eaed;
   overflow-y: auto;
   padding: 28px 20px 64px;
+}
+
+.setp-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #1a1d28;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  width: fit-content;
+  flex-wrap: wrap;
+}
+
+.setp-tab {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  color: #9aa0a6;
+  font: 500 13px inherit;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.setp-tab:hover {
+  color: #e8eaed;
+}
+
+.setp-tab.on {
+  background: #232736;
+  color: #f8fafc;
+}
+
+.setp-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.setp-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #1a1d28;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.setp-card.col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.setp-k {
+  font-size: 13px;
+  color: #9aa0a6;
+}
+
+.setp-v {
+  font: 500 13px ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #f8fafc;
+  text-align: right;
+  word-break: break-all;
+}
+
+.setp-in-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.setp-in {
+  flex: 1;
+  min-width: 180px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(12, 14, 20, 0.6);
+  color: #e8eaed;
+  font: 13.5px inherit;
+  outline: none;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.setp-in:focus {
+  border-color: #8ab4f8;
+  box-shadow: 0 0 0 1px #8ab4f8;
+}
+
+.setp-in::placeholder {
+  color: rgba(154, 160, 166, 0.65);
+}
+
+.setp-wisp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 280px;
+  overflow-y: auto;
 }
 
 .extp-shell {
@@ -2452,6 +2558,7 @@ function getCleanCloakHtml() {
   setHidden("error", true);
   setHidden("newtab-panel", true);
   setHidden("ext-page-panel", true);
+  setHidden("settings-page-panel", true);
   setHidden("settings-modal", true);
   setHidden("extensions-modal", true);
   setHidden("session-modal", true);
@@ -2975,6 +3082,144 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
               <div id="extp-featured-grid" class="extp-grid"></div>
             </div>
           </div>
+          <div id="settings-page-panel" hidden>
+            <div class="extp-shell">
+              <div class="extp-head">
+                <div class="extp-title-row">
+                  <div class="extp-title">Settings</div>
+                </div>
+                <div id="setp-tabs" class="setp-tabs">
+                  <button type="button" class="setp-tab on" data-stab="cloaking">Cloaking</button>
+                  <button type="button" class="setp-tab" data-stab="proxy">Proxy</button>
+                  <button type="button" class="setp-tab" data-stab="data">Data</button>
+                  <button type="button" class="setp-tab" data-stab="version">Version</button>
+                </div>
+              </div>
+
+              <div id="setp-pane-cloaking" class="setp-section">
+                <div class="setp-card col">
+                  <div class="settings-row-text">
+                    <span class="settings-row-title">Tab Cloak Preset</span>
+                    <span class="settings-row-sub">Disguise tab title &amp; icon (works in about:blank)</span>
+                  </div>
+                  <div id="setp-cloak-seg" class="settings-seg">
+                    <button type="button" class="settings-seg-btn" data-cloak="off">Off</button>
+                    <button type="button" class="settings-seg-btn" data-cloak="docs">Docs</button>
+                    <button type="button" class="settings-seg-btn" data-cloak="classroom">Classroom</button>
+                    <button type="button" class="settings-seg-btn" data-cloak="canvas">Canvas</button>
+                    <button type="button" class="settings-seg-btn" data-cloak="drive">Drive</button>
+                    <button type="button" class="settings-seg-btn" data-cloak="clever">Clever</button>
+                  </div>
+                </div>
+                <div class="setp-card col">
+                  <div class="settings-row-text">
+                    <span class="settings-row-title">Custom Tab Title</span>
+                    <span class="settings-row-sub">Overrides the preset title when set</span>
+                  </div>
+                  <input type="text" id="setp-cloak-title" class="setp-in" placeholder="Custom tab title (optional)" autocomplete="off" spellcheck="false" />
+                </div>
+                <div class="setp-card col">
+                  <div class="settings-row-text">
+                    <span class="settings-row-title">Custom Favicon</span>
+                    <span class="settings-row-sub">Paste an image URL, type a domain, or upload an image</span>
+                  </div>
+                  <div class="setp-in-row">
+                    <input type="text" id="setp-cloak-icon" class="setp-in" placeholder="URL or domain (e.g. khanacademy.org)" autocomplete="off" spellcheck="false" />
+                    <button type="button" id="setp-cloak-upload" class="extp-btn">Upload</button>
+                    <button type="button" id="setp-cloak-clear" class="extp-btn">Clear</button>
+                  </div>
+                </div>
+                <div class="setp-card">
+                  <div class="settings-row-text">
+                    <span class="settings-row-title">about:blank Cloak Window</span>
+                    <span class="settings-row-sub">Launch Waved inside a clean about:blank tab</span>
+                  </div>
+                  <button type="button" id="setp-open-blank" class="extp-btn pri">Open in about:blank</button>
+                </div>
+              </div>
+
+              <div id="setp-pane-proxy" class="setp-section" hidden>
+                <div class="setp-card col">
+                  <div class="settings-row-text">
+                    <span class="settings-row-title">Search Engine</span>
+                    <span class="settings-row-sub">Default search engine for the omnibox and address bar</span>
+                  </div>
+                  <div id="setp-engine-seg" class="settings-seg">
+                    <button type="button" class="settings-seg-btn" data-engine="duckduckgo">DuckDuckGo</button>
+                    <button type="button" class="settings-seg-btn" data-engine="google">Google</button>
+                    <button type="button" class="settings-seg-btn" data-engine="brave">Brave</button>
+                  </div>
+                </div>
+                <div class="setp-card">
+                  <div class="settings-row-text">
+                    <span class="settings-row-title">Ad Blocker</span>
+                    <span class="settings-row-sub">Block ad networks and trackers inside proxied pages</span>
+                  </div>
+                  <button type="button" id="setp-adblock-sw" class="settings-switch" role="switch" aria-checked="true"></button>
+                </div>
+                <div class="setp-card">
+                  <div class="settings-row-text">
+                    <span class="settings-row-title">Toolbar Wisp Status Pill</span>
+                    <span class="settings-row-sub">Show the live Wisp latency indicator in the toolbar</span>
+                  </div>
+                  <button type="button" id="setp-wisppill-sw" class="settings-switch" role="switch" aria-checked="false"></button>
+                </div>
+                <div class="setp-card col">
+                  <div class="extp-head">
+                    <div class="settings-row-text">
+                      <span class="settings-row-title">Wisp Server</span>
+                      <span id="setp-wisp-cur" class="settings-row-sub">Auto-selecting fastest online server</span>
+                    </div>
+                    <button type="button" id="setp-wisp-reping" class="extp-btn">Re-ping All</button>
+                  </div>
+                  <div id="setp-wisp-list" class="setp-wisp-list"></div>
+                  <div class="setp-in-row">
+                    <input type="text" id="setp-wisp-custom" class="setp-in" placeholder="wss://custom-wisp-server/" autocomplete="off" spellcheck="false" />
+                    <button type="button" id="setp-wisp-use" class="extp-btn pri">Use Server</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="setp-pane-data" class="setp-section" hidden>
+                <div class="setp-card col">
+                  <div class="settings-row-text">
+                    <span class="settings-row-title">Cookies &amp; Proxy Session</span>
+                    <span id="setp-cookie-stats" class="settings-row-sub">0 cookies across 0 sites</span>
+                  </div>
+                  <div class="setp-in-row">
+                    <button type="button" id="setp-sess-export" class="extp-btn">Export Session</button>
+                    <button type="button" id="setp-sess-import" class="extp-btn">Import Session</button>
+                    <button type="button" id="setp-sess-clear" class="extp-btn" style="color:#f28b82;border-color:rgba(242,139,130,.35);">Clear Cookies</button>
+                  </div>
+                  <div id="setp-data-msg" class="extp-status" style="margin-top:0;"></div>
+                </div>
+                <div class="setp-card">
+                  <div class="settings-row-text">
+                    <span class="settings-row-title">Omnibox Search History</span>
+                    <span id="setp-hist-stats" class="settings-row-sub">0 saved entries</span>
+                  </div>
+                  <button type="button" id="setp-hist-clear" class="extp-btn">Clear History</button>
+                </div>
+                <div class="setp-card">
+                  <div class="settings-row-text">
+                    <span class="settings-row-title">Access Key &amp; App Cache</span>
+                    <span class="settings-row-sub">Sign out of your current access key and clear cached bundle</span>
+                  </div>
+                  <button type="button" id="setp-signout" class="extp-btn" style="color:#f28b82;border-color:rgba(242,139,130,.35);">Sign Out</button>
+                </div>
+              </div>
+
+              <div id="setp-pane-version" class="setp-section" hidden>
+                <div class="setp-card"><span class="setp-k">Waved Version</span><span class="setp-v">2.4.0</span></div>
+                <div class="setp-card"><span class="setp-k">Proxy Engine</span><span class="setp-v">Scramjet + Epoxy Wisp</span></div>
+                <div class="setp-card"><span class="setp-k">Extensions Runtime</span><span class="setp-v">CRX3 / WebExtensions Shim (Experimental)</span></div>
+                <div class="setp-card"><span class="setp-k">Active Wisp</span><span id="setp-ver-wisp" class="setp-v">—</span></div>
+                <div class="setp-card"><span class="setp-k">Installed Extensions</span><span id="setp-ver-exts" class="setp-v">0</span></div>
+                <div class="setp-card"><span class="setp-k">New Tab Shortcuts</span><span id="setp-ver-sc" class="setp-v">0</span></div>
+                <div class="setp-card"><span class="setp-k">Backend API</span><span class="setp-v">token.idont.study</span></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -3491,6 +3736,11 @@ async function navigate(input, autoFullscreen = false, updateHistory = true) {
       if (slug === "extensions") {
         resetProgress();
         if (typeof openExtensionsTab === "function") openExtensionsTab();
+        return;
+      }
+      if (slug === "settings") {
+        resetProgress();
+        if (typeof openSettingsTab === "function") openSettingsTab();
         return;
       }
       startProgress();
@@ -4540,6 +4790,7 @@ function showOnlyTabFrame(targetFrame) {
 
 function showNewTabPanel() {
   hideExtPagePanel();
+  hideSettingsPagePanel();
   for (const t of browserTabs) {
     if (t.frameEl) t.frameEl.hidden = true;
   }
@@ -4610,15 +4861,33 @@ function hideExtPagePanel() {
   if (el) el.hidden = true;
 }
 
+function hideSettingsPagePanel() {
+  const el = $("settings-page-panel");
+  if (el) el.hidden = true;
+}
+
 function showExtPagePanel() {
   for (const t of browserTabs) {
     if (t.frameEl) t.frameEl.hidden = true;
   }
   if (frameElement) frameElement.hidden = true;
   hideNewTabPanel();
+  hideSettingsPagePanel();
   const el = $("ext-page-panel");
   if (el) el.hidden = false;
   if (typeof renderExtensionsPage === "function") renderExtensionsPage();
+}
+
+function showSettingsPagePanel() {
+  for (const t of browserTabs) {
+    if (t.frameEl) t.frameEl.hidden = true;
+  }
+  if (frameElement) frameElement.hidden = true;
+  hideNewTabPanel();
+  hideExtPagePanel();
+  const el = $("settings-page-panel");
+  if (el) el.hidden = false;
+  if (typeof renderSettingsPage === "function") renderSettingsPage();
 }
 
 if (newtabFormEl && newtabAddressEl) {
@@ -4728,6 +4997,12 @@ function renderTabs() {
       ico.style.placeItems = "center";
       ico.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.8"></rect><rect x="3" y="14" width="7" height="7" rx="1.8"></rect><rect x="14" y="14" width="7" height="7" rx="1.8"></rect><path d="M17.5 3v7M14 6.5h7"></path></svg>';
       row.appendChild(ico);
+    } else if (t.isSettingsPage) {
+      const ico = document.createElement("span");
+      ico.style.display = "grid";
+      ico.style.placeItems = "center";
+      ico.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="7" y2="7"></line><line x1="12" y1="7" x2="20" y2="7"></line><circle cx="9.5" cy="7" r="2.5"></circle><line x1="4" y1="17" x2="12" y2="17"></line><line x1="17" y1="17" x2="20" y2="17"></line><circle cx="14.5" cy="17" r="2.5"></circle></svg>';
+      row.appendChild(ico);
     } else if (favCandidates.length) {
       row.appendChild(makeFaviconImg(favCandidates, "tab-icon", (el) => {
         el.replaceWith(makeTabFallbackIcon());
@@ -4761,6 +5036,7 @@ function renderTabs() {
 function syncActiveTab(url) {
   hideNewTabPanel();
   hideExtPagePanel();
+  hideSettingsPagePanel();
   let tab = browserTabs.find((t) => t.id === activeTabId);
   if (!tab) {
     const useBaseFrame = !browserTabs.some((t) => t.frameEl === frameElement);
@@ -4768,8 +5044,9 @@ function syncActiveTab(url) {
     browserTabs.push(tab);
     activeTabId = tab.id;
   } else {
-    if (tab.isExtPage) {
+    if (tab.isExtPage || tab.isSettingsPage) {
       tab.isExtPage = false;
+      tab.isSettingsPage = false;
       if (!tab.frameEl) {
         const useBaseFrame = !browserTabs.some((t) => t.frameEl === frameElement);
         tab.frameEl = useBaseFrame ? frameElement : createTabFrame();
@@ -4803,7 +5080,14 @@ function switchTab(id) {
     addressInput.value = "waved://extensions";
     return;
   }
+  if (tab.isSettingsPage) {
+    showSettingsPagePanel();
+    renderTabs();
+    addressInput.value = "waved://settings";
+    return;
+  }
   hideExtPagePanel();
+  hideSettingsPagePanel();
   showOnlyTabFrame(tab.frameEl);
   renderTabs();
   if (tab.isGame) {
@@ -4845,7 +5129,14 @@ function closeTab(id) {
         addressInput.value = "waved://extensions";
         return;
       }
+      if (next.isSettingsPage) {
+        showSettingsPagePanel();
+        renderTabs();
+        addressInput.value = "waved://settings";
+        return;
+      }
       hideExtPagePanel();
+      hideSettingsPagePanel();
       showOnlyTabFrame(next.frameEl);
       renderTabs();
       if (next.isGame) {
@@ -6102,7 +6393,289 @@ window.addEventListener("waved-wisp-change", () => {
   if (wispPopoverEl && !wispPopoverEl.hidden) renderWispList();
 });
 
-if (btnToolbarSettings) btnToolbarSettings.addEventListener("click", openSettingsModal);
+let activeSettingsTab = "cloaking";
+
+function setSettingsSubTab(name) {
+  activeSettingsTab = name || "cloaking";
+  const tabsEl = $("setp-tabs");
+  if (tabsEl) {
+    tabsEl.querySelectorAll(".setp-tab").forEach((b) => {
+      b.classList.toggle("on", b.dataset.stab === activeSettingsTab);
+    });
+  }
+  ["cloaking", "proxy", "data", "version"].forEach((k) => {
+    const p = $("setp-pane-" + k);
+    if (p) p.hidden = k !== activeSettingsTab;
+  });
+  renderSettingsPage();
+}
+
+function renderSettingsWispList() {
+  const listEl = $("setp-wisp-list");
+  const curEl = $("setp-wisp-cur");
+  if (!listEl) return;
+  const st = window.__wavedStandalone?.getWispStats?.();
+  if (!st) {
+    listEl.innerHTML = '<div class="settings-row-sub">Loading Wisp servers...</div>';
+    return;
+  }
+  if (curEl) curEl.textContent = "Active: " + formatWispHost(st.active || "") + (st.probing ? " (pinging...)" : "");
+  listEl.innerHTML = "";
+  for (const srv of (st.servers || [])) {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "wisp-item" + (srv.active ? " active" : "");
+    const left = document.createElement("span");
+    left.className = "wisp-item-host";
+    left.textContent = formatWispHost(srv.url);
+    const right = document.createElement("span");
+    right.className = "wisp-item-ms " + (srv.status === "ok" ? "ok" : srv.status === "down" ? "down" : "");
+    right.textContent = srv.status === "ok" ? (srv.ms + " ms") : srv.status === "down" ? "offline" : "...";
+    row.append(left, right);
+    row.addEventListener("click", () => {
+      window.__wavedStandalone?.setWispUrl?.(srv.url);
+      refreshWispPill();
+      renderSettingsWispList();
+      renderSettingsPage();
+    });
+    listEl.appendChild(row);
+  }
+}
+
+function renderSettingsPage() {
+  const cSeg = $("setp-cloak-seg");
+  if (cSeg) {
+    cSeg.querySelectorAll(".settings-seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.cloak === tabCloakPreset);
+    });
+  }
+  const cTitle = $("setp-cloak-title");
+  if (cTitle && document.activeElement !== cTitle) cTitle.value = tabCloakCustomTitle || "";
+  const cIcon = $("setp-cloak-icon");
+  if (cIcon && document.activeElement !== cIcon) cIcon.value = tabCloakCustomIcon || "";
+
+  const eSeg = $("setp-engine-seg");
+  if (eSeg) {
+    eSeg.querySelectorAll(".settings-seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.engine === searchEngineChoice);
+    });
+  }
+  const abSw = $("setp-adblock-sw");
+  if (abSw) abSw.setAttribute("aria-checked", adblockEnabled ? "true" : "false");
+  const wpSw = $("setp-wisppill-sw");
+  if (wpSw) wpSw.setAttribute("aria-checked", wispPopupEnabled ? "true" : "false");
+  if (activeSettingsTab === "proxy") renderSettingsWispList();
+
+  const ckStats = $("setp-cookie-stats");
+  if (ckStats) {
+    const st = window.__wavedStandalone?.getSessionStats?.() || { cookies: 0, domains: 0 };
+    ckStats.textContent = (st.cookies || 0) + " cookie" + (st.cookies === 1 ? "" : "s") + " across " + (st.domains || 0) + " site" + (st.domains === 1 ? "" : "s");
+  }
+  const hStats = $("setp-hist-stats");
+  if (hStats) {
+    const n = Array.isArray(acHistory) ? acHistory.length : 0;
+    hStats.textContent = n + " saved search" + (n === 1 ? "" : "es");
+  }
+
+  const vWisp = $("setp-ver-wisp");
+  if (vWisp) {
+    const st = window.__wavedStandalone?.getWispStats?.();
+    vWisp.textContent = st && st.active ? formatWispHost(st.active) : "Auto";
+  }
+  const vExts = $("setp-ver-exts");
+  if (vExts) {
+    const total = (Array.isArray(crxExtensions) ? crxExtensions.length : 0) + getAllExtensions().length;
+    vExts.textContent = total + " (" + (Array.isArray(crxExtensions) ? crxExtensions.length : 0) + " Chrome Web Store)";
+  }
+  const vSc = $("setp-ver-sc");
+  if (vSc) vSc.textContent = String(Array.isArray(wavedShortcuts) ? wavedShortcuts.length : 0);
+}
+
+function openSettingsTab(subTab) {
+  showBrowser();
+  if (subTab) activeSettingsTab = subTab;
+  const existing = browserTabs.find((t) => t.isSettingsPage);
+  if (existing) {
+    switchTab(existing.id);
+    setSettingsSubTab(activeSettingsTab);
+    return;
+  }
+  const tab = { id: tabSeq++, url: "waved://settings", title: "Settings", frameEl: null, loaded: true, isSettingsPage: true };
+  browserTabs.push(tab);
+  activeTabId = tab.id;
+  showSettingsPagePanel();
+  setSettingsSubTab(activeSettingsTab);
+  renderTabs();
+  addressInput.value = "waved://settings";
+}
+
+const setpTabsEl = $("setp-tabs");
+if (setpTabsEl) {
+  setpTabsEl.addEventListener("click", (e) => {
+    const b = e.target.closest(".setp-tab");
+    if (b && b.dataset.stab) setSettingsSubTab(b.dataset.stab);
+  });
+}
+const setpCloakSeg = $("setp-cloak-seg");
+if (setpCloakSeg) {
+  setpCloakSeg.querySelectorAll(".settings-seg-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      applyTabCloakSetting(b.dataset.cloak, tabCloakCustomTitle, tabCloakCustomIcon);
+      renderSettingsPage();
+    });
+  });
+}
+const setpCloakTitle = $("setp-cloak-title");
+if (setpCloakTitle) {
+  setpCloakTitle.addEventListener("input", () => {
+    applyTabCloakSetting(tabCloakPreset, setpCloakTitle.value, tabCloakCustomIcon);
+  });
+}
+const setpCloakIcon = $("setp-cloak-icon");
+if (setpCloakIcon) {
+  setpCloakIcon.addEventListener("input", () => {
+    applyTabCloakSetting(tabCloakPreset, tabCloakCustomTitle, setpCloakIcon.value);
+  });
+}
+const setpCloakUpload = $("setp-cloak-upload");
+if (setpCloakUpload && cloakIconFileInput) {
+  setpCloakUpload.addEventListener("click", () => cloakIconFileInput.click());
+}
+const setpCloakClear = $("setp-cloak-clear");
+if (setpCloakClear) {
+  setpCloakClear.addEventListener("click", () => {
+    applyTabCloakSetting(tabCloakPreset, tabCloakCustomTitle, "");
+    renderSettingsPage();
+  });
+}
+const setpOpenBlank = $("setp-open-blank");
+if (setpOpenBlank) {
+  setpOpenBlank.addEventListener("click", () => {
+    if (typeof window.__wavedOpenInAboutBlank === "function") window.__wavedOpenInAboutBlank("");
+  });
+}
+const setpEngineSeg = $("setp-engine-seg");
+if (setpEngineSeg) {
+  setpEngineSeg.querySelectorAll(".settings-seg-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      applySearchEngineSetting(b.dataset.engine);
+      renderSettingsPage();
+    });
+  });
+}
+const setpAdblockSw = $("setp-adblock-sw");
+if (setpAdblockSw) {
+  setpAdblockSw.addEventListener("click", () => {
+    applyAdblockSetting(!adblockEnabled);
+    renderSettingsPage();
+  });
+}
+const setpWispPillSw = $("setp-wisppill-sw");
+if (setpWispPillSw) {
+  setpWispPillSw.addEventListener("click", () => {
+    applyWispPopupSetting(!wispPopupEnabled);
+    renderSettingsPage();
+  });
+}
+const setpWispReping = $("setp-wisp-reping");
+if (setpWispReping) {
+  setpWispReping.addEventListener("click", async () => {
+    setpWispReping.disabled = true;
+    setpWispReping.textContent = "Pinging...";
+    try {
+      await window.__wavedStandalone?.probeAllWisp?.();
+      refreshWispPill();
+      renderSettingsWispList();
+    } finally {
+      setpWispReping.disabled = false;
+      setpWispReping.textContent = "Re-ping All";
+    }
+  });
+}
+const setpWispUse = $("setp-wisp-use");
+const setpWispCustom = $("setp-wisp-custom");
+if (setpWispUse && setpWispCustom) {
+  setpWispUse.addEventListener("click", () => {
+    const val = setpWispCustom.value.trim();
+    if (!val) return;
+    if (window.__wavedStandalone?.setWispUrl?.(val)) {
+      setpWispCustom.value = "";
+      refreshWispPill();
+      renderSettingsWispList();
+      renderSettingsPage();
+    }
+  });
+}
+const setpDataMsg = $("setp-data-msg");
+const setDataMsg = (t, ok = true) => {
+  if (!setpDataMsg) return;
+  setpDataMsg.className = "extp-status " + (ok ? "ok" : "bad");
+  setpDataMsg.textContent = t;
+};
+const setpSessExport = $("setp-sess-export");
+if (setpSessExport) {
+  setpSessExport.addEventListener("click", () => {
+    const data = window.__wavedStandalone?.exportSession?.();
+    if (!data) return setDataMsg("No session data to export.", false);
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "waved-session.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    setDataMsg("Session exported.");
+  });
+}
+const setpSessImport = $("setp-sess-import");
+if (setpSessImport) {
+  setpSessImport.addEventListener("click", () => {
+    const inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = "application/json,.json";
+    inp.onchange = async () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      try {
+        const parsed = JSON.parse(await f.text());
+        const res = window.__wavedStandalone?.importSession?.(parsed) || { cookies: 0, sites: 0 };
+        renderSettingsPage();
+        setDataMsg("Imported " + (res.cookies || 0) + " cookies.");
+      } catch {
+        setDataMsg("Invalid session JSON file.", false);
+      }
+    };
+    inp.click();
+  });
+}
+const setpSessClear = $("setp-sess-clear");
+if (setpSessClear) {
+  setpSessClear.addEventListener("click", () => {
+    window.__wavedStandalone?.clearSession?.();
+    renderSettingsPage();
+    setDataMsg("Cookies & proxy session cleared.");
+  });
+}
+const setpHistClear = $("setp-hist-clear");
+if (setpHistClear) {
+  setpHistClear.addEventListener("click", () => {
+    if (typeof saveAcHistory === "function") saveAcHistory([]);
+    renderSettingsPage();
+    setDataMsg("Search history cleared.");
+  });
+}
+const setpSignout = $("setp-signout");
+if (setpSignout) {
+  setpSignout.addEventListener("click", () => {
+    try { localStorage.removeItem("waved_access_key_v1"); } catch {}
+    try { indexedDB.deleteDatabase("waved_c"); } catch {}
+    location.reload();
+  });
+}
+window.addEventListener("waved-wisp-change", () => {
+  if ($("settings-page-panel") && !$("settings-page-panel").hidden) renderSettingsPage();
+});
+
+if (btnToolbarSettings) btnToolbarSettings.addEventListener("click", () => openSettingsTab());
 if (btnSettingsClose) btnSettingsClose.addEventListener("click", closeSettingsModal);
 if (settingsModalEl) {
   settingsModalEl.addEventListener("click", (e) => {
@@ -6160,6 +6733,7 @@ if (btnCloakIconUpload && cloakIconFileInput) {
       ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 64, 64);
       URL.revokeObjectURL(objUrl);
       applyTabCloakSetting(tabCloakPreset, tabCloakCustomTitle, c.toDataURL("image/png"));
+      if (typeof renderSettingsPage === "function") renderSettingsPage();
     };
     img.onerror = () => URL.revokeObjectURL(objUrl);
     img.src = objUrl;
@@ -6390,6 +6964,9 @@ function buildAutocompleteItems(query) {
     }
     if (!slugQuery || "extensions".startsWith(slugQuery)) {
       out.push({ type: "url", title: "Extensions", label: "Extensions", url: "waved://extensions", icon: "", hint: "waved://extensions" });
+    }
+    if (!slugQuery || "settings".startsWith(slugQuery)) {
+      out.push({ type: "url", title: "Settings", label: "Settings", url: "waved://settings", icon: "", hint: "waved://settings" });
     }
     const idx = getAutocompleteGameIndex();
     const prefix = [], sub = [];
