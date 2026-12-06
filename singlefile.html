@@ -74,11 +74,16 @@
 <style>
 :root {
   color-scheme: dark;
-  --w-bg: #101219;
-  --w-surf: #181c27;
-  --w-soft: #222737;
+  --w-bg: #12141a;
+  --w-surf: #191c24;
+  --w-soft: #232733;
+  --w-hover: #2a2f3d;
+  --w-bd: rgba(255, 255, 255, 0.09);
+  --w-bd-hi: rgba(255, 255, 255, 0.22);
+  --w-tx: #e8eaed;
+  --w-mut: #9aa0a6;
   --w-acc: #8ab4f8;
-  --w-bd: rgba(255, 255, 255, 0.11);
+  --w-dan: #f28b82;
   --bg-primary: #0a0c10;
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-focus: #8ab4f8;
@@ -338,13 +343,8 @@ body {
   z-index: 20;
   display: flex;
   flex-direction: column;
-  background-color: var(--w-bg);
-  background-image:
-    radial-gradient(ellipse 70% 45% at 50% 0%, color-mix(in srgb, var(--w-acc) 12%, transparent), transparent 72%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
-  background-size: 100% 100%, 22px 22px, 22px 22px;
-  color: #e8eaed;
+  background: var(--w-bg);
+  color: var(--w-tx);
 }
 
 .games-topbar {
@@ -848,15 +848,10 @@ body {
   position: absolute;
   inset: 0;
   z-index: 6;
-  background-color: var(--w-bg);
-  background-image:
-    radial-gradient(ellipse 70% 45% at 50% 0%, color-mix(in srgb, var(--w-acc) 12%, transparent), transparent 72%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
-  background-size: 100% 100%, 22px 22px, 22px 22px;
-  color: #e8eaed;
+  background: var(--w-bg);
+  color: var(--w-tx);
   overflow-y: auto;
-  padding: 32px 22px 72px;
+  padding: 28px 22px 68px;
 }
 
 .setp-themes {
@@ -870,40 +865,39 @@ body {
   align-items: center;
   gap: 8px;
   padding: 9px 11px;
-  border-radius: 12px;
+  border-radius: 11px;
   border: 1px solid var(--w-bd);
-  background: rgba(10, 12, 18, 0.45);
-  color: #e8eaed;
+  background: var(--w-bg);
+  color: var(--w-mut);
   font: 500 12.5px inherit;
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
 }
 
 .setp-theme-btn:hover {
   background: var(--w-soft);
-  border-color: rgba(255, 255, 255, 0.22);
-  transform: translateY(-1px);
+  color: var(--w-tx);
 }
 
 .setp-theme-btn.on {
-  border-color: var(--w-acc);
-  box-shadow: 0 0 0 1px var(--w-acc);
-  background: color-mix(in srgb, var(--w-acc) 14%, var(--w-surf));
+  background: var(--w-soft);
+  border-color: var(--w-bd-hi);
+  color: var(--w-tx);
 }
 
 .setp-swatch {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   flex: none;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.24);
 }
 
 .setp-tabs {
   display: flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 12px;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 11px;
   background: var(--w-surf);
   border: 1px solid var(--w-bd);
   width: fit-content;
@@ -911,30 +905,30 @@ body {
 }
 
 .setp-tab {
-  height: 32px;
-  padding: 0 14px;
-  border-radius: 9px;
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 8px;
   border: 0;
   background: transparent;
-  color: #9aa0a6;
+  color: var(--w-mut);
   font: 500 13px inherit;
   cursor: pointer;
   transition: background-color 0.14s ease, color 0.14s ease;
 }
 
 .setp-tab:hover {
-  color: #e8eaed;
+  color: var(--w-tx);
 }
 
 .setp-tab.on {
-  background: color-mix(in srgb, var(--w-acc) 20%, var(--w-soft));
-  color: #f8fafc;
+  background: var(--w-soft);
+  color: var(--w-tx);
 }
 
 .setp-section {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 10px;
 }
 
 .setp-card {
@@ -942,17 +936,10 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 15px 17px;
-  border-radius: 15px;
-  background: color-mix(in srgb, var(--w-surf) 88%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--w-surf);
   border: 1px solid var(--w-bd);
-  transition: border-color 0.16s ease;
-}
-
-.setp-card:hover {
-  border-color: color-mix(in srgb, var(--w-acc) 35%, rgba(255, 255, 255, 0.14));
 }
 
 .setp-card.col {
@@ -1068,32 +1055,32 @@ body {
   padding: 0 13px;
   border-radius: 10px;
   border: 1px solid var(--w-bd);
-  background: var(--w-surf);
-  color: #e8eaed;
+  background: var(--w-soft);
+  color: var(--w-tx);
   font: 500 13px inherit;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 .extp-btn:hover {
-  background: var(--w-soft);
-  border-color: rgba(255, 255, 255, 0.22);
+  background: var(--w-hover);
+  border-color: var(--w-bd-hi);
 }
 
 .extp-btn.pri {
-  background: var(--w-acc);
-  border-color: var(--w-acc);
-  color: #0e1017;
+  background: var(--w-tx);
+  border-color: var(--w-tx);
+  color: var(--w-bg);
   font-weight: 600;
 }
 
 .extp-btn.pri:hover {
-  filter: brightness(1.08);
+  opacity: 0.9;
 }
 
 .extp-btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: default;
 }
 
@@ -1101,19 +1088,16 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 48px;
-  padding: 0 8px 0 16px;
-  border-radius: 15px;
-  background: color-mix(in srgb, var(--w-surf) 90%, transparent);
-  backdrop-filter: blur(14px);
+  height: 46px;
+  padding: 0 8px 0 15px;
+  border-radius: 14px;
+  background: var(--w-surf);
   border: 1px solid var(--w-bd);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.26);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.14s ease;
 }
 
 .extp-install:focus-within {
-  border-color: var(--w-acc);
-  box-shadow: 0 0 0 1px var(--w-acc), 0 8px 24px rgba(0, 0, 0, 0.35);
+  border-color: var(--w-bd-hi);
 }
 
 .extp-install input {
@@ -1164,19 +1148,15 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 15px;
-  border-radius: 15px;
-  background: color-mix(in srgb, var(--w-surf) 88%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--w-surf);
   border: 1px solid var(--w-bd);
-  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+  transition: border-color 0.14s ease;
 }
 
 .extp-card:hover {
-  border-color: color-mix(in srgb, var(--w-acc) 45%, rgba(255, 255, 255, 0.16));
-  background: color-mix(in srgb, var(--w-soft) 86%, transparent);
-  transform: translateY(-1px);
+  border-color: var(--w-bd-hi);
 }
 
 .extp-card-top {
@@ -1561,9 +1541,9 @@ body {
 }
 
 .settings-seg-btn.active {
-  color: #e8eaed;
-  background: rgba(138, 180, 248, 0.22);
-  border-color: #8ab4f8;
+  color: var(--w-tx);
+  background: var(--w-soft);
+  border-color: var(--w-bd-hi);
 }
 
 .settings-action-btn {
@@ -3170,7 +3150,6 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
               <div class="extp-head">
                 <div class="extp-title-row">
                   <div class="extp-title">Extensions</div>
-                  <span class="extp-badge">Experimental</span>
                 </div>
                 <div class="extp-head-btns">
                   <button type="button" id="extp-upload-btn" class="extp-btn">Upload .crx / .zip</button>
@@ -3178,7 +3157,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                   <button type="button" id="extp-json-btn" class="extp-btn">Custom JSON</button>
                 </div>
               </div>
-              <div class="extp-note">Waved supports a subset of the Chrome Extension APIs, so not everything will run perfectly.</div>
+              <div class="extp-note">Experimental — Waved supports a subset of the Chrome Extension APIs, so not everything will run perfectly.</div>
               <form id="extp-install-form" class="extp-install" autocomplete="off">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:#9aa0a6;flex:none;" aria-hidden="true">
                   <circle cx="11" cy="11" r="7"></circle>
@@ -6122,10 +6101,7 @@ function renderExtensionsPage() {
     const ver = document.createElement("span");
     ver.className = "extp-ver";
     ver.textContent = "v" + (ext.version || "1.0");
-    const stPill = document.createElement("span");
-    stPill.className = "extp-pill" + (isOn ? " on" : "");
-    stPill.textContent = isOn ? "Active" : "Inactive";
-    nrow.append(nm, ver, stPill);
+    nrow.append(nm, ver);
     const desc = document.createElement("div");
     desc.className = "extp-desc";
     desc.textContent = ext.description || "Chrome Web Store extension";
@@ -6197,10 +6173,7 @@ function renderExtensionsPage() {
     const nm = document.createElement("span");
     nm.className = "extp-name";
     nm.textContent = ext.name || ext.id;
-    const stPill = document.createElement("span");
-    stPill.className = "extp-pill" + (isOn ? " on" : "");
-    stPill.textContent = isOn ? "Active" : "Inactive";
-    nrow.append(nm, stPill);
+    nrow.append(nm);
     const desc = document.createElement("div");
     desc.className = "extp-desc";
     desc.textContent = ext.description || "Custom JSON extension";
