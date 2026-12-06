@@ -78,6 +78,9 @@
     <link rel="preload" as="image" href="https://minecraft.wiki/images/Nether_Star.gif" referrerpolicy="no-referrer" />
     <link rel="preload" as="image" href="https://minecraft.wiki/images/Paper_JE2_BE2.png" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/rylone" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" />
 <style>
 #waved-icon-gate {
   position: fixed;
@@ -94,15 +97,25 @@
   pointer-events: none;
 }
 .waved-gate-spin {
-  width: 24px;
-  height: 24px;
-  border: 2px solid rgba(255, 255, 255, 0.14);
-  border-top-color: var(--w-acc, #6382ff);
-  border-radius: 50%;
-  animation: waved-gate-rot 0.7s linear infinite;
+  display: flex;
+  gap: 6px;
 }
-@keyframes waved-gate-rot {
-  to { transform: rotate(360deg); }
+.waved-gate-spin span {
+  width: 7px;
+  height: 7px;
+  background: var(--w-acc, #8ab4f8);
+  border-radius: 1px;
+  animation: waved-gate-pulse 0.72s ease-in-out infinite;
+}
+.waved-gate-spin span:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.waved-gate-spin span:nth-child(3) {
+  animation-delay: 0.24s;
+}
+@keyframes waved-gate-pulse {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1); }
 }
 :root {
   color-scheme: dark;
@@ -122,8 +135,9 @@
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
-  --radius-sm: 8px;
-  --radius-md: 12px;
+  --font-pixel: "Silkscreen", "WavedPixel", ui-monospace, monospace;
+  --radius-sm: 4px;
+  --radius-md: 6px;
   --radius-pill: 9999px;
   --transition-speed: 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -3861,6 +3875,107 @@ body {
   color: var(--w-mut);
   font-size: 13px;
 }
+
+.newtab-clock {
+  font-family: var(--font-pixel);
+  font-size: clamp(54px, 7.6vw, 72px);
+  letter-spacing: -0.02em;
+  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.42), 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+.newtab-clock .period {
+  font-family: var(--font-pixel);
+  font-size: 0.32em;
+  letter-spacing: 0.04em;
+}
+
+.games-title,
+.game-player-title,
+#wisp-pill-text,
+.apps-sec {
+  font-family: var(--font-pixel);
+}
+
+.games-title {
+  font-size: 18px;
+  letter-spacing: 0.01em;
+}
+
+.apps-sec {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+#wisp-pill-text {
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+}
+
+.tab-item {
+  border-radius: 5px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.tab-item::before {
+  border-radius: 1px;
+}
+
+.tab-item.active {
+  box-shadow: 0 0 0 2px var(--w-acc), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.tab-icon {
+  border-radius: 4px;
+}
+
+.toolbar-input-wrapper {
+  border-radius: 5px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.game-card,
+.setp-card,
+#apps-modal,
+#music-popover,
+#ext-popover,
+#wisp-popover,
+#home-music-pill {
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+#apps-modal,
+#music-popover,
+#ext-popover,
+#wisp-popover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 16px 40px rgba(0, 0, 0, 0.52);
+}
+
+#setp-pane-version .setp-card:first-child {
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+}
+
+#setp-pane-version .setp-card:last-child {
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+.setp-tabs,
+.setp-cloak-card,
+.mp-add-menu,
+.app-item,
+.app-ico,
+.games-status,
+#btn-wisp-pill {
+  border-radius: 5px;
+}
+
+.games-pill,
+.setp-tab-btn,
+.setp-tab-slider {
+  border-radius: 4px;
+}
 </style>
     <meta name="robots" content="noindex" />
 <script>
@@ -4301,7 +4416,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
 </script>
   </head>
   <body>
-    <div id="waved-icon-gate" aria-hidden="true"><div class="waved-gate-spin"></div></div>
+    <div id="waved-icon-gate" aria-hidden="true"><div class="waved-gate-spin"><span></span><span></span><span></span></div></div>
     <script>
       (() => {
         const gate = document.getElementById("waved-icon-gate");
