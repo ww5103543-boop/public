@@ -11829,9 +11829,15 @@ renderNewTabShortcuts();
     };
 
     const resolveCherriYtmVideoId = async (q) => {
-      if (!window.__wavedStandalone || typeof window.__wavedStandalone.wispRequest !== "function") return "";
-      const ytmUa = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36";
-      try {
+      const pickPiped = async () => {
+        const pd = await fetchJsonSmart("https://api.piped.private.coffee/search?q=" + encodeURIComponent(q) + "&filter=music_songs", 4500);
+        const hit = pd && Array.isArray(pd.items) ? pd.items.find((x) => x && x.url && x.url.includes("v=")) : null;
+        if (!hit) throw new Error("no piped");
+        return hit.url.split("v=")[1].split("&")[0];
+      };
+      const pickYtm = async () => {
+        if (!window.__wavedStandalone || typeof window.__wavedStandalone.wispRequest !== "function") throw new Error("no wisp");
+        const ytmUa = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36";
         const res = await window.__wavedStandalone.wispRequest("https://music.youtube.com/youtubei/v1/search?prettyPrint=false", {
           method: "POST",
           headers: {
@@ -11857,15 +11863,36 @@ renderNewTabShortcuts();
             params: "EgWKAQIIAWoKEAkQBRALEAoQBA=="
           }),
           lane: "fast",
-          timeoutMs: 7000
+          timeoutMs: 6000
         });
         if (res && res.bodyBytes) {
           const txt = new TextDecoder().decode(res.bodyBytes);
           const mv = txt.match(/"videoId":"([a-zA-Z0-9_-]{11})"/);
           if (mv && mv[1]) return mv[1];
         }
-      } catch {}
-      return "";
+        throw new Error("no ytm");
+      };
+      const pickInvSearch = async () => {
+        const d = await fetchJsonSmart("https://yt.chocolatemoo53.com/api/v1/search?q=" + encodeURIComponent(q) + "&type=video", 6000);
+        const hit = Array.isArray(d) ? d.find((x) => x && x.videoId) : null;
+        if (!hit) throw new Error("no inv search");
+        return hit.videoId;
+      };
+      try {
+        return await Promise.any([pickYtm(), pickPiped(), pickInvSearch()]);
+      } catch {
+        return "";
+      }
+    };
+
+    const resolveInvidiousAdaptive = async (vid) => {
+      const inv = await fetchJsonSmart("https://yt.chocolatemoo53.com/api/v1/videos/" + encodeURIComponent(vid) + "?local=true", 10000);
+      const af = (inv && Array.isArray(inv.adaptiveFormats)) ? inv.adaptiveFormats.filter((f) => /^audio\//i.test(f.type || "")) : [];
+      const pickI = af.find((f) => /audio\/mp4/i.test(f.type || "")) || af[0];
+      if (!pickI || !pickI.url) return null;
+      const p = new URL(pickI.url, "https://yt.chocolatemoo53.com");
+      const qs = p.search.includes("local=") ? p.search : (p.search ? p.search + "&local=true" : "?local=true");
+      return { url: "https://yt.chocolatemoo53.com" + p.pathname + qs, viaWisp: false };
     };
 
     const resolveYtmInnerTube = async (vid) => {
@@ -11898,18 +11925,27 @@ renderNewTabShortcuts();
     };
 
     const resolveFastStreamUrl = async (tr) => {
-      if (tr.streamUrl) return { url: tr.streamUrl, ua: tr.streamUa || "", viaWisp: true };
+      if (tr.streamUrl) return { url: tr.streamUrl, ua: tr.streamUa || "", viaWisp: Boolean(tr.streamViaWisp) };
       if (tr._resolveJob) return tr._resolveJob;
       tr._resolveJob = (async () => {
         const q = ((tr.artist || "") + " " + (tr.title || "")).trim();
         const vid = await resolveCherriYtmVideoId(q);
-        if (!vid) return null;
-        const res = await resolveYtmInnerTube(vid);
-        if (res && res.url) {
-          tr.streamUrl = res.url;
-          tr.streamUa = res.ua || "";
-          tr.streamViaWisp = true;
-          return res;
+        if (vid) {
+          tr._ytVid = vid;
+          const directUrl = "https://yt.chocolatemoo53.com/latest_version?id=" + encodeURIComponent(vid) + "&itag=140&local=true";
+          tr.streamUrl = directUrl;
+          tr.streamUa = "";
+          tr.streamViaWisp = false;
+          return { url: directUrl, ua: "", viaWisp: false, vid };
+        }
+        if (tr.id) {
+          const d = await hifiGet("/track/?id=" + encodeURIComponent(tr.id) + "&quality=HIGH");
+          const u = extractHifiStreamUrl(d);
+          if (u) {
+            tr.streamUrl = u;
+            tr.streamViaWisp = false;
+            return { url: u, viaWisp: false };
+          }
         }
         return null;
       })().finally(() => { tr._resolveJob = null; });
@@ -11955,16 +11991,24 @@ renderNewTabShortcuts();
         await audio.play();
         return true;
       }
-      const hadCached = Boolean(tr.streamUrl);
-      let cand = await resolveFastStreamUrl(tr);
+      const cand = await resolveFastStreamUrl(tr);
       if (cand && await playAudioCandidate(tr, cand)) return true;
-      if (hadCached) {
-        tr.streamUrl = "";
-        tr.streamUa = "";
-        tr.streamViaWisp = false;
-        cand = await resolveFastStreamUrl(tr);
-        if (cand && await playAudioCandidate(tr, cand)) return true;
+      const vid = (cand && cand.vid) || tr._ytVid || "";
+      if (vid) {
+        const invCand = await resolveInvidiousAdaptive(vid).catch(() => null);
+        if (invCand && await playAudioCandidate(tr, invCand)) {
+          tr.streamUrl = invCand.url;
+          return true;
+        }
+        const itCand = await resolveYtmInnerTube(vid).catch(() => null);
+        if (itCand && await playAudioCandidate(tr, itCand)) {
+          tr.streamUrl = itCand.url;
+          tr.streamUa = itCand.ua || "";
+          tr.streamViaWisp = true;
+          return true;
+        }
       }
+      tr.streamUrl = "";
       return false;
     };
 
