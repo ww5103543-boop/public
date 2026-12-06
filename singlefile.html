@@ -74,6 +74,11 @@
 <style>
 :root {
   color-scheme: dark;
+  --w-bg: #101219;
+  --w-surf: #181c27;
+  --w-soft: #222737;
+  --w-acc: #8ab4f8;
+  --w-bd: rgba(255, 255, 255, 0.11);
   --bg-primary: #0a0c10;
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-focus: #8ab4f8;
@@ -333,9 +338,12 @@ body {
   z-index: 20;
   display: flex;
   flex-direction: column;
-  background: rgba(16, 18, 25, 0.96);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  background-color: var(--w-bg);
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% 0%, color-mix(in srgb, var(--w-acc) 12%, transparent), transparent 72%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 100% 100%, 22px 22px, 22px 22px;
   color: #e8eaed;
 }
 
@@ -840,10 +848,55 @@ body {
   position: absolute;
   inset: 0;
   z-index: 6;
-  background: #101219;
+  background-color: var(--w-bg);
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% 0%, color-mix(in srgb, var(--w-acc) 12%, transparent), transparent 72%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 100% 100%, 22px 22px, 22px 22px;
   color: #e8eaed;
   overflow-y: auto;
-  padding: 28px 20px 64px;
+  padding: 32px 22px 72px;
+}
+
+.setp-themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+}
+
+.setp-theme-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--w-bd);
+  background: rgba(10, 12, 18, 0.45);
+  color: #e8eaed;
+  font: 500 12.5px inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.setp-theme-btn:hover {
+  background: var(--w-soft);
+  border-color: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+.setp-theme-btn.on {
+  border-color: var(--w-acc);
+  box-shadow: 0 0 0 1px var(--w-acc);
+  background: color-mix(in srgb, var(--w-acc) 14%, var(--w-surf));
+}
+
+.setp-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex: none;
+  border: 1px solid rgba(255, 255, 255, 0.28);
 }
 
 .setp-tabs {
@@ -851,8 +904,8 @@ body {
   gap: 4px;
   padding: 4px;
   border-radius: 12px;
-  background: #1a1d28;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--w-surf);
+  border: 1px solid var(--w-bd);
   width: fit-content;
   flex-wrap: wrap;
 }
@@ -874,14 +927,14 @@ body {
 }
 
 .setp-tab.on {
-  background: #232736;
+  background: color-mix(in srgb, var(--w-acc) 20%, var(--w-soft));
   color: #f8fafc;
 }
 
 .setp-section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 11px;
 }
 
 .setp-card {
@@ -889,10 +942,17 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: #1a1d28;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 15px 17px;
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--w-surf) 88%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--w-bd);
+  transition: border-color 0.16s ease;
+}
+
+.setp-card:hover {
+  border-color: color-mix(in srgb, var(--w-acc) 35%, rgba(255, 255, 255, 0.14));
 }
 
 .setp-card.col {
@@ -1007,29 +1067,29 @@ body {
   height: 34px;
   padding: 0 13px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  background: #1a1d28;
+  border: 1px solid var(--w-bd);
+  background: var(--w-surf);
   color: #e8eaed;
   font: 500 13px inherit;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.14s ease, border-color 0.14s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
 }
 
 .extp-btn:hover {
-  background: #232736;
+  background: var(--w-soft);
   border-color: rgba(255, 255, 255, 0.22);
 }
 
 .extp-btn.pri {
-  background: #8ab4f8;
-  border-color: #8ab4f8;
-  color: #101219;
+  background: var(--w-acc);
+  border-color: var(--w-acc);
+  color: #0e1017;
   font-weight: 600;
 }
 
 .extp-btn.pri:hover {
-  filter: brightness(1.07);
+  filter: brightness(1.08);
 }
 
 .extp-btn:disabled {
@@ -1043,16 +1103,17 @@ body {
   gap: 10px;
   height: 48px;
   padding: 0 8px 0 16px;
-  border-radius: 16px;
-  background: #1a1d28;
-  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--w-surf) 90%, transparent);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--w-bd);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.26);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .extp-install:focus-within {
-  border-color: #8ab4f8;
-  box-shadow: 0 0 0 1px #8ab4f8, 0 8px 24px rgba(0, 0, 0, 0.35);
+  border-color: var(--w-acc);
+  box-shadow: 0 0 0 1px var(--w-acc), 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 .extp-install input {
@@ -1103,16 +1164,19 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 14px;
-  border-radius: 14px;
-  background: #1a1d28;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: border-color 0.14s ease, background-color 0.14s ease;
+  padding: 15px;
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--w-surf) 88%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--w-bd);
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
 }
 
 .extp-card:hover {
-  border-color: rgba(255, 255, 255, 0.18);
-  background: #1f2331;
+  border-color: color-mix(in srgb, var(--w-acc) 45%, rgba(255, 255, 255, 0.16));
+  background: color-mix(in srgb, var(--w-soft) 86%, transparent);
+  transform: translateY(-1px);
 }
 
 .extp-card-top {
@@ -3156,9 +3220,20 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                 </div>
                 <div id="setp-tabs" class="setp-tabs">
                   <button type="button" class="setp-tab on" data-stab="cloaking">Cloaking</button>
+                  <button type="button" class="setp-tab" data-stab="themes">Themes</button>
                   <button type="button" class="setp-tab" data-stab="proxy">Proxy</button>
                   <button type="button" class="setp-tab" data-stab="data">Data</button>
                   <button type="button" class="setp-tab" data-stab="version">Version</button>
+                </div>
+              </div>
+
+              <div id="setp-pane-themes" class="setp-section" hidden>
+                <div class="setp-card col">
+                  <div class="settings-row-text">
+                    <span class="settings-row-title">Interface Theme</span>
+                    <span class="settings-row-sub">Customize the palette across Settings, Extensions, and Games</span>
+                  </div>
+                  <div id="setp-theme-grid" class="setp-themes"></div>
                 </div>
               </div>
 
@@ -6628,6 +6703,56 @@ window.addEventListener("waved-wisp-change", () => {
   if (wispPopoverEl && !wispPopoverEl.hidden) renderWispList();
 });
 
+const WAVED_THEMES = [
+  { id: "waved", name: "Waved", bg: "#101219", surf: "#181c27", soft: "#222737", acc: "#8ab4f8" },
+  { id: "midnight", name: "Midnight", bg: "#090c14", surf: "#111726", soft: "#1a2236", acc: "#60a5fa" },
+  { id: "void", name: "Void", bg: "#09090b", surf: "#141417", soft: "#1f1f24", acc: "#e4e4e7" },
+  { id: "rose", name: "Rose", bg: "#180d13", surf: "#24141d", soft: "#331c29", acc: "#f472b6" },
+  { id: "violet", name: "Violet", bg: "#110e1b", surf: "#1b162b", soft: "#27203d", acc: "#a78bfa" },
+  { id: "ocean", name: "Ocean", bg: "#09141a", surf: "#10212b", soft: "#172f3d", acc: "#38bdf8" },
+  { id: "forest", name: "Forest", bg: "#0b1410", surf: "#13211b", soft: "#1c3027", acc: "#4ade80" },
+  { id: "ember", name: "Ember", bg: "#170f0b", surf: "#241812", soft: "#33221a", acc: "#fb923c" }
+];
+const WAVED_THEME_KEY = "waved_theme_v1";
+let activeWavedTheme = "waved";
+try {
+  const st = localStorage.getItem(WAVED_THEME_KEY);
+  if (st && WAVED_THEMES.some((t) => t.id === st)) activeWavedTheme = st;
+} catch {}
+
+function applyWavedTheme(id) {
+  const t = WAVED_THEMES.find((x) => x.id === id) || WAVED_THEMES[0];
+  activeWavedTheme = t.id;
+  const r = document.documentElement.style;
+  r.setProperty("--w-bg", t.bg);
+  r.setProperty("--w-surf", t.surf);
+  r.setProperty("--w-soft", t.soft);
+  r.setProperty("--w-acc", t.acc);
+  try { localStorage.setItem(WAVED_THEME_KEY, t.id); } catch {}
+  renderWavedThemeGrid();
+}
+
+function renderWavedThemeGrid() {
+  const g = $("setp-theme-grid");
+  if (!g) return;
+  g.innerHTML = "";
+  for (const t of WAVED_THEMES) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "setp-theme-btn" + (t.id === activeWavedTheme ? " on" : "");
+    const sw = document.createElement("span");
+    sw.className = "setp-swatch";
+    sw.style.background = t.acc;
+    const sp = document.createElement("span");
+    sp.textContent = t.name;
+    b.append(sw, sp);
+    b.addEventListener("click", () => applyWavedTheme(t.id));
+    g.appendChild(b);
+  }
+}
+
+applyWavedTheme(activeWavedTheme);
+
 let activeSettingsTab = "cloaking";
 
 function setSettingsSubTab(name) {
@@ -6638,7 +6763,7 @@ function setSettingsSubTab(name) {
       b.classList.toggle("on", b.dataset.stab === activeSettingsTab);
     });
   }
-  ["cloaking", "proxy", "data", "version"].forEach((k) => {
+  ["cloaking", "themes", "proxy", "data", "version"].forEach((k) => {
     const p = $("setp-pane-" + k);
     if (p) p.hidden = k !== activeSettingsTab;
   });
