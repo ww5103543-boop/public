@@ -6220,6 +6220,14 @@ window.__WAVED_CRX_BRIDGE = {
   },
   openTab(url) {
     if (!url) return;
+    const m = String(url).match(/^chrome-extension:\/\/([^/]+)\/([^?#]+)(.*)$/i);
+    if (m) {
+      const ext = crxExtensions.find((x) => x.id === m[1]);
+      if (ext && ext.popupFiles && ext.popupFiles[m[2]]) {
+        openCrxPopup(ext, m[2], m[3] || "");
+        return;
+      }
+    }
     const mod = $("extp-popup-modal");
     if (mod) mod.hidden = true;
     openNewTabHome();
@@ -7215,7 +7223,7 @@ function writeIframeHtml(frm, html) {
 
 window.__WAVED_CRX_ENV = window.__WAVED_CRX_ENV || {};
 
-function inlineCrxDocument(ext, rawHtml, baseDir, role) {
+function inlineCrxDocument(ext, rawHtml, baseDir, role, pagePath = "", pageSuffix = "") {
   const pf = ext.popupFiles || {};
   const textMap = {};
   const assetMap = {};
@@ -7223,10 +7231,19 @@ function inlineCrxDocument(ext, rawHtml, baseDir, role) {
     if (entry.t === 0) assetMap[k] = entry.d;
     else textMap[k] = entry.d;
   }
-  window.__WAVED_CRX_ENV[ext.id] = { textMap, assetMap };
+  const virtualPath = "/" + String(pagePath || ext.popupPath || "popup.html").replace(/^\/+/, "");
+  const patchLoc = (code) => String(code || "")
+    .replace(/\bwindow\.location\.pathname\b/g, "window.__WAVED_LOC_PATH")
+    .replace(/\bself\.location\.pathname\b/g, "window.__WAVED_LOC_PATH")
+    .replace(/(?<![.\w$])location\.pathname\b/g, "window.__WAVED_LOC_PATH");
+  const patchedTextMap = {};
+  for (const [k, v] of Object.entries(textMap)) {
+    patchedTextMap[k] = /\.(js|mjs)$/i.test(k) ? patchLoc(v) : v;
+  }
+  window.__WAVED_CRX_ENV[ext.id] = { textMap: patchedTextMap, assetMap };
   const lookupText = (ref) => {
     const tgt = resolveCrxRelPath(baseDir, ref);
-    return (tgt && textMap[tgt]) || textMap[String(ref || "").replace(/^\/+/, "")] || "";
+    return (tgt && patchedTextMap[tgt]) || patchedTextMap[String(ref || "").replace(/^\/+/, "")] || "";
   };
   const lookupAsset = (ref) => {
     const tgt = resolveCrxRelPath(baseDir, ref);
@@ -7262,7 +7279,12 @@ function inlineCrxDocument(ext, rawHtml, baseDir, role) {
   });
   const idJ = JSON.stringify(ext.id);
   const dirJ = JSON.stringify(baseDir);
+  const vPathJ = JSON.stringify(virtualPath);
+  const vSufJ = JSON.stringify(pageSuffix || "");
   const fetchAndImportPatch = `<script>(function(){
+    window.__WAVED_LOC_PATH=${vPathJ};
+    try{if(location.protocol==="http:"||location.protocol==="https:")history.replaceState(null,"",${vPathJ}+${vSufJ})}catch{}
+    try{if(${vSufJ}&&${vSufJ}.indexOf("#")!==-1)location.hash=${vSufJ}.slice(${vSufJ}.indexOf("#"))}catch{}
     var __env=(window.parent&&window.parent.__WAVED_CRX_ENV&&window.parent.__WAVED_CRX_ENV[${idJ}])||{textMap:{},assetMap:{}};
     var __tx=__env.textMap||{},__as=__env.assetMap||{},__d=${dirJ};
     function __norm(s){
@@ -7389,7 +7411,7 @@ async function ensureCrxBackground(ext) {
   });
 }
 
-async function openCrxPopup(ext) {
+async function openCrxPopup(ext, overridePage = "", overrideSuffix = "") {
   const mod = $("extp-popup-modal");
   const ttl = $("extp-popup-title");
   const sub = $("extp-popup-sub");
@@ -7398,7 +7420,7 @@ async function openCrxPopup(ext) {
   const pop = $("ext-popover");
   if (pop) pop.hidden = true;
   if (!mod || !frm || !ext) return;
-  if (!ext.popupHtml) {
+  if (!ext.popupHtml && !overridePage) {
     const ran = runCrxOnActiveTab(ext);
     setExtPageStatus(ran ? ("Applied " + ext.name + " to active tab") : ("Open a proxied website tab first to run " + ext.name), ran ? "ok" : "");
     return;
@@ -7437,9 +7459,10 @@ async function openCrxPopup(ext) {
 
   await ensureCrxBackground(ext);
 
-  const pPath = ext.popupPath || "";
+  const pPath = overridePage || ext.popupPath || "";
+  const pHtml = overridePage && ext.popupFiles && ext.popupFiles[overridePage] ? ext.popupFiles[overridePage].d : ext.popupHtml;
   const pDir = pPath.includes("/") ? pPath.slice(0, pPath.lastIndexOf("/") + 1) : "";
-  const finalHtml = inlineCrxDocument(ext, ext.popupHtml, pDir, "popup");
+  const finalHtml = inlineCrxDocument(ext, pHtml, pDir, "popup", pPath, overrideSuffix);
   writeIframeHtml(frm, finalHtml);
 }
 
