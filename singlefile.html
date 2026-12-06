@@ -70,8 +70,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Waved</title>
     <link rel="icon" href="https://minecraft.wiki/images/Debug_Stick.gif?c7249" />
+    <link rel="preload" as="image" href="https://minecraft.wiki/images/Debug_Stick.gif?c7249" referrerpolicy="no-referrer" />
+    <link rel="preload" as="image" href="https://minecraft.wiki/images/Lodestone_Compass_JE2_BE2.gif?bf28b" referrerpolicy="no-referrer" />
+    <link rel="preload" as="image" href="https://minecraft.wiki/images/Enchanted_Book.gif?b21c4" referrerpolicy="no-referrer" />
+    <link rel="preload" as="image" href="https://minecraft.wiki/images/Music_Disc_11_JE2_BE2.png?daaef" referrerpolicy="no-referrer" />
+    <link rel="preload" as="image" href="https://minecraft.wiki/images/Breeze_Rod_JE1_BE1.png?28670" referrerpolicy="no-referrer" />
+    <link rel="preload" as="image" href="https://minecraft.wiki/images/Nether_Star.gif" referrerpolicy="no-referrer" />
+    <link rel="preload" as="image" href="https://minecraft.wiki/images/Paper_JE2_BE2.png" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/rylone" />
 <style>
+#waved-icon-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 99998;
+  background: var(--w-bg, #12141a);
+  display: grid;
+  place-items: center;
+  opacity: 1;
+  transition: opacity 0.16s ease;
+}
+#waved-icon-gate.ready {
+  opacity: 0;
+  pointer-events: none;
+}
+.waved-gate-spin {
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-top-color: var(--w-acc, #6382ff);
+  border-radius: 50%;
+  animation: waved-gate-rot 0.7s linear infinite;
+}
+@keyframes waved-gate-rot {
+  to { transform: rotate(360deg); }
+}
 :root {
   color-scheme: dark;
   --w-bg: #12141a;
@@ -4269,7 +4301,45 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
 </script>
   </head>
   <body>
-    </div>
+    <div id="waved-icon-gate" aria-hidden="true"><div class="waved-gate-spin"></div></div>
+    <script>
+      (() => {
+        const gate = document.getElementById("waved-icon-gate");
+        if (!gate) return;
+        const urls = [
+          "https://minecraft.wiki/images/Debug_Stick.gif?c7249",
+          "https://minecraft.wiki/images/Lodestone_Compass_JE2_BE2.gif?bf28b",
+          "https://minecraft.wiki/images/Enchanted_Book.gif?b21c4",
+          "https://minecraft.wiki/images/Music_Disc_11_JE2_BE2.png?daaef",
+          "https://minecraft.wiki/images/Breeze_Rod_JE1_BE1.png?28670",
+          "https://minecraft.wiki/images/Nether_Star.gif",
+          "https://minecraft.wiki/images/Paper_JE2_BE2.png"
+        ];
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          gate.classList.add("ready");
+          setTimeout(() => gate.remove(), 180);
+        };
+        const preload = (src) => new Promise((resolve) => {
+          const img = new Image();
+          img.referrerPolicy = "no-referrer";
+          const ok = () => {
+            if (typeof img.decode === "function") img.decode().catch(() => {}).finally(resolve);
+            else resolve();
+          };
+          img.onload = ok;
+          img.onerror = resolve;
+          img.src = src;
+          if (img.complete && img.naturalWidth > 0) ok();
+        });
+        Promise.race([
+          Promise.all(urls.map(preload)),
+          new Promise((r) => setTimeout(r, 3500))
+        ]).then(() => requestAnimationFrame(finish));
+      })();
+    </script>
 
     <div id="game-player" hidden>
       <div class="game-player-bar">
