@@ -10965,23 +10965,24 @@ renderNewTabShortcuts();
       if (!hit) return [];
       const vid = hit.url.split("v=")[1].split("&")[0];
       const candidates = [];
-      const [itUrl, sd, inv] = await Promise.all([
-        resolveYtmInnerTube(vid).catch(() => ""),
-        fetchJsonSmart("https://api.piped.private.coffee/streams/" + encodeURIComponent(vid), 4500),
-        fetchJsonSmart("https://yt.chocolatemoo53.com/api/v1/videos/" + encodeURIComponent(vid) + "?local=true", 5500)
+      const [inv, sd, itUrl] = await Promise.all([
+        fetchJsonSmart("https://yt.chocolatemoo53.com/api/v1/videos/" + encodeURIComponent(vid) + "?local=true", 6000),
+        fetchJsonSmart("https://api.piped.private.coffee/streams/" + encodeURIComponent(vid), 4000),
+        resolveYtmInnerTube(vid).catch(() => "")
       ]);
-      if (itUrl) candidates.push({ url: itUrl, viaWisp: true });
-      const streams = (sd && Array.isArray(sd.audioStreams)) ? sd.audioStreams : [];
-      const bestP = streams.find((s) => /mp4|m4a/i.test(s.mimeType || "")) || streams[0];
-      if (bestP && bestP.url) candidates.push({ url: bestP.url, viaWisp: false });
       const af = (inv && Array.isArray(inv.adaptiveFormats)) ? inv.adaptiveFormats.filter((f) => /^audio\//i.test(f.type || "")) : [];
-      const pickI = af.find((f) => /mp4/i.test(f.type || "")) || af[0];
+      const pickI = af.find((f) => /audio\/mp4/i.test(f.type || "")) || af[0];
       if (pickI && pickI.url) {
         try {
           const p = new URL(pickI.url, "https://yt.chocolatemoo53.com");
-          candidates.push({ url: "https://yt.chocolatemoo53.com" + p.pathname + p.search, viaWisp: true });
+          const qs = p.search.includes("local=") ? p.search : (p.search ? p.search + "&local=true" : "?local=true");
+          candidates.push({ url: "https://yt.chocolatemoo53.com" + p.pathname + qs, viaWisp: false });
         } catch {}
       }
+      const streams = (sd && Array.isArray(sd.audioStreams)) ? sd.audioStreams : [];
+      const bestP = streams.find((s) => /mp4|m4a/i.test(s.mimeType || "")) || streams[0];
+      if (bestP && bestP.url) candidates.push({ url: bestP.url, viaWisp: false });
+      if (itUrl) candidates.push({ url: itUrl, viaWisp: true });
       return candidates;
     };
 
@@ -10990,13 +10991,32 @@ renderNewTabShortcuts();
       if (!cand.viaWisp) {
         try {
           audio.src = cand.url;
+          await new Promise((resolve, reject) => {
+            const onOk = () => { cleanup(); resolve(true); };
+            const onErr = () => { cleanup(); reject(new Error("audio err")); };
+            const tm = setTimeout(() => { cleanup(); reject(new Error("audio timeout")); }, 7000);
+            const cleanup = () => {
+              clearTimeout(tm);
+              audio.removeEventListener("canplay", onOk);
+              audio.removeEventListener("loadeddata", onOk);
+              audio.removeEventListener("error", onErr);
+            };
+            audio.addEventListener("canplay", onOk, { once: true });
+            audio.addEventListener("loadeddata", onOk, { once: true });
+            audio.addEventListener("error", onErr, { once: true });
+            audio.load();
+          });
           await audio.play();
           return true;
         } catch {}
       }
       if (window.__wavedStandalone && typeof window.__wavedStandalone.wispRequest === "function") {
         try {
-          const res = await window.__wavedStandalone.wispRequest(cand.url, { lane: "bulk", timeoutMs: 30000 });
+          const res = await window.__wavedStandalone.wispRequest(cand.url, {
+            headers: { Range: "bytes=0-" },
+            lane: "bulk",
+            timeoutMs: 25000
+          });
           if (res && res.status >= 200 && res.status < 400 && res.bodyBytes && res.bodyBytes.byteLength > 2048) {
             const ct = (res.headers && (res.headers["content-type"] || res.headers["Content-Type"])) || "audio/mp4";
             const mime = (Array.isArray(ct) ? ct[0] : String(ct)).split(";")[0].trim();
@@ -11022,19 +11042,16 @@ renderNewTabShortcuts();
         if (await playAudioCandidate(tr, { url: tr.streamUrl, viaWisp: false })) return true;
       }
       if (tr.provider === "hifi") {
-        const [hiRes, loRes] = await Promise.all([
+        const [hiRes, ytmCands] = await Promise.all([
           hifiGet("/track/?id=" + encodeURIComponent(tr.id) + "&quality=HIGH"),
-          hifiGet("/track/?id=" + encodeURIComponent(tr.id) + "&quality=LOW")
+          resolveYtmAudioForQuery((tr.title || "") + " " + (tr.artist || ""))
         ]);
-        for (const r of [hiRes, loRes]) {
-          const u = extractHifiStreamUrl(r);
-          if (u && await playAudioCandidate(tr, { url: u, viaWisp: false })) {
-            tr.streamUrl = u;
-            return true;
-          }
+        const hiUrl = extractHifiStreamUrl(hiRes);
+        if (hiUrl && await playAudioCandidate(tr, { url: hiUrl, viaWisp: false })) {
+          tr.streamUrl = hiUrl;
+          return true;
         }
-        const ytmCands = await resolveYtmAudioForQuery((tr.title || "") + " " + (tr.artist || ""));
-        for (const c of ytmCands) {
+        for (const c of (ytmCands || [])) {
           if (await playAudioCandidate(tr, c)) {
             tr.streamUrl = c.url;
             return true;
