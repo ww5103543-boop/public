@@ -1833,19 +1833,19 @@ body {
   top: 58px;
   left: 64px;
   z-index: 210;
-  width: min(350px, calc(100vw - 78px));
-  max-height: min(520px, calc(100vh - 80px));
+  width: min(388px, calc(100vw - 78px));
+  max-height: min(580px, calc(100vh - 80px));
   background: color-mix(in srgb, var(--w-surf) 95%, transparent);
-  backdrop-filter: blur(26px) saturate(175%);
-  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
   border: 1px solid var(--w-bd-hi);
-  border-radius: 18px;
-  padding: 12px;
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.58);
+  border-radius: 20px;
+  padding: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62);
   color: var(--w-tx);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 11px;
 }
 
 .mp-head {
@@ -2050,11 +2050,86 @@ body {
 .mp-list {
   flex: 1;
   min-height: 0;
-  max-height: 220px;
+  max-height: 255px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.mp-album-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: 11px;
+  background: var(--w-bg);
+  border: 1px solid var(--w-bd);
+}
+
+.mp-album-bar img {
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  object-fit: cover;
+  flex: none;
+}
+
+.mp-album-bar-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.mp-album-bar-t {
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-album-bar-s {
+  font-size: 11px;
+  color: var(--w-mut);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mp-album-btn {
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--w-bd);
+  background: var(--w-bg);
+  color: var(--w-mut);
+  font: 500 11px inherit;
+  cursor: pointer;
+  flex: none;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.mp-album-btn:hover {
+  background: var(--w-soft);
+  color: var(--w-acc);
+  border-color: var(--w-acc);
+}
+
+.mp-track-album {
+  font-size: 11px;
+  color: var(--w-acc);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.88;
+}
+
+.mp-track-album:hover {
+  opacity: 1;
+  text-decoration: underline;
 }
 
 .mp-item {
@@ -4300,7 +4375,8 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           </div>
           <div class="mp-meta">
             <div id="mp-track-name" class="mp-track-name">Not playing</div>
-            <div id="mp-track-artist" class="mp-track-artist">Pick a track or search above</div>
+            <div id="mp-track-artist" class="mp-track-artist">Search any song, artist, or album</div>
+            <div id="mp-track-album" class="mp-track-album" hidden></div>
           </div>
         </div>
         <div class="mp-prog-wrap">
@@ -4329,8 +4405,18 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           </div>
         </div>
       </div>
+      <div id="mp-album-bar" class="mp-album-bar" hidden>
+        <button type="button" id="mp-album-back" class="mp-ico-btn" title="Back to search" aria-label="Back">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <img id="mp-album-art" src="" alt="" hidden />
+        <div class="mp-album-bar-info">
+          <div id="mp-album-title" class="mp-album-bar-t"></div>
+          <div id="mp-album-sub" class="mp-album-bar-s"></div>
+        </div>
+      </div>
       <div id="mp-list" class="mp-list">
-        <div class="mp-status">Loading tracks...</div>
+        <div class="mp-status">Search any song or album above</div>
       </div>
     </div>
     <div id="crx-bg-host" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;"></div>
@@ -10478,6 +10564,12 @@ renderNewTabShortcuts();
     const artEl = $("mp-art");
     const nameEl = $("mp-track-name");
     const artistEl = $("mp-track-artist");
+    const albumLinkEl = $("mp-track-album");
+    const albumBarEl = $("mp-album-bar");
+    const albumBackBtn = $("mp-album-back");
+    const albumArtEl = $("mp-album-art");
+    const albumTitleEl = $("mp-album-title");
+    const albumSubEl = $("mp-album-sub");
     const curEl = $("mp-cur-time");
     const durEl = $("mp-dur-time");
     const seekEl = $("mp-seek");
@@ -10539,10 +10631,33 @@ renderNewTabShortcuts();
     };
 
     let queue = [];
+    let savedSearchQueue = [];
     let curIdx = -1;
     let isSeeking = false;
     let loadedInitial = false;
     let loopOne = false;
+    let inAlbumView = false;
+
+    const HIFI_APIS = [
+      "https://eu-central.monochrome.tf",
+      "https://us-west.monochrome.tf",
+      "https://arran.monochrome.tf",
+      "https://api.monochrome.tf",
+      "https://triton.squid.wtf",
+      "https://wolf.qqdl.site",
+      "https://maus.qqdl.site",
+      "https://vogel.qqdl.site",
+      "https://katze.qqdl.site",
+      "https://hund.qqdl.site",
+      "https://tidal.kinoplus.online"
+    ];
+    let activeHifiApi = "";
+
+    const tidalCoverUrl = (cover, sz = "320x320") => {
+      if (!cover) return "";
+      if (/^https?:/i.test(cover)) return cover;
+      return "https://resources.tidal.com/images/" + String(cover).replace(/-/g, "/") + "/" + sz + ".jpg";
+    };
 
     const fmtTime = (s) => {
       if (!Number.isFinite(s) || s < 0) return "0:00";
@@ -10561,6 +10676,117 @@ renderNewTabShortcuts();
       }
     };
 
+    const fetchJsonSmart = async (url, timeoutMs = 7000) => {
+      try {
+        const ac = new AbortController();
+        const tm = setTimeout(() => ac.abort(), timeoutMs);
+        const r = await fetch(url, { signal: ac.signal });
+        clearTimeout(tm);
+        if (r.ok) return await r.json();
+      } catch {}
+      if (window.__wavedStandalone && typeof window.__wavedStandalone.wispRequest === "function") {
+        try {
+          const res = await window.__wavedStandalone.wispRequest(url, { lane: "fast", timeoutMs });
+          if (res && res.status >= 200 && res.status < 400 && res.bodyBytes) {
+            return JSON.parse(new TextDecoder().decode(res.bodyBytes));
+          }
+        } catch {}
+      }
+      return null;
+    };
+
+    const hifiGet = async (path) => {
+      const bases = activeHifiApi ? [activeHifiApi, ...HIFI_APIS.filter((x) => x !== activeHifiApi)] : HIFI_APIS;
+      for (const base of bases) {
+        const d = await fetchJsonSmart(base + path, 6500);
+        if (d && (d.data || Array.isArray(d) || d.items || d.OriginalTrackUrl)) {
+          activeHifiApi = base;
+          return d;
+        }
+      }
+      return null;
+    };
+
+    const extractHifiStreamUrl = (d) => {
+      if (!d) return "";
+      if (Array.isArray(d)) {
+        for (const x of d) {
+          const u = extractHifiStreamUrl(x);
+          if (u) return u;
+        }
+        return "";
+      }
+      if (typeof d.OriginalTrackUrl === "string" && d.OriginalTrackUrl) return d.OriginalTrackUrl;
+      const obj = d.data || d;
+      if (typeof obj.OriginalTrackUrl === "string" && obj.OriginalTrackUrl) return obj.OriginalTrackUrl;
+      if (typeof obj.url === "string" && /^https?:/i.test(obj.url)) return obj.url;
+      if (typeof obj.manifest === "string" && obj.manifest) {
+        try {
+          const decoded = atob(obj.manifest);
+          if (decoded.trim().startsWith("{")) {
+            const mj = JSON.parse(decoded);
+            if (Array.isArray(mj.urls) && mj.urls[0]) return mj.urls[0];
+          } else {
+            const um = decoded.match(/<BaseURL>([^<]+)<\/BaseURL>/i);
+            if (um && um[1]) return um[1].replace(/&amp;/g, "&");
+          }
+        } catch {}
+      }
+      return "";
+    };
+
+    const mapHifiTrack = (x, fallbackAlbum) => {
+      if (!x) return null;
+      const it = x.item || x;
+      if (!it || !it.id || !it.title) return null;
+      const alb = it.album || fallbackAlbum || {};
+      const artistName = (it.artist && it.artist.name)
+        || (Array.isArray(it.artists) && it.artists.map((a) => a && a.name).filter(Boolean).join(", "))
+        || (fallbackAlbum && fallbackAlbum.artist && fallbackAlbum.artist.name)
+        || "Unknown";
+      return {
+        id: String(it.id),
+        provider: "hifi",
+        title: it.title + (it.version ? " (" + it.version + ")" : ""),
+        artist: artistName,
+        albumId: alb.id ? String(alb.id) : "",
+        albumTitle: alb.title || "",
+        duration: Number(it.duration) || 0,
+        art: tidalCoverUrl(alb.cover || it.cover || ""),
+        streamUrl: ""
+      };
+    };
+
+    const openAlbumView = async (albumId, albumTitle, albumArt, artistHint) => {
+      if (!albumId) return;
+      if (!inAlbumView) savedSearchQueue = queue.slice();
+      inAlbumView = true;
+      if (albumBarEl) albumBarEl.hidden = false;
+      if (albumTitleEl) albumTitleEl.textContent = albumTitle || "Album";
+      if (albumSubEl) albumSubEl.textContent = artistHint || "Loading album...";
+      if (albumArtEl) {
+        if (albumArt) { albumArtEl.src = albumArt; albumArtEl.hidden = false; }
+        else albumArtEl.hidden = true;
+      }
+      if (listEl) listEl.innerHTML = '<div class="mp-status">Loading album tracks...</div>';
+      const d = await hifiGet("/album/?id=" + encodeURIComponent(albumId));
+      const root = (d && d.data) || d || {};
+      const albMeta = root.album || root;
+      const rawItems = Array.isArray(root.items) ? root.items : (Array.isArray(root.tracks) ? root.tracks : []);
+      const tracks = rawItems.map((x) => mapHifiTrack(x, albMeta)).filter(Boolean);
+      if (albumSubEl) {
+        const aName = (albMeta.artist && albMeta.artist.name) || artistHint || "";
+        albumSubEl.textContent = (aName ? aName + " · " : "") + tracks.length + " tracks";
+      }
+      if (!tracks.length) {
+        if (listEl) listEl.innerHTML = '<div class="mp-status">Could not load album tracks</div>';
+        return;
+      }
+      queue = tracks;
+      curIdx = -1;
+      renderQueue();
+    };
+
     const renderQueue = () => {
       if (!listEl) return;
       if (!queue.length) {
@@ -10569,9 +10795,10 @@ renderNewTabShortcuts();
       }
       listEl.innerHTML = "";
       queue.forEach((tr, i) => {
-        const row = document.createElement("button");
-        row.type = "button";
+        const row = document.createElement("div");
         row.className = "mp-item" + (i === curIdx ? " active" : "");
+        row.setAttribute("role", "button");
+        row.tabIndex = 0;
         if (tr.art) {
           const img = document.createElement("img");
           img.className = "mp-item-art";
@@ -10595,48 +10822,76 @@ renderNewTabShortcuts();
         t.textContent = tr.title || "Untitled";
         const a = document.createElement("div");
         a.className = "mp-item-a";
-        a.textContent = tr.artist || "Unknown";
+        a.textContent = tr.artist + (tr.albumTitle && !inAlbumView ? " · " + tr.albumTitle : "");
         info.append(t, a);
+        row.appendChild(info);
+        if (tr.albumId && !inAlbumView) {
+          const ab = document.createElement("button");
+          ab.type = "button";
+          ab.className = "mp-album-btn";
+          ab.textContent = "Album";
+          ab.title = "Open " + (tr.albumTitle || "album");
+          ab.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            openAlbumView(tr.albumId, tr.albumTitle, tr.art, tr.artist);
+          });
+          row.appendChild(ab);
+        }
         const d = document.createElement("div");
         d.className = "mp-item-d";
         d.textContent = tr.duration ? fmtTime(tr.duration) : "";
-        row.append(info, d);
+        row.appendChild(d);
         row.addEventListener("click", () => playIndex(i));
         listEl.appendChild(row);
       });
     };
 
-    const fetchJsonSmart = async (url) => {
-      try {
-        const r = await fetch(url);
-        if (r.ok) return await r.json();
-      } catch {}
-      if (window.__wavedStandalone && typeof window.__wavedStandalone.wispRequest === "function") {
-        const res = await window.__wavedStandalone.wispRequest(url, { lane: "bulk", timeoutMs: 15000 });
-        if (res && res.status >= 200 && res.status < 400 && res.bodyBytes) {
-          return JSON.parse(new TextDecoder().decode(res.bodyBytes));
+    const resolveTrackStream = async (tr) => {
+      if (tr.localUrl) return tr.localUrl;
+      if (tr.streamUrl) return tr.streamUrl;
+      if (tr.provider === "hifi") {
+        for (const q of ["HIGH", "LOSSLESS", "LOW"]) {
+          const d = await hifiGet("/track/?id=" + encodeURIComponent(tr.id) + "&quality=" + q);
+          const u = extractHifiStreamUrl(d);
+          if (u) {
+            tr.streamUrl = u;
+            return u;
+          }
+        }
+      } else if (tr.provider === "yt") {
+        const d = await fetchJsonSmart("https://api.piped.private.coffee/streams/" + encodeURIComponent(tr.id), 8000);
+        const streams = (d && Array.isArray(d.audioStreams)) ? d.audioStreams : [];
+        const best = streams.find((s) => /mp4|m4a/i.test(s.mimeType || "")) || streams[0];
+        if (best && best.url) {
+          tr.streamUrl = best.url;
+          return best.url;
         }
       }
-      return null;
+      return "";
     };
 
     const loadStreamUrl = async (tr) => {
-      if (tr.localUrl) return tr.localUrl;
-      if (tr.streamUrl) {
-        try {
-          audio.src = tr.streamUrl;
+      const u = await resolveTrackStream(tr);
+      if (!u) return "";
+      if (tr.localUrl) {
+        audio.src = tr.localUrl;
+        await audio.play();
+        return tr.localUrl;
+      }
+      try {
+        audio.src = u;
+        await audio.play();
+        return u;
+      } catch {}
+      if (window.__wavedStandalone && typeof window.__wavedStandalone.wispRequest === "function") {
+        const res = await window.__wavedStandalone.wispRequest(u, { lane: "bulk", timeoutMs: 30000 });
+        if (res && res.status >= 200 && res.status < 400 && res.bodyBytes) {
+          const ct = (res.headers && (res.headers["content-type"] || res.headers["Content-Type"])) || "audio/mp4";
+          const bUrl = URL.createObjectURL(new Blob([res.bodyBytes], { type: Array.isArray(ct) ? ct[0] : String(ct) }));
+          tr.localUrl = bUrl;
+          audio.src = bUrl;
           await audio.play();
-          return tr.streamUrl;
-        } catch {}
-        if (window.__wavedStandalone && typeof window.__wavedStandalone.wispRequest === "function") {
-          const res = await window.__wavedStandalone.wispRequest(tr.streamUrl, { lane: "bulk", timeoutMs: 30000 });
-          if (res && res.status >= 200 && res.status < 400 && res.bodyBytes) {
-            const bUrl = URL.createObjectURL(new Blob([res.bodyBytes], { type: "audio/mpeg" }));
-            tr.localUrl = bUrl;
-            audio.src = bUrl;
-            await audio.play();
-            return bUrl;
-          }
+          return bUrl;
         }
       }
       return "";
@@ -10649,6 +10904,15 @@ renderNewTabShortcuts();
       ensureAudioGraph();
       if (nameEl) nameEl.textContent = tr.title || "Untitled";
       if (artistEl) artistEl.textContent = tr.artist || "Unknown";
+      if (albumLinkEl) {
+        if (tr.albumId && tr.albumTitle) {
+          albumLinkEl.textContent = tr.albumTitle;
+          albumLinkEl.hidden = false;
+          albumLinkEl.onclick = () => openAlbumView(tr.albumId, tr.albumTitle, tr.art, tr.artist);
+        } else {
+          albumLinkEl.hidden = true;
+        }
+      }
       if (artEl) {
         if (tr.art) {
           artEl.innerHTML = "";
@@ -10663,56 +10927,79 @@ renderNewTabShortcuts();
       }
       renderQueue();
       try {
-        if (tr.localUrl) {
-          audio.src = tr.localUrl;
-          await audio.play();
-        } else {
-          await loadStreamUrl(tr);
-        }
+        await loadStreamUrl(tr);
       } catch {}
       syncPlayIcon();
     };
 
     const searchTracks = async (q) => {
+      inAlbumView = false;
+      if (albumBarEl) albumBarEl.hidden = true;
       if (listEl) listEl.innerHTML = '<div class="mp-status">Searching...</div>';
       const query = String(q || "").trim();
-      const url = query
-        ? "https://discoveryprovider.audius.co/v1/tracks/search?query=" + encodeURIComponent(query) + "&limit=18&app_name=waved"
-        : "https://discoveryprovider.audius.co/v1/tracks/trending?limit=18&app_name=waved";
       let tracks = [];
-      try {
-        const data = await fetchJsonSmart(url);
+
+      if (query) {
+        const hd = await hifiGet("/search/?s=" + encodeURIComponent(query));
+        const items = (hd && hd.data && Array.isArray(hd.data.items))
+          ? hd.data.items
+          : (hd && Array.isArray(hd.items) ? hd.items : []);
+        tracks = items.map((x) => mapHifiTrack(x)).filter(Boolean);
+      }
+
+      if (!tracks.length) {
+        const aUrl = query
+          ? "https://discoveryprovider.audius.co/v1/tracks/search?query=" + encodeURIComponent(query) + "&limit=18&app_name=waved"
+          : "https://discoveryprovider.audius.co/v1/tracks/trending?limit=18&app_name=waved";
+        const data = await fetchJsonSmart(aUrl, 8000);
         if (data && Array.isArray(data.data)) {
           tracks = data.data.filter((x) => x && x.id && x.title).map((x) => ({
             id: x.id,
+            provider: "audius",
             title: x.title,
             artist: (x.user && (x.user.name || x.user.handle)) || "Audius",
+            albumId: "",
+            albumTitle: "",
             duration: Number(x.duration) || 0,
             art: (x.artwork && (x.artwork["150x150"] || x.artwork["480x480"])) || "",
             streamUrl: "https://discoveryprovider.audius.co/v1/tracks/" + encodeURIComponent(x.id) + "/stream?app_name=waved"
           }));
         }
-      } catch {}
-      if (!tracks.length && query) {
-        try {
-          const it = await fetchJsonSmart("https://itunes.apple.com/search?media=music&limit=15&term=" + encodeURIComponent(query));
-          if (it && Array.isArray(it.results)) {
-            tracks = it.results.filter((x) => x && x.previewUrl).map((x) => ({
-              id: String(x.trackId || Math.random()),
-              title: x.trackName || "Untitled",
-              artist: x.artistName || "Unknown",
-              duration: Math.round((Number(x.trackTimeMillis) || 30000) / 1000),
-              art: x.artworkUrl100 || "",
-              streamUrl: x.previewUrl
-            }));
-          }
-        } catch {}
       }
+
+      if (!tracks.length && query) {
+        const pd = await fetchJsonSmart("https://api.piped.private.coffee/search?q=" + encodeURIComponent(query) + "&filter=music_songs", 8000);
+        if (pd && Array.isArray(pd.items)) {
+          tracks = pd.items.filter((x) => x && x.url && x.url.includes("v=")).slice(0, 18).map((x) => ({
+            id: x.url.split("v=")[1].split("&")[0],
+            provider: "yt",
+            title: x.title || "Untitled",
+            artist: x.uploaderName || "YouTube Music",
+            albumId: "",
+            albumTitle: "",
+            duration: Number(x.duration) || 0,
+            art: x.thumbnail || "",
+            streamUrl: ""
+          }));
+        }
+      }
+
       const locals = queue.filter((x) => x.isUpload);
       queue = [...locals, ...tracks];
+      savedSearchQueue = queue.slice();
       curIdx = -1;
       renderQueue();
     };
+
+    if (albumBackBtn) {
+      albumBackBtn.addEventListener("click", () => {
+        inAlbumView = false;
+        if (albumBarEl) albumBarEl.hidden = true;
+        queue = savedSearchQueue.slice();
+        curIdx = -1;
+        renderQueue();
+      });
+    }
 
     audio.addEventListener("play", syncPlayIcon);
     audio.addEventListener("pause", syncPlayIcon);
