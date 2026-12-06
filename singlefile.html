@@ -346,15 +346,15 @@ body {
   background: var(--w-bg);
   color: var(--w-tx);
   overflow-y: auto;
-  padding: 26px 24px 64px;
+  padding: 14px 20px 48px;
 }
 
 .games-shell {
-  width: min(1240px, 100%);
+  width: min(1260px, 100%);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 10px;
 }
 
 .games-topbar {
@@ -924,11 +924,54 @@ body {
 }
 
 .setp-swatch {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
   flex: none;
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  object-fit: contain;
+  display: block;
+}
+
+.setp-cloak-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  gap: 8px;
+}
+
+.setp-cloak-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--w-bd);
+  background: var(--w-bg);
+  color: var(--w-mut);
+  font: 500 13px inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+}
+
+.setp-cloak-card:hover {
+  background: var(--w-soft);
+  border-color: var(--w-bd-hi);
+  color: var(--w-tx);
+  transform: translateY(-1px);
+}
+
+.setp-cloak-card.active {
+  background: var(--w-soft);
+  border-color: var(--w-acc);
+  color: var(--w-tx);
+}
+
+.setp-cloak-card img {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  object-fit: contain;
+  flex: none;
 }
 
 .setp-tabs {
@@ -1002,12 +1045,12 @@ body {
   display: flex;
   gap: 8px;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .setp-in {
   width: 100%;
-  min-width: 180px;
+  min-width: 0;
   height: 40px;
   min-height: 40px;
   padding: 0 13px;
@@ -1023,6 +1066,7 @@ body {
 .setp-in-row > .setp-in {
   flex: 1;
   width: auto;
+  min-width: 0;
 }
 
 .setp-btn-sm {
@@ -3421,7 +3465,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                 </div>
               </div>
               <div id="extp-popup-sub" class="extp-popup-sub"></div>
-              <iframe id="extp-popup-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+              <iframe id="extp-popup-frame" src="about:blank"></iframe>
             </div>
           </div>
           <div id="settings-page-panel" hidden>
@@ -3432,20 +3476,9 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                 </div>
                 <div id="setp-tabs" class="setp-tabs">
                   <button type="button" class="setp-tab on" data-stab="cloaking">Cloaking</button>
-                  <button type="button" class="setp-tab" data-stab="themes">Themes</button>
                   <button type="button" class="setp-tab" data-stab="proxy">Proxy</button>
                   <button type="button" class="setp-tab" data-stab="data">Data</button>
                   <button type="button" class="setp-tab" data-stab="version">Version</button>
-                </div>
-              </div>
-
-              <div id="setp-pane-themes" class="setp-section" hidden>
-                <div class="setp-card col">
-                  <div class="settings-row-text">
-                    <span class="settings-row-title">Interface Theme</span>
-                    <span class="settings-row-sub">Customize the color palette across the entire Waved browser</span>
-                  </div>
-                  <div id="setp-theme-grid" class="setp-themes"></div>
                 </div>
               </div>
 
@@ -3455,13 +3488,13 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                     <span class="settings-row-title">Tab Cloak Preset</span>
                     <span class="settings-row-sub">Disguise tab title &amp; icon (works in about:blank)</span>
                   </div>
-                  <div id="setp-cloak-seg" class="settings-seg">
-                    <button type="button" class="settings-seg-btn" data-cloak="off">Off</button>
-                    <button type="button" class="settings-seg-btn" data-cloak="docs">Docs</button>
-                    <button type="button" class="settings-seg-btn" data-cloak="classroom">Classroom</button>
-                    <button type="button" class="settings-seg-btn" data-cloak="canvas">Canvas</button>
-                    <button type="button" class="settings-seg-btn" data-cloak="drive">Drive</button>
-                    <button type="button" class="settings-seg-btn" data-cloak="clever">Clever</button>
+                  <div id="setp-cloak-seg" class="setp-cloak-grid">
+                    <button type="button" class="setp-cloak-card" data-cloak="off"><img src="https://minecraft.wiki/images/Debug_Stick.gif?c7249" style="image-rendering:pixelated;" alt="" /><span>Waved (Off)</span></button>
+                    <button type="button" class="setp-cloak-card" data-cloak="docs"><img src="https://www.google.com/s2/favicons?domain=docs.google.com&sz=64" alt="" /><span>Google Docs</span></button>
+                    <button type="button" class="setp-cloak-card" data-cloak="classroom"><img src="https://www.google.com/s2/favicons?domain=classroom.google.com&sz=64" alt="" /><span>Classroom</span></button>
+                    <button type="button" class="setp-cloak-card" data-cloak="canvas"><img src="https://www.google.com/s2/favicons?domain=instructure.com&sz=64" alt="" /><span>Canvas</span></button>
+                    <button type="button" class="setp-cloak-card" data-cloak="drive"><img src="https://www.google.com/s2/favicons?domain=drive.google.com&sz=64" alt="" /><span>Google Drive</span></button>
+                    <button type="button" class="setp-cloak-card" data-cloak="clever"><img src="https://www.google.com/s2/favicons?domain=clever.com&sz=64" alt="" /><span>Clever</span></button>
                   </div>
                 </div>
                 <div class="setp-card col">
@@ -3492,6 +3525,13 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
               </div>
 
               <div id="setp-pane-proxy" class="setp-section" hidden>
+                <div class="setp-card col">
+                  <div class="settings-row-text">
+                    <span class="settings-row-title">Interface Theme</span>
+                    <span class="settings-row-sub">Customize the color palette across the entire Waved browser</span>
+                  </div>
+                  <div id="setp-theme-grid" class="setp-themes"></div>
+                </div>
                 <div class="setp-card col">
                   <div class="settings-row-text">
                     <span class="settings-row-title">Search Engine</span>
@@ -3624,7 +3664,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         <button type="button" id="btn-extpop-manage" class="extp-btn">Manage Extensions</button>
       </div>
     </div>
-    <div id="crx-bg-host" hidden></div>
+    <div id="crx-bg-host" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;"></div>
 
     <div id="wisp-popover" hidden>
       <div class="session-head">
@@ -3755,7 +3795,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           <input id="shortcut-name-input" class="shortcut-input" type="text" placeholder="Name (optional)" spellcheck="false" />
           <div class="shortcut-actions">
             <button type="button" id="btn-shortcut-cancel" class="session-btn">Cancel</button>
-            <button type="submit" class="session-btn" style="background:rgba(138,180,248,0.28);border-color:rgba(147,197,253,0.55);">Add</button>
+            <button type="submit" class="session-btn" style="background:var(--w-acc);border-color:var(--w-acc);color:var(--w-bg);">Add</button>
           </div>
         </form>
       </div>
@@ -5905,14 +5945,15 @@ let cwsSearchResults = [];
 let cwsLastQuery = "";
 const CRX_DB_NAME = "waved_crx_exts_v1";
 const CWS_FEATURED = [
-  { id: "eimadpbcbfnmbkopoojfekhnkhdbieeh", name: "Dark Reader", tag: "Theme", desc: "Dark mode for every website with customizable brightness and contrast." },
-  { id: "mnjggcdmjocbbbhaepdhchncahnbgone", name: "SponsorBlock for YouTube", tag: "YouTube", desc: "Skip sponsorship segments, intros, and outros on YouTube videos." },
-  { id: "gebbhagfogifgggkldgodflihgfeippi", name: "Return YouTube Dislike", tag: "YouTube", desc: "Restores the dislike count on YouTube videos." },
-  { id: "dbepggeogbaibhgnhhndojpepiihcmeb", name: "Vimium", tag: "Productivity", desc: "Keyboard shortcuts for navigation and control in the spirit of Vim." },
-  { id: "khncfooichmfjbepaaaebmommgaepoid", name: "Unhook", tag: "YouTube", desc: "Hide YouTube recommended videos, shorts, comments, and distractions." },
-  { id: "clngdbkpkpeebahjckkjfobafhncgmne", name: "Stylus", tag: "Theme", desc: "Redesign the web with custom CSS userstyles for any website." },
-  { id: "ponfpcnoihfmfllpaingbgckeeldkhle", name: "Enhancer for YouTube", tag: "YouTube", desc: "Playback speed, cinema mode, volume booster, and custom controls for YouTube." },
-  { id: "hbkpclpemjeibhioopcebchdmohaieln", name: "BTRoblox", tag: "Gaming", desc: "Better Roblox — enhances the Roblox website with cleaner layouts and tools." }
+  { id: "dhdgffkkebhmkfjojejmpbldmpobfkfo", name: "Tampermonkey", tag: "Scripts", icon: "https://www.google.com/s2/favicons?domain=tampermonkey.net&sz=128", desc: "The world's most popular userscript manager for customizing websites." },
+  { id: "eimadpbcbfnmbkopoojfekhnkhdbieeh", name: "Dark Reader", tag: "Theme", icon: "https://www.google.com/s2/favicons?domain=darkreader.org&sz=128", desc: "Dark mode for every website with customizable brightness and contrast." },
+  { id: "mnjggcdmjocbbbhaepdhchncahnbgone", name: "SponsorBlock for YouTube", tag: "YouTube", icon: "https://www.google.com/s2/favicons?domain=sponsor.ajay.app&sz=128", desc: "Skip sponsorship segments, intros, and outros on YouTube videos." },
+  { id: "gebbhagfogifgggkldgodflihgfeippi", name: "Return YouTube Dislike", tag: "YouTube", icon: "https://www.google.com/s2/favicons?domain=returnyoutubedislike.com&sz=128", desc: "Restores the dislike count on YouTube videos." },
+  { id: "dbepggeogbaibhgnhhndojpepiihcmeb", name: "Vimium", tag: "Productivity", icon: "https://www.google.com/s2/favicons?domain=vimium.github.io&sz=128", desc: "Keyboard shortcuts for navigation and control in the spirit of Vim." },
+  { id: "khncfooichmfjbepaaaebmommgaepoid", name: "Unhook", tag: "YouTube", icon: "https://www.google.com/s2/favicons?domain=unhook.app&sz=128", desc: "Hide YouTube recommended videos, shorts, comments, and distractions." },
+  { id: "clngdbkpkpeebahjckkjfobafhncgmne", name: "Stylus", tag: "Theme", icon: "https://www.google.com/s2/favicons?domain=add0n.com&sz=128", desc: "Redesign the web with custom CSS userstyles for any website." },
+  { id: "ponfpcnoihfmfllpaingbgckeeldkhle", name: "Enhancer for YouTube", tag: "YouTube", icon: "https://www.google.com/s2/favicons?domain=mrfdev.com&sz=128", desc: "Playback speed, cinema mode, volume booster, and custom controls for YouTube." },
+  { id: "hbkpclpemjeibhioopcebchdmohaieln", name: "BTRoblox", tag: "Gaming", icon: "https://www.google.com/s2/favicons?domain=roblox.com&sz=128", desc: "Better Roblox — enhances the Roblox website with cleaner layouts and tools." }
 ];
 
 function crxOpenDb() {
@@ -5994,8 +6035,13 @@ function crxMatchesUrl(matches, excludes, url) {
 
 window.__WAVED_CRX_BRIDGE = {
   bgHandlers: new Map(),
-  registerBg(extId, handlers) {
+  bgWindows: new Map(),
+  registerBg(extId, handlers, win) {
     this.bgHandlers.set(extId, handlers);
+    if (win) this.bgWindows.set(extId, win);
+  },
+  getBgWindow(extId) {
+    return this.bgWindows.get(extId) || null;
   },
   getActiveTab() {
     let tab = browserTabs.find((t) => t.id === activeTabId && !t.isExtPage && !t.isSettingsPage && !t.isGamesPage && !t.isGame && t.url && t.frameEl);
@@ -6245,7 +6291,7 @@ function buildCrxScriptBundle(ext, jsList, role = "content") {
         getPlatformInfo:function(cb){var info={os:"linux",arch:"x86-64",nacl_arch:"x86-64"};if(typeof cb==="function")cb(info);return Promise.resolve(info)},
         getBrowserInfo:function(cb){var info={name:"Chrome",vendor:"Google",version:"131.0.0.0",buildID:""};if(typeof cb==="function")cb(info);return Promise.resolve(info)},
         openOptionsPage:function(cb){if(typeof cb==="function")cb();return Promise.resolve()},
-        getBackgroundPage:function(cb){if(typeof cb==="function")cb(window);return Promise.resolve(window)},
+        getBackgroundPage:function(cb){var w=(__br&&__br.getBgWindow(__id))||window;if(typeof cb==="function")cb(w);return Promise.resolve(w)},
         sendMessage:function(a,b,c){
           var msg=typeof a==="string"&&b!==undefined&&typeof b!=="function"?b:a;
           var cb=typeof b==="function"?b:(typeof c==="function"?c:null);
@@ -6371,7 +6417,7 @@ function buildCrxScriptBundle(ext, jsList, role = "content") {
         onMessage:function(msg,sender,sendResp){return __onMsg._emit(msg,sender,sendResp)},
         onConnect:function(port){__onConn._emit(port)},
         onStorage:function(changes,area){__onChanged._emit(changes,area)}
-      });
+      },window);
     } else if(__role==="content"){
       try{
         window.__WAVED_CRX_RECEIVERS=window.__WAVED_CRX_RECEIVERS||{};
@@ -7029,7 +7075,16 @@ function renderExtensionsPage() {
       top.className = "extp-card-top";
       const ico = document.createElement("div");
       ico.className = "extp-ico";
-      ico.textContent = pick.name.charAt(0);
+      if (pick.icon) {
+        const img = document.createElement("img");
+        img.src = pick.icon;
+        img.alt = "";
+        img.referrerPolicy = "no-referrer";
+        img.onerror = () => { img.remove(); ico.textContent = pick.name.charAt(0); };
+        ico.appendChild(img);
+      } else {
+        ico.textContent = pick.name.charAt(0);
+      }
       const info = document.createElement("div");
       info.className = "extp-info";
       const nrow = document.createElement("div");
@@ -7102,45 +7157,104 @@ function resolveCrxRelPath(baseDir, rel) {
   return out.join("/");
 }
 
-function buildCrxBlobEnv(ext, baseDir, trackArr) {
+function writeIframeHtml(frm, html) {
+  try {
+    const doc = frm.contentDocument || frm.contentWindow?.document;
+    if (doc) {
+      doc.open();
+      doc.write(html);
+      doc.close();
+      return true;
+    }
+  } catch {}
+  frm.srcdoc = html;
+  return false;
+}
+
+function inlineCrxDocument(ext, rawHtml, baseDir, role) {
   const pf = ext.popupFiles || {};
-  const urlMap = {};
-  const imports = {};
+  const textMap = {};
+  const assetMap = {};
   for (const [k, entry] of Object.entries(pf)) {
-    let url = "";
-    if (entry.t === 0) {
-      url = entry.d;
-    } else if (entry.m === "text/css") {
-      const cDir = k.includes("/") ? k.slice(0, k.lastIndexOf("/") + 1) : "";
-      const rewrittenCss = entry.d.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi, (m, q, ref) => {
-        const tgt = resolveCrxRelPath(cDir, ref);
-        const hit = tgt && (pf[tgt] || pf[ref.replace(/^\/+/, "")]);
-        if (hit && hit.t === 0) return 'url("' + hit.d + '")';
-        return m;
-      });
-      url = URL.createObjectURL(new Blob([rewrittenCss], { type: "text/css" }));
-      if (trackArr) trackArr.push(url);
-    } else {
-      url = URL.createObjectURL(new Blob([entry.d], { type: entry.m }));
-      if (trackArr) trackArr.push(url);
-    }
-    urlMap[k] = url;
-    if (entry.m === "application/javascript") {
-      imports["/" + k] = url;
-      imports["./" + k] = url;
-      imports[k] = url;
-      if (baseDir && k.startsWith(baseDir)) {
-        const subK = k.slice(baseDir.length);
-        imports["./" + subK] = url;
-        imports[subK] = url;
-      }
-    }
+    if (entry.t === 0) assetMap[k] = entry.d;
+    else textMap[k] = entry.d;
   }
-  const importMapTag = Object.keys(imports).length
-    ? '<script type="importmap">' + JSON.stringify({ imports }) + "<\/script>"
+  const lookupText = (ref) => {
+    const tgt = resolveCrxRelPath(baseDir, ref);
+    return (tgt && textMap[tgt]) || textMap[String(ref || "").replace(/^\/+/, "")] || "";
+  };
+  const lookupAsset = (ref) => {
+    const tgt = resolveCrxRelPath(baseDir, ref);
+    return (tgt && assetMap[tgt]) || assetMap[String(ref || "").replace(/^\/+/, "")] || "";
+  };
+  const rewriteCssUrls = (css, cssPath) => {
+    const cDir = cssPath && cssPath.includes("/") ? cssPath.slice(0, cssPath.lastIndexOf("/") + 1) : baseDir;
+    return String(css || "").replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi, (m, q, ref) => {
+      const tgt = resolveCrxRelPath(cDir, ref);
+      const hit = (tgt && assetMap[tgt]) || assetMap[String(ref || "").replace(/^\/+/, "")];
+      return hit ? 'url("' + hit + '")' : m;
+    });
+  };
+  let raw = String(rawHtml || "");
+  raw = raw.replace(/<meta[^>]+http-equiv=["']Content-Security-Policy["'][^>]*>/gi, "");
+  raw = raw.replace(/<link\b[^>]*>/gi, (m) => {
+    if (!/rel=["']stylesheet["']/i.test(m)) return m;
+    const hm = m.match(/href=["']([^"']+)["']/i);
+    if (!hm) return m;
+    const tgt = resolveCrxRelPath(baseDir, hm[1]);
+    const css = lookupText(hm[1]);
+    return css ? "<style>" + rewriteCssUrls(css, tgt).replace(/<\/style>/gi, "<\\/style>") + "</style>" : m;
+  });
+  raw = raw.replace(/<script\b([^>]*)src=["']([^"']+)["']([^>]*)>\s*<\/script>/gi, (m, pre, src, post) => {
+    const code = lookupText(src);
+    if (!code) return m;
+    const isMod = /type=["']module["']/i.test(pre + post);
+    return (isMod ? '<script type="module">' : "<script>") + code.replace(/<\/script>/gi, "<\\/script>") + "<\/script>";
+  });
+  raw = raw.replace(/(<(?:img|source|video|audio)\b[^>]*\bsrc=["'])([^"']+)(["'])/gi, (m, a, src, c) => {
+    const hit = lookupAsset(src);
+    return hit ? (a + hit + c) : m;
+  });
+  const fetchAndImportPatch = `<script>(function(){
+    var __tx=${JSON.stringify(textMap)},__as=${JSON.stringify(assetMap)},__d=${JSON.stringify(baseDir)};
+    function __norm(s){
+      var c=String(s||"").replace(/^chrome-extension:\\/\\/[^/]+\\//i,"").split(/[?#]/)[0].trim();
+      var j=c.indexOf("/")===0?c.slice(1):(__d+c);
+      var out=[];j.split("/").forEach(function(p){if(!p||p===".")return;if(p==="..")out.pop();else out.push(p)});
+      var k=out.join("/");
+      if(k in __tx||k in __as)return k;
+      var k2=c.replace(/^\\/?/,"");
+      return (k2 in __tx||k2 in __as)?k2:"";
+    }
+    window.__WAVED_URL_MAP=Object.assign({},__as);
+    window.importScripts=function(){
+      for(var i=0;i<arguments.length;i++){
+        var k=__norm(arguments[i]);
+        if(k&&__tx[k]){try{(0,eval)(__tx[k])}catch(e){console.warn("[Waved CRX importScripts]",k,e)}}
+      }
+    };
+    var __of=window.fetch;
+    window.fetch=function(r,o){
+      try{
+        var s=typeof r==="string"?r:(r&&r.url)||"";
+        if(s&&!/^https?:/i.test(s)){
+          var k=__norm(s);
+          if(k&&k in __tx)return Promise.resolve(new Response(__tx[k],{status:200,headers:{"Content-Type":k.endsWith(".json")?"application/json":"text/plain"}}));
+          if(k&&k in __as)return __of.call(window,__as[k],o);
+        }
+      }catch{}
+      return __of.call(window,r,o);
+    };
+  })();<\/script>`;
+  const baseCss = role === "popup" ? "<style>html,body{margin:0;min-width:280px;min-height:180px;font-family:system-ui,-apple-system,sans-serif;}</style>" : "";
+  const shimScript = "<script>" + buildCrxScriptBundle(ext, [], role).replace(/<\/script>/gi, "<\\/script>") + "<\/script>";
+  const watchdog = role === "popup"
+    ? `<script>(function(){var errs=[];window.addEventListener("error",function(e){errs.push(e.message||"Script error")});window.addEventListener("unhandledrejection",function(e){errs.push(String(e.reason&&e.reason.message||e.reason||"Async error"))});setTimeout(function(){try{var b=document.body;if(!b)return;var txt=(b.innerText||"").trim();var hasUi=b.querySelector("button,input,select,a,canvas,textarea");if(!txt&&!hasUi){b.style.cssText="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:#12141a;color:#e8eaed;font:13px/1.5 system-ui,sans-serif;text-align:center;";b.innerHTML='<div style="max-width:300px;display:flex;flex-direction:column;gap:8px;align-items:center;"><div style="font-weight:600;font-size:14px;">Extension popup unavailable in web sandbox</div><div style="color:#9aa0a6;font-size:12px;">'+(errs.length?errs[0].replace(/</g,"&lt;"):"This extension requires Chrome-only background/userScripts APIs. Content scripts still run on proxied pages.")+'</div></div>'}}catch{}},2400);})();<\/script>`
     : "";
-  const fetchPatch = `<script>(function(){var __u=${JSON.stringify(urlMap)},__d=${JSON.stringify(baseDir)};window.__WAVED_URL_MAP=__u;var __of=window.fetch;function __map(s){if(!s||/^(https?:|blob:|data:)/i.test(s))return "";var c=String(s).replace(/^chrome-extension:\\/\\/[^/]+\\//i,"").split(/[?#]/)[0].replace(/^\\/?/,"");if(__u[c])return __u[c];if(__d&&__u[__d+c])return __u[__d+c];return ""}window.fetch=function(r,o){try{var s=typeof r==="string"?r:(r&&r.url)||"";var u=__map(s);if(u)return __of.call(window,u,o)}catch{}return __of.call(window,r,o)};var __xo=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){try{var mu=__map(u);if(mu)arguments[1]=mu}catch{}return __xo.apply(this,arguments)};})();<\/script>`;
-  return { urlMap, importMapTag, fetchPatch };
+  const injectHead = baseCss + fetchAndImportPatch + shimScript + watchdog;
+  return /<head[^>]*>/i.test(raw)
+    ? raw.replace(/<head[^>]*>/i, (m) => m + injectHead)
+    : "<!doctype html><html><head>" + injectHead + "</head><body>" + raw + "</body></html>";
 }
 
 async function ensureCrxBackground(ext) {
@@ -7149,22 +7263,19 @@ async function ensureCrxBackground(ext) {
   if (!host || !Array.isArray(ext.bgScripts) || !ext.bgScripts.length) return;
   const first = ext.bgScripts[0];
   const bDir = first.includes("/") ? first.slice(0, first.lastIndexOf("/") + 1) : "";
-  const env = buildCrxBlobEnv(ext, bDir, null);
-  const shim = "<script>" + buildCrxScriptBundle(ext, [], "bg").replace(/<\/script>/gi, "<\\/script>") + "<\/script>";
-  const tags = ext.bgScripts.map((p) => {
-    const u = env.urlMap[p];
-    if (!u) return "";
-    return ext.bgType === "module" ? `<script type="module" src="${u}"><\/script>` : `<script src="${u}"><\/script>`;
+  const scriptTags = ext.bgScripts.map((p) => {
+    return ext.bgType === "module" ? `<script type="module" src="${p}"><\/script>` : `<script src="${p}"><\/script>`;
   }).join("");
-  if (!tags) return;
-  const html = "<!doctype html><html><head>" + env.importMapTag + env.fetchPatch + shim + "</head><body>" + tags + "</body></html>";
-  const docUrl = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  const html = inlineCrxDocument(ext, "<!doctype html><html><head></head><body>" + scriptTags + "</body></html>", bDir, "bg");
   const bf = document.createElement("iframe");
-  bf.setAttribute("sandbox", "allow-scripts allow-same-origin");
-  bf.src = docUrl;
+  bf.src = "about:blank";
   host.appendChild(bf);
   crxBgFrames.set(ext.id, bf);
-  await new Promise((r) => setTimeout(r, 150));
+  await new Promise((res) => {
+    const done = () => setTimeout(res, 120);
+    bf.addEventListener("load", () => { writeIframeHtml(bf, html); done(); }, { once: true });
+    setTimeout(() => { if (bf.contentDocument && !bf.contentDocument.body?.children?.length) writeIframeHtml(bf, html); done(); }, 180);
+  });
 }
 
 async function openCrxPopup(ext) {
@@ -7200,8 +7311,7 @@ async function openCrxPopup(ext) {
   mod.hidden = false;
 
   if ((ext.crxVer || 0) < 3 && /^[a-p]{32}$/i.test(ext.id) && window.__wavedStandalone?.wispRequest) {
-    frm.removeAttribute("src");
-    frm.srcdoc = '<!doctype html><html><body style="margin:0;height:100vh;display:grid;place-items:center;background:#12141a;color:#9aa0a6;font:13px system-ui,sans-serif;"><div style="display:flex;flex-direction:column;align-items:center;gap:12px;"><div style="width:24px;height:24px;border-radius:50%;border:2.5px solid rgba(255,255,255,.15);border-top-color:#8ab4f8;animation:s .7s linear infinite"></div><div>Updating extension runtime...</div></div><style>@keyframes s{to{transform:rotate(360deg)}}</style></body></html>';
+    writeIframeHtml(frm, '<!doctype html><html><body style="margin:0;height:100vh;display:grid;place-items:center;background:#12141a;color:#9aa0a6;font:13px system-ui,sans-serif;"><div style="display:flex;flex-direction:column;align-items:center;gap:12px;"><div style="width:24px;height:24px;border-radius:50%;border:2.5px solid rgba(255,255,255,.15);border-top-color:#8ab4f8;animation:s .7s linear infinite"></div><div>Updating extension runtime...</div></div><style>@keyframes s{to{transform:rotate(360deg)}}</style></body></html>');
     try {
       const crxUrl = "https://clients2.google.com/service/update2/crx?response=redirect&prodversion=131.0.0.0&acceptformat=crx2,crx3&x=id%3D" + ext.id + "%26uc";
       const res = await window.__wavedStandalone.wispRequest(crxUrl, { lane: "bulk", timeoutMs: 25000 });
@@ -7216,44 +7326,10 @@ async function openCrxPopup(ext) {
 
   await ensureCrxBackground(ext);
 
-  revokePopupBlobs();
   const pPath = ext.popupPath || "";
   const pDir = pPath.includes("/") ? pPath.slice(0, pPath.lastIndexOf("/") + 1) : "";
-  const env = buildCrxBlobEnv(ext, pDir, activePopupBlobUrls);
-
-  let raw = String(ext.popupHtml || "");
-  raw = raw.replace(/<meta[^>]+http-equiv=["']Content-Security-Policy["'][^>]*>/gi, "");
-  raw = raw.replace(/<link\b[^>]*>/gi, (m) => {
-    if (!/rel=["']stylesheet["']/i.test(m)) return m;
-    const hm = m.match(/href=["']([^"']+)["']/i);
-    if (!hm) return m;
-    const tgt = resolveCrxRelPath(pDir, hm[1]);
-    const u = (tgt && env.urlMap[tgt]) || env.urlMap[hm[1].replace(/^\/+/, "")];
-    return u ? m.replace(hm[1], u) : m;
-  });
-  raw = raw.replace(/<script\b([^>]*)src=["']([^"']+)["']([^>]*)>/gi, (m, pre, src, post) => {
-    const tgt = resolveCrxRelPath(pDir, src);
-    const u = (tgt && env.urlMap[tgt]) || env.urlMap[src.replace(/^\/+/, "")];
-    return u ? `<script${pre}src="${u}"${post}>` : m;
-  });
-  raw = raw.replace(/(<(?:img|source|video|audio)\b[^>]*\bsrc=["'])([^"']+)(["'])/gi, (m, a, src, c) => {
-    const tgt = resolveCrxRelPath(pDir, src);
-    const u = (tgt && env.urlMap[tgt]) || env.urlMap[src.replace(/^\/+/, "")];
-    return u ? (a + u + c) : m;
-  });
-
-  const baseCss = "<style>html,body{margin:0;min-width:280px;min-height:180px;font-family:system-ui,-apple-system,sans-serif;}</style>";
-  const shimScript = "<script>" + buildCrxScriptBundle(ext, [], "popup").replace(/<\/script>/gi, "<\\/script>") + "<\/script>";
-  const watchdog = `<script>(function(){var errs=[];window.addEventListener("error",function(e){errs.push(e.message||"Script error")});window.addEventListener("unhandledrejection",function(e){errs.push(String(e.reason&&e.reason.message||e.reason||"Async error"))});setTimeout(function(){try{var b=document.body;if(!b)return;var txt=(b.innerText||"").trim();var hasUi=b.querySelector("button,input,select,a,canvas,svg,img,iframe");if(!txt&&!hasUi){b.style.cssText="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:#12141a;color:#e8eaed;font:13px/1.5 system-ui,sans-serif;text-align:center;";b.innerHTML='<div style="max-width:300px;display:flex;flex-direction:column;gap:8px;align-items:center;"><div style="font-weight:600;font-size:14px;">Popup could not render in web sandbox</div><div style="color:#9aa0a6;font-size:12px;">'+(errs.length?errs[0].replace(/</g,"&lt;"):"This extension requires Chrome-only background APIs. Its content scripts still run automatically on proxied pages.")+'</div></div>'}}catch{}},2200);})();<\/script>`;
-  const injectHead = baseCss + env.importMapTag + env.fetchPatch + shimScript + watchdog;
-  const finalHtml = /<head[^>]*>/i.test(raw)
-    ? raw.replace(/<head[^>]*>/i, (m) => m + injectHead)
-    : "<!doctype html><html><head>" + injectHead + "</head><body>" + raw + "</body></html>";
-
-  const docUrl = URL.createObjectURL(new Blob([finalHtml], { type: "text/html" }));
-  activePopupBlobUrls.push(docUrl);
-  frm.removeAttribute("srcdoc");
-  frm.src = docUrl;
+  const finalHtml = inlineCrxDocument(ext, ext.popupHtml, pDir, "popup");
+  writeIframeHtml(frm, finalHtml);
 }
 
 function renderExtPopover() {
@@ -7760,14 +7836,14 @@ window.addEventListener("waved-wisp-change", () => {
 });
 
 const WAVED_THEMES = [
-  { id: "waved", name: "Waved", bg: "#101219", surf: "#181c27", soft: "#222737", hover: "#2a3044", acc: "#8ab4f8" },
-  { id: "midnight", name: "Midnight", bg: "#090c14", surf: "#111726", soft: "#1a2236", hover: "#222c46", acc: "#60a5fa" },
-  { id: "void", name: "Void", bg: "#09090b", surf: "#141417", soft: "#1f1f24", hover: "#292930", acc: "#e4e4e7" },
-  { id: "rose", name: "Rose", bg: "#180d13", surf: "#24141d", soft: "#331c29", hover: "#402434", acc: "#f472b6" },
-  { id: "violet", name: "Violet", bg: "#110e1b", surf: "#1b162b", soft: "#27203d", hover: "#32294e", acc: "#a78bfa" },
-  { id: "ocean", name: "Ocean", bg: "#09141a", surf: "#10212b", soft: "#172f3d", hover: "#1e3d4f", acc: "#38bdf8" },
-  { id: "forest", name: "Forest", bg: "#0b1410", surf: "#13211b", soft: "#1c3027", hover: "#243e33", acc: "#4ade80" },
-  { id: "ember", name: "Ember", bg: "#170f0b", surf: "#241812", soft: "#33221a", hover: "#422c22", acc: "#fb923c" }
+  { id: "waved", name: "Waved", icon: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f30a.svg", bg: "#101219", surf: "#181c27", soft: "#222737", hover: "#2a3044", acc: "#8ab4f8" },
+  { id: "midnight", name: "Midnight", icon: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f319.svg", bg: "#090c14", surf: "#111726", soft: "#1a2236", hover: "#222c46", acc: "#60a5fa" },
+  { id: "void", name: "Void", icon: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f311.svg", bg: "#09090b", surf: "#141417", soft: "#1f1f24", hover: "#292930", acc: "#e4e4e7" },
+  { id: "rose", name: "Rose", icon: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f338.svg", bg: "#180d13", surf: "#24141d", soft: "#331c29", hover: "#402434", acc: "#f472b6" },
+  { id: "violet", name: "Violet", icon: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f52e.svg", bg: "#110e1b", surf: "#1b162b", soft: "#27203d", hover: "#32294e", acc: "#a78bfa" },
+  { id: "ocean", name: "Ocean", icon: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f4a7.svg", bg: "#09141a", surf: "#10212b", soft: "#172f3d", hover: "#1e3d4f", acc: "#38bdf8" },
+  { id: "forest", name: "Forest", icon: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f332.svg", bg: "#0b1410", surf: "#13211b", soft: "#1c3027", hover: "#243e33", acc: "#4ade80" },
+  { id: "ember", name: "Ember", icon: "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f525.svg", bg: "#170f0b", surf: "#241812", soft: "#33221a", hover: "#422c22", acc: "#fb923c" }
 ];
 const WAVED_THEME_KEY = "waved_theme_v1";
 let activeWavedTheme = "waved";
@@ -7799,9 +7875,11 @@ function renderWavedThemeGrid() {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "setp-theme-btn" + (t.id === activeWavedTheme ? " on" : "");
-    const sw = document.createElement("span");
+    const sw = document.createElement("img");
     sw.className = "setp-swatch";
-    sw.style.background = t.acc;
+    sw.src = t.icon;
+    sw.alt = "";
+    sw.referrerPolicy = "no-referrer";
     const sp = document.createElement("span");
     sp.textContent = t.name;
     b.append(sw, sp);
@@ -7822,7 +7900,7 @@ function setSettingsSubTab(name) {
       b.classList.toggle("on", b.dataset.stab === activeSettingsTab);
     });
   }
-  ["cloaking", "themes", "proxy", "data", "version"].forEach((k) => {
+  ["cloaking", "proxy", "data", "version"].forEach((k) => {
     const p = $("setp-pane-" + k);
     if (p) p.hidden = k !== activeSettingsTab;
   });
@@ -7864,7 +7942,7 @@ function renderSettingsWispList() {
 function renderSettingsPage() {
   const cSeg = $("setp-cloak-seg");
   if (cSeg) {
-    cSeg.querySelectorAll(".settings-seg-btn").forEach((b) => {
+    cSeg.querySelectorAll(".setp-cloak-card").forEach((b) => {
       b.classList.toggle("active", b.dataset.cloak === tabCloakPreset);
     });
   }
@@ -7937,7 +8015,7 @@ if (setpTabsEl) {
 }
 const setpCloakSeg = $("setp-cloak-seg");
 if (setpCloakSeg) {
-  setpCloakSeg.querySelectorAll(".settings-seg-btn").forEach((b) => {
+  setpCloakSeg.querySelectorAll(".setp-cloak-card").forEach((b) => {
     b.addEventListener("click", () => {
       applyTabCloakSetting(b.dataset.cloak, tabCloakCustomTitle, tabCloakCustomIcon);
       renderSettingsPage();
@@ -8903,13 +8981,16 @@ renderNewTabShortcuts();
       const n = parseInt(m[1], 16);
       return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
     };
-    const stars = Array.from({ length: 56 }, (_, i) => ({
-      x: ((i * 73.13) % 100) / 100,
-      y: ((i * 41.71) % 62) / 100,
-      r: 0.7 + (i % 3) * 0.45,
-      p: i * 0.9,
-      s: 0.4 + (i % 5) * 0.18
-    }));
+    const makeStar = () => ({
+      x: Math.random(),
+      y: Math.random() * 0.68,
+      r: 0.6 + Math.random() * 1.4,
+      p: Math.random() * Math.PI * 2,
+      s: 0.45 + Math.random() * 1.35,
+      peak: 0.45 + Math.random() * 0.5,
+      prev: 0
+    });
+    const stars = Array.from({ length: 68 }, makeStar);
     let w = 0, h = 0, dpr = 1;
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -8948,7 +9029,16 @@ renderNewTabShortcuts();
       ctx.fillRect(0, 0, w, h);
 
       for (const st of stars) {
-        const a = 0.18 + 0.34 * (0.5 + 0.5 * Math.sin(t * st.s + st.p));
+        const wave = 0.5 + 0.5 * Math.sin(t * st.s + st.p);
+        if (wave < 0.02 && st.prev >= 0.02) {
+          st.x = Math.random();
+          st.y = Math.random() * 0.68;
+          st.r = 0.6 + Math.random() * 1.4;
+          st.peak = 0.45 + Math.random() * 0.5;
+        }
+        st.prev = wave;
+        const a = Math.pow(wave, 2.2) * st.peak;
+        if (a < 0.01) continue;
         ctx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
