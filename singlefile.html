@@ -6883,6 +6883,15 @@ function renderTabs() {
       ico.style.placeItems = "center";
       ico.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4"></path><circle cx="15" cy="12" r="0.8" fill="currentColor"></circle><circle cx="17.5" cy="10" r="0.8" fill="currentColor"></circle><path d="M16.5 6h-9C4.7 6 3 8.1 2.4 11.4l-.8 4.4c-.3 1.7.9 3.2 2.6 3.2 1 0 1.9-.5 2.4-1.4l1.2-1.8c.4-.5 1-.8 1.7-.8h5c.7 0 1.3.3 1.7.8l1.2 1.8c.5.9 1.4 1.4 2.4 1.4 1.7 0 2.9-1.5 2.6-3.2l-.8-4.4C21 8.1 19.3 6 16.5 6Z"></path></svg>';
       row.appendChild(ico);
+    } else if (!t.url) {
+      const im = document.createElement("img");
+      im.className = "tab-icon";
+      im.src = "https://minecraft.wiki/images/Debug_Stick.gif?c7249";
+      im.alt = "";
+      im.referrerPolicy = "no-referrer";
+      im.style.imageRendering = "pixelated";
+      im.onerror = () => im.replaceWith(makeTabFallbackIcon());
+      row.appendChild(im);
     } else if (favCandidates.length) {
       row.appendChild(makeFaviconImg(favCandidates, "tab-icon", (el) => {
         el.replaceWith(makeTabFallbackIcon());
@@ -12478,7 +12487,7 @@ if (document.readyState === "loading") {
   if (!modal || !searchEl || !listEl) return;
 
   const BUILTIN_APPS = [
-    { id: "home", name: "Home", sub: "waved://newtab", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path></svg>', run: () => { if (typeof openNewTabHome === "function") openNewTabHome(); else if (typeof navigate === "function") navigate("waved://newtab"); } },
+    { id: "home", name: "Home", sub: "waved://newtab", group: "Waved", icon: "https://minecraft.wiki/images/Debug_Stick.gif?c7249", run: () => { if (typeof openNewTabHome === "function") openNewTabHome(); else if (typeof navigate === "function") navigate("waved://newtab"); } },
     { id: "games", name: "Games", sub: "waved://games", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4"></path><circle cx="15" cy="12" r="0.8" fill="currentColor"></circle><circle cx="17.5" cy="10" r="0.8" fill="currentColor"></circle><path d="M16.5 6h-9C4.7 6 3 8.1 2.4 11.4l-.8 4.4c-.3 1.7.9 3.2 2.6 3.2 1 0 1.9-.5 2.4-1.4L8 15.5h8l1.4 2.1c.5.9 1.4 1.4 2.4 1.4 1.7 0 2.9-1.5 2.6-3.2l-.8-4.4C21 8.1 19.3 6 16.5 6z"></path></svg>', run: () => { const b = document.getElementById("btn-sidebar-games"); if (b) b.click(); else if (typeof navigate === "function") navigate("waved://games"); } },
     { id: "music", name: "Music", sub: "Music", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>', run: () => { const b = document.getElementById("btn-sidebar-music"); if (b) b.click(); } },
     { id: "extensions", name: "Extensions", sub: "waved://extensions", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a2.2 2.2 0 1 0-3.4 0H7a1 1 0 0 0-1 1v4.3a2.2 2.2 0 1 1 0 3.4V19a1 1 0 0 0 1 1h4.3a2.2 2.2 0 1 0 3.4 0H19a1 1 0 0 0 1-1v-4.3a2.2 2.2 0 1 1 0-3.4V7.3a1 1 0 0 0-1-1h-4.3z"></path></svg>', run: () => { if (typeof openExtensionsTab === "function") openExtensionsTab(); else if (typeof navigate === "function") navigate("waved://extensions"); } },
