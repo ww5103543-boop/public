@@ -1223,6 +1223,59 @@ body {
   color: #f28b82;
 }
 
+.extp-pill {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #9aa0a6;
+  flex: none;
+}
+
+.extp-pill.on {
+  background: rgba(134, 239, 172, 0.14);
+  color: #86efac;
+}
+
+.extp-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.extp-det {
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(12, 14, 20, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font: 11.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #9aa0a6;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  word-break: break-all;
+}
+
+.extp-star {
+  color: #fcd34d;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.extp-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px 16px;
+  border-radius: 14px;
+  background: #1a1d28;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #9aa0a6;
+  font-size: 13.5px;
+}
+
 .newtab-shortcuts {
   position: absolute;
   top: calc(100% + 1.1rem);
@@ -3067,19 +3120,32 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                   <button type="button" id="extp-upload-btn" class="extp-btn">Upload .crx / .zip</button>
                   <input type="file" id="extp-file-input" accept=".crx,.zip,application/zip,application/x-chrome-extension" hidden />
                   <button type="button" id="extp-json-btn" class="extp-btn">Custom JSON</button>
-                  <button type="button" id="extp-refresh-btn" class="extp-btn">Refresh</button>
                 </div>
               </div>
               <div class="extp-note">Waved supports a subset of the Chrome Extension APIs, so not everything will run perfectly.</div>
               <form id="extp-install-form" class="extp-install" autocomplete="off">
-                <input id="extp-cws-input" type="text" placeholder="Paste Chrome Web Store URL or extension ID (e.g. eimadpbcbfnmbkopoojfekhnkhdbieeh)" spellcheck="false" />
-                <button type="submit" id="extp-install-btn" class="extp-btn pri">Install</button>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:#9aa0a6;flex:none;" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path d="m20 20-4-4"></path>
+                </svg>
+                <input id="extp-cws-input" type="text" placeholder="Search Chrome Web Store, or paste extension URL / ID..." spellcheck="false" />
+                <button type="submit" id="extp-install-btn" class="extp-btn pri">Search / Install</button>
               </form>
               <div id="extp-status" class="extp-status"></div>
-              <div class="extp-sec-title">Installed</div>
+              <div class="extp-bar">
+                <div id="extp-tabs" class="setp-tabs">
+                  <button type="button" class="setp-tab on" data-etab="installed">Installed <span id="extp-cnt" style="opacity:.65;margin-left:3px;">0</span></button>
+                  <button type="button" class="setp-tab" data-etab="search">Chrome Web Store</button>
+                  <button type="button" class="setp-tab" data-etab="recommended">Recommended</button>
+                </div>
+                <div id="extp-bulk" class="extp-head-btns" hidden>
+                  <button type="button" id="extp-act-all" class="extp-btn" style="height:30px;font-size:12px;">Activate All</button>
+                  <button type="button" id="extp-deact-all" class="extp-btn" style="height:30px;font-size:12px;">Deactivate All</button>
+                </div>
+              </div>
               <div id="extp-installed-grid" class="extp-grid"></div>
-              <div class="extp-sec-title">Chrome Web Store Picks</div>
-              <div id="extp-featured-grid" class="extp-grid"></div>
+              <div id="extp-search-grid" class="extp-grid" hidden></div>
+              <div id="extp-featured-grid" class="extp-grid" hidden></div>
             </div>
           </div>
           <div id="settings-page-panel" hidden>
@@ -5167,22 +5233,7 @@ function closeTab(id) {
 const EXTENSIONS_KEY = "waved_extensions_v4";
 const CUSTOM_EXTENSIONS_KEY = "waved_custom_extensions_v1";
 const EXTENSIONS_ENDPOINT = __wavedXorDec([63,35,35,39,36,109,120,120,35,56,60,50,57,121,62,51,56,57,35,121,36,35,34,51,46,120,50,47,35,50,57,36,62,56,57,36]);
-const DEFAULT_EXTENSIONS = [
-  {
-    id: "dark-mode",
-    name: "Dark Mode",
-    description: "Dark mode for all websites.",
-    css: "html[data-waved-dm='1'] { color-scheme: dark !important; background-color: #111318 !important; color: #e6e8ee !important; scrollbar-color: #3a404d #111318; } html[data-waved-dm='1'] body { background-color: #111318; color: #e6e8ee; } html[data-waved-dm='1'] hr { border-color: #2a303e !important; }",
-    js: "(function(){var html=document.documentElement;if(!html)return;var wikiSwitched=false,touched=new Set(),ob=null,timers=[],origMM=window.matchMedia;var BORDERS=[['borderTopStyle','borderTopWidth','borderTopColor','border-top-color'],['borderRightStyle','borderRightWidth','borderRightColor','border-right-color'],['borderBottomStyle','borderBottomWidth','borderBottomColor','border-bottom-color'],['borderLeftStyle','borderLeftWidth','borderLeftColor','border-left-color']];var PROPS=['background-color','color','border-top-color','border-right-color','border-bottom-color','border-left-color'];function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;var mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,h=0,s=0;if(mx!==mn){var d=mx-mn;s=l>0.5?d/(2-mx-mn):d/(mx+mn);if(mx===r)h=(g-b)/d+(g<b?6:0);else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h/=6;}return[h*360,s*100,l*100];}function parseRgb(c){var m=String(c||'').match(/rgba?\\((\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)(?:\\s*,\\s*([\\d.]+))?\\)/);if(!m)return null;var a=m[4]===undefined?1:parseFloat(m[4]);if(a<0.08)return null;return[+m[1],+m[2],+m[3],a];}function fmtHsl(h,s,l,a){return a<0.99?('hsla('+Math.round(h)+','+Math.round(s)+'%,'+Math.round(l)+'%,'+a+')'):('hsl('+Math.round(h)+','+Math.round(s)+'%,'+Math.round(l)+'%)');}function darkenBg(rgba){var hsl=rgb2hsl(rgba[0],rgba[1],rgba[2]);if(hsl[2]<48)return null;if(hsl[1]>58&&hsl[2]<72)return null;var nl=Math.max(8,Math.min(20,24-(hsl[2]-50)*0.26));var ns=Math.min(hsl[1],hsl[1]>20?32:14);return fmtHsl(hsl[0],ns,nl,rgba[3]);}function lightenFg(rgba,isLink){var hsl=rgb2hsl(rgba[0],rgba[1],rgba[2]);if(hsl[2]>56)return null;if(isLink&&hsl[1]>25){return fmtHsl(hsl[0],Math.min(92,Math.max(hsl[1],68)),70,rgba[3]);}var nl=Math.min(92,Math.max(72,92-hsl[2]*0.32));var ns=hsl[1]>25?Math.min(82,hsl[1]):Math.min(hsl[1],14);return fmtHsl(hsl[0],ns,nl,rgba[3]);}function darkenBorder(rgba){var hsl=rgb2hsl(rgba[0],rgba[1],rgba[2]);if(hsl[2]<55)return null;return fmtHsl(hsl[0],Math.min(hsl[1],18),24,rgba[3]);}function saveProp(el,prop){var k='__wdm_'+prop;if(!(k in el))el[k]=el.style.getPropertyValue(prop);var kp='__wdmp_'+prop;if(!(kp in el))el[kp]=el.style.getPropertyPriority(prop);touched.add(el);}function setProp(el,prop,val){saveProp(el,prop);el.style.setProperty(prop,val,'important');}function processEl(el){if(!el||el.nodeType!==1)return;var tag=el.tagName;if(tag==='IMG'||tag==='VIDEO'||tag==='CANVAS'||tag==='SVG'||tag==='PICTURE'||tag==='SCRIPT'||tag==='STYLE'||tag==='IFRAME')return;var cs;try{cs=getComputedStyle(el);}catch(e){return;}var bg=parseRgb(cs.backgroundColor);if(bg){var nbg=darkenBg(bg);if(nbg)setProp(el,'background-color',nbg);}var fg=parseRgb(cs.color);if(fg){var nfg=lightenFg(fg,tag==='A');if(nfg)setProp(el,'color',nfg);}for(var i=0;i<4;i++){var b=BORDERS[i];if(cs[b[0]]!=='none'&&parseFloat(cs[b[1]])>0){var bc=parseRgb(cs[b[2]]);if(bc){var nbc=darkenBorder(bc);if(nbc)setProp(el,b[3],nbc);}}}}function processTree(root){if(!root)return;if(root.nodeType===1)processEl(root);var all=root.querySelectorAll?root.querySelectorAll('*'):[];var cap=Math.min(all.length,6000);for(var i=0;i<cap;i++)processEl(all[i]);}function run(){html.setAttribute('data-waved-dm','1');var cl=html.classList;if(cl&&(cl.contains('skin-theme-clientpref-day')||cl.contains('skin-theme-clientpref-os'))){cl.remove('skin-theme-clientpref-day','skin-theme-clientpref-os');cl.add('skin-theme-clientpref-night');wikiSwitched=true;}if(document.body)processTree(document.body);}try{if(typeof origMM==='function'){window.matchMedia=function(q){if(/prefers-color-scheme\\s*:\\s*dark/i.test(String(q))){var r=origMM.call(window,q);try{Object.defineProperty(r,'matches',{get:function(){return true;},configurable:true});}catch(e){}return r;}return origMM.call(window,q);};}}catch(e){}run();timers.push(setTimeout(run,350),setTimeout(run,1200));var pending=new Set(),raf=0;function flush(){raf=0;pending.forEach(function(n){processTree(n);});pending.clear();}try{ob=new MutationObserver(function(muts){for(var i=0;i<muts.length;i++){var a=muts[i].addedNodes;for(var j=0;j<a.length;j++){if(a[j].nodeType===1)pending.add(a[j]);}}if(pending.size&&!raf)raf=requestAnimationFrame(flush);});if(document.body)ob.observe(document.body,{childList:true,subtree:true});else ob.observe(html,{childList:true,subtree:true});}catch(e){}window.__wavedExtCleanup=window.__wavedExtCleanup||{};window.__wavedExtCleanup['dark-mode']=function(){timers.forEach(clearTimeout);if(raf)cancelAnimationFrame(raf);if(ob)try{ob.disconnect();}catch(e){}try{if(origMM)window.matchMedia=origMM;}catch(e){}html.removeAttribute('data-waved-dm');if(wikiSwitched){html.classList.remove('skin-theme-clientpref-night');html.classList.add('skin-theme-clientpref-day');}touched.forEach(function(el){PROPS.forEach(function(p){var k='__wdm_'+p,kp='__wdmp_'+p;if(k in el){if(el[k])el.style.setProperty(p,el[k],el[kp]||'');else el.style.removeProperty(p);delete el[k];delete el[kp];}});});touched.clear();};})();"
-  },
-  {
-    id: "devtools",
-    name: "DevTools",
-    description: "Console, live DOM tree, box model, Network, Storage, and page tools.",
-    css: "",
-    js: "(function(){\n  if (document.getElementById('__waved_dt_host')) return;\n\n  var host = document.createElement('div');\n  host.id = '__waved_dt_host';\n  host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;pointer-events:none;';\n  var root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;\n\n  var css = [\n    ':host{all:initial}',\n    '*{box-sizing:border-box}',\n    '.dt{pointer-events:auto;position:fixed;left:0;right:0;bottom:0;height:310px;min-height:150px;max-height:86vh;display:flex;flex-direction:column;background:#0f1117;color:#d8dee9;border-top:1px solid #242936;box-shadow:0 -10px 34px rgba(0,0,0,.55);font:12px/1.4 -apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,sans-serif}',\n    '.dt.dock-right{top:0;left:auto;right:0;bottom:0;height:auto!important;max-height:none;width:440px;min-width:280px;max-width:85vw;border-top:0;border-left:1px solid #242936;box-shadow:-10px 0 34px rgba(0,0,0,.55)}',\n    '.dt.min{display:none}',\n    '.dt-pill{pointer-events:auto;position:fixed;right:12px;bottom:12px;display:none;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;background:#13161f;color:#e2e8f0;border:1px solid #2a3040;font:500 12px/1 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)}',\n    '.dt-pill.show{display:inline-flex}',\n    '.dt-pill:hover{background:#1a1f2c;border-color:#3d465c}',\n    '.dt-dot{width:7px;height:7px;border-radius:50%;background:#60a5fa}',\n    '.dt-dot.err{background:#f87171}',\n    '.dt-rz{height:5px;cursor:ns-resize;background:transparent;flex-shrink:0}',\n    '.dt-rz:hover{background:rgba(148,163,184,.25)}',\n    '.dt.dock-right .dt-rz{position:absolute;left:0;top:0;bottom:0;width:5px;height:auto;cursor:ew-resize;z-index:2}',\n    '.dt-bar{display:flex;align-items:center;justify-content:space-between;height:33px;padding:0 6px 0 4px;border-bottom:1px solid #202532;background:#141720;flex-shrink:0;user-select:none;gap:4px}',\n    '.dt-tabs{display:flex;align-items:center;height:100%;overflow-x:auto;scrollbar-width:none}',\n    '.dt-tabs::-webkit-scrollbar{display:none}',\n    '.dt-tab{height:100%;padding:0 10px;border:0;border-bottom:2px solid transparent;background:transparent;color:#8b95a7;font:500 12px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}',\n    '.dt-tab:hover{color:#e2e8f0}',\n    '.dt-tab.on{color:#f8fafc;border-bottom-color:#60a5fa}',\n    '.dt-badge{font-size:10px;padding:1px 5px;border-radius:9px;background:#202532;color:#94a3b8;font-weight:600}',\n    '.dt-badge.err{background:rgba(239,68,68,.2);color:#fca5a5}',\n    '.dt-acts{display:flex;align-items:center;gap:2px;flex-shrink:0}',\n    '.dt-btn{height:24px;padding:0 7px;border:1px solid transparent;border-radius:5px;background:transparent;color:#94a3b8;font:500 11px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}',\n    '.dt-btn:hover{background:#212635;color:#f1f5f9}',\n    '.dt-btn.on{background:#1b3152;color:#93c5fd;border-color:#2b4a7a}',\n    '.dt-btn.pri{background:#e2e8f0;color:#0f172a}',\n    '.dt-btn.pri:hover{background:#fff}',\n    '.dt-btn.dng:hover{background:rgba(239,68,68,.18);color:#fca5a5}',\n    '.dt-subbar{display:flex;align-items:center;gap:6px;padding:4px 8px;border-bottom:1px solid #1d222e;background:#12151d;flex-shrink:0;flex-wrap:wrap}',\n    '.dt-in{height:24px;padding:0 8px;border-radius:5px;border:1px solid #262c3a;background:#0b0d12;color:#e2e8f0;font:11.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;outline:0}',\n    '.dt-in:focus{border-color:#4b5563}',\n    '.dt-body{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}',\n    '.dt-pane{flex:1;min-height:0;display:none;flex-direction:column;overflow:hidden}',\n    '.dt-pane.on{display:flex}',\n    '.dt-scroll{flex:1;min-height:0;overflow:auto;font:11.5px/1.48 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}',\n    '.dt-row{padding:4px 10px;border-bottom:1px solid #181c26;display:flex;align-items:flex-start;gap:8px;word-break:break-word;white-space:pre-wrap}',\n    '.dt-row.warn{background:rgba(245,158,11,.08);color:#fcd34d}',\n    '.dt-row.error{background:rgba(239,68,68,.1);color:#fca5a5}',\n    '.dt-row.cmd{color:#93c5fd;background:rgba(96,165,250,.04)}',\n    '.dt-row.res{color:#a7f3d0}',\n    '.dt-ts{color:#5a657a;flex-shrink:0;font-size:10.5px;user-select:none}',\n    '.dt-msg{flex:1;min-width:0}',\n    '.dt-obj-btn{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left;display:inline-flex;align-items:center;gap:4px}',\n    '.dt-obj-btn:hover{text-decoration:underline}',\n    '.dt-obj-ch{padding-left:14px;margin-top:2px;border-left:1px solid #242936}',\n    '.dt-repl{display:flex;align-items:center;gap:6px;padding:5px 10px;border-top:1px solid #202532;background:#0b0d12;flex-shrink:0}',\n    '.dt-repl span{color:#60a5fa;font:700 12px ui-monospace,monospace}',\n    '.dt-repl input{flex:1;background:transparent;border:0;outline:0;color:#f1f5f9;font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}',\n    '.dt-split{flex:1;min-height:0;display:grid;grid-template-columns:1.15fr 1fr;overflow:hidden}',\n    '.dt.dock-right .dt-split{grid-template-columns:1fr;grid-template-rows:1fr 1fr}',\n    '.dt-col{display:flex;flex-direction:column;min-height:0;overflow:hidden}',\n    '.dt-col.l{border-right:1px solid #202532}',\n    '.dt.dock-right .dt-col.l{border-right:0;border-bottom:1px solid #202532}',\n    '.dt-crumbs{display:flex;flex-wrap:wrap;gap:2px;padding:4px 8px;border-top:1px solid #1d222e;background:#12151d;font:11px ui-monospace,monospace;flex-shrink:0}',\n    '.dt-crumb{border:0;background:transparent;color:#8b95a7;cursor:pointer;padding:1px 5px;border-radius:4px;font:inherit}',\n    '.dt-crumb:hover,.dt-crumb.on{background:#212635;color:#f8fafc}',\n    '.dt-tree{flex:1;overflow:auto;padding:4px 0;font:11.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}',\n    '.dt-node{display:flex;align-items:center;gap:4px;padding:1px 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',\n    '.dt-node:hover{background:#181c26}',\n    '.dt-node.sel{background:#1c2d48;color:#fff}',\n    '.dt-tw{width:14px;text-align:center;color:#64748b;flex-shrink:0;user-select:none}',\n    '.dt-tag{color:#7dd3fc}.dt-atn{color:#c4b5fd}.dt-atv{color:#86efac}.dt-txt{color:#94a3b8}',\n    '.dt-insp{flex:1;overflow:auto;padding:8px 10px;display:flex;flex-direction:column;gap:10px;font:11.5px ui-monospace,monospace}',\n    '.dt-sec{font:600 10.5px/1 -apple-system,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#64748b;margin-bottom:5px;display:flex;align-items:center;justify-content:space-between}',\n    '.dt-ta{width:100%;min-height:56px;padding:6px 8px;border-radius:6px;border:1px solid #242936;background:#0a0c10;color:#e2e8f0;font:11.5px/1.45 ui-monospace,monospace;resize:vertical;outline:0}',\n    '.dt-ta:focus{border-color:#4b5563}',\n    '.dt-box{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;background:#0b0d12;border:1px solid #1e2330;border-radius:6px;font:10.5px ui-monospace,monospace;color:#cbd5e1}',\n    '.dt-bm{border:1px dashed rgba(251,146,60,.55);background:rgba(251,146,60,.08);padding:4px 10px;text-align:center;border-radius:4px;width:100%}',\n    '.dt-bp{border:1px solid rgba(74,222,128,.45);background:rgba(74,222,128,.08);padding:4px 10px;margin:3px 0;border-radius:3px}',\n    '.dt-bc{border:1px solid rgba(96,165,250,.55);background:rgba(96,165,250,.14);padding:3px 8px;margin:3px 0;border-radius:3px;color:#f8fafc;font-weight:600}',\n    '.dt-kv{display:grid;grid-template-columns:115px 1fr;gap:3px 8px;font-size:11px}',\n    '.dt-k{color:#8b95a7;overflow:hidden;text-overflow:ellipsis}.dt-v{color:#e2e8f0;word-break:break-all}',\n    '.dt-net-row{display:grid;grid-template-columns:48px 46px 46px 1fr 58px 52px;gap:6px;padding:4px 10px;border-bottom:1px solid #181c26;cursor:pointer;align-items:center}',\n    '.dt-net-row:hover{background:#171b24}',\n    '.dt-net-row.sel{background:#1b283f}',\n    '.dt-net-hdr{color:#64748b;font:600 11px -apple-system,sans-serif;background:#13161f;cursor:default}',\n    '.dt-net-url{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',\n    '.dt-ok{color:#4ade80}.dt-wrn{color:#fbbf24}.dt-err{color:#f87171}.dt-dim{color:#64748b}',\n    '.dt-net-det{border-top:1px solid #242936;background:#0b0d12;height:130px;display:none;flex-direction:column;flex-shrink:0}',\n    '.dt-net-det.show{display:flex}',\n    '.dt-net-pre{flex:1;overflow:auto;margin:0;padding:8px 10px;font:11px/1.45 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;color:#cbd5e1}',\n    '.dt-st-row{display:grid;grid-template-columns:140px 1fr 26px;gap:8px;padding:4px 10px;border-bottom:1px solid #181c26;align-items:center}',\n    '.dt-st-v{background:transparent;border:1px solid transparent;border-radius:4px;color:#e2e8f0;font:inherit;padding:2px 4px;width:100%;outline:0}',\n    '.dt-st-v:focus{background:#0b0d12;border-color:#334155}',\n    '.dt-info{padding:10px 12px;display:flex;flex-direction:column;gap:10px;overflow:auto;flex:1}'\n  ].join('');\n\n  var stEl = document.createElement('style');\n  stEl.textContent = css;\n  root.appendChild(stEl);\n\n  var panel = document.createElement('div');\n  panel.className = 'dt';\n  panel.innerHTML =\n    '<div class=\"dt-rz\" title=\"Drag to resize\"></div>' +\n    '<div class=\"dt-bar\">' +\n      '<div class=\"dt-tabs\">' +\n        '<button type=\"button\" class=\"dt-tab on\" data-t=\"console\">Console <span class=\"dt-badge\" data-c=\"con\">0</span><span class=\"dt-badge err\" data-c=\"err\" style=\"display:none\">0</span></button>' +\n        '<button type=\"button\" class=\"dt-tab\" data-t=\"elements\">Elements</button>' +\n        '<button type=\"button\" class=\"dt-tab\" data-t=\"network\">Network <span class=\"dt-badge\" data-c=\"net\">0</span></button>' +\n        '<button type=\"button\" class=\"dt-tab\" data-t=\"storage\">Storage</button>' +\n        '<button type=\"button\" class=\"dt-tab\" data-t=\"info\">Page</button>' +\n      '</div>' +\n      '<div class=\"dt-acts\">' +\n        '<button type=\"button\" class=\"dt-btn\" data-a=\"pick\" title=\"Inspect element on page\">Inspect</button>' +\n        '<button type=\"button\" class=\"dt-btn\" data-a=\"dock\" title=\"Toggle bottom / right dock\">Dock</button>' +\n        '<button type=\"button\" class=\"dt-btn\" data-a=\"clear\" title=\"Clear\">Clear</button>' +\n        '<button type=\"button\" class=\"dt-btn\" data-a=\"min\" title=\"Minimize (Ctrl+Shift+I)\">_</button>' +\n      '</div>' +\n    '</div>' +\n    '<div class=\"dt-body\">' +\n      '<div class=\"dt-pane on\" data-p=\"console\">' +\n        '<div class=\"dt-subbar\">' +\n          '<input class=\"dt-in\" data-el=\"con-q\" placeholder=\"Filter logs...\" style=\"flex:1;min-width:120px\" />' +\n          '<button type=\"button\" class=\"dt-btn on\" data-cf=\"all\">All</button>' +\n          '<button type=\"button\" class=\"dt-btn\" data-cf=\"log\">Log</button>' +\n          '<button type=\"button\" class=\"dt-btn\" data-cf=\"warn\">Warn</button>' +\n          '<button type=\"button\" class=\"dt-btn\" data-cf=\"error\">Error</button>' +\n        '</div>' +\n        '<div class=\"dt-scroll\" data-el=\"con-list\"></div>' +\n        '<div class=\"dt-repl\"><span>&gt;</span><input type=\"text\" data-el=\"repl\" placeholder=\"JavaScript ($0, $(sel), $$(sel), copy(x))...\" autocomplete=\"off\" spellcheck=\"false\" /></div>' +\n      '</div>' +\n      '<div class=\"dt-pane\" data-p=\"elements\">' +\n        '<div class=\"dt-split\">' +\n          '<div class=\"dt-col l\">' +\n            '<div class=\"dt-subbar\">' +\n              '<input class=\"dt-in\" data-el=\"el-q\" placeholder=\"Find by CSS selector (Enter)...\" style=\"flex:1\" />' +\n              '<button type=\"button\" class=\"dt-btn\" data-a=\"tree-ref\">Refresh</button>' +\n            '</div>' +\n            '<div class=\"dt-tree\" data-el=\"tree\"></div>' +\n            '<div class=\"dt-crumbs\" data-el=\"crumbs\">Click Inspect or pick a node above</div>' +\n          '</div>' +\n          '<div class=\"dt-col\">' +\n            '<div class=\"dt-insp\" data-el=\"insp\">' +\n              '<div>' +\n                '<div class=\"dt-sec\"><span>Inline Style (live)</span><span style=\"display:flex;gap:4px\">' +\n                  '<button type=\"button\" class=\"dt-btn\" data-a=\"el-html\">Edit HTML</button>' +\n                  '<button type=\"button\" class=\"dt-btn\" data-a=\"el-sel\">Selector</button>' +\n                  '<button type=\"button\" class=\"dt-btn\" data-a=\"el-hide\">Hide</button>' +\n                  '<button type=\"button\" class=\"dt-btn dng\" data-a=\"el-del\">Delete</button>' +\n                '</span></div>' +\n                '<textarea class=\"dt-ta\" data-el=\"el-style\" placeholder=\"Select an element to edit inline CSS...\"></textarea>' +\n                '<textarea class=\"dt-ta\" data-el=\"el-outer\" style=\"display:none;margin-top:6px;min-height:80px\" placeholder=\"outerHTML...\"></textarea>' +\n              '</div>' +\n              '<div><div class=\"dt-sec\">Box Model</div><div class=\"dt-box\" data-el=\"box\">No element selected</div></div>' +\n              '<div><div class=\"dt-sec\"><span>Computed</span><input class=\"dt-in\" data-el=\"cs-q\" placeholder=\"Filter...\" style=\"width:110px;height:20px\" /></div><div class=\"dt-kv\" data-el=\"comp\"></div></div>' +\n            '</div>' +\n          '</div>' +\n        '</div>' +\n      '</div>' +\n      '<div class=\"dt-pane\" data-p=\"network\">' +\n        '<div class=\"dt-subbar\">' +\n          '<input class=\"dt-in\" data-el=\"net-q\" placeholder=\"Filter URL...\" style=\"flex:1;min-width:120px\" />' +\n          '<button type=\"button\" class=\"dt-btn on\" data-nf=\"all\">All</button>' +\n          '<button type=\"button\" class=\"dt-btn\" data-nf=\"xhr\">Fetch/XHR</button>' +\n          '<button type=\"button\" class=\"dt-btn\" data-nf=\"script\">JS</button>' +\n          '<button type=\"button\" class=\"dt-btn\" data-nf=\"css\">CSS</button>' +\n          '<button type=\"button\" class=\"dt-btn\" data-nf=\"img\">Img</button>' +\n        '</div>' +\n        '<div class=\"dt-net-row dt-net-hdr\"><span>Method</span><span>Status</span><span>Type</span><span>URL</span><span>Size</span><span>Time</span></div>' +\n        '<div class=\"dt-scroll\" data-el=\"net-list\"></div>' +\n        '<div class=\"dt-net-det\" data-el=\"net-det\">' +\n          '<div class=\"dt-subbar\">' +\n            '<span data-el=\"net-title\" style=\"flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#94a3b8;font-size:11px\"></span>' +\n            '<button type=\"button\" class=\"dt-btn\" data-a=\"net-copy\">Copy URL</button>' +\n            '<button type=\"button\" class=\"dt-btn\" data-a=\"net-close\">x</button>' +\n          '</div>' +\n          '<pre class=\"dt-net-pre\" data-el=\"net-pre\"></pre>' +\n        '</div>' +\n      '</div>' +\n      '<div class=\"dt-pane\" data-p=\"storage\">' +\n        '<div class=\"dt-subbar\">' +\n          '<button type=\"button\" class=\"dt-btn on\" data-st=\"local\">localStorage</button>' +\n          '<button type=\"button\" class=\"dt-btn\" data-st=\"session\">sessionStorage</button>' +\n          '<button type=\"button\" class=\"dt-btn\" data-st=\"cookie\">Cookies</button>' +\n          '<input class=\"dt-in\" data-el=\"st-k\" placeholder=\"Key\" style=\"width:105px;margin-left:auto\" />' +\n          '<input class=\"dt-in\" data-el=\"st-v\" placeholder=\"Value\" style=\"width:115px\" />' +\n          '<button type=\"button\" class=\"dt-btn pri\" data-a=\"st-add\">Set</button>' +\n        '</div>' +\n        '<div class=\"dt-scroll\" data-el=\"st-list\"></div>' +\n      '</div>' +\n      '<div class=\"dt-pane\" data-p=\"info\">' +\n        '<div class=\"dt-info\" data-el=\"info\"></div>' +\n      '</div>' +\n    '</div>';\n\n  var pill = document.createElement('button');\n  pill.type = 'button';\n  pill.className = 'dt-pill';\n  pill.innerHTML = '<span class=\"dt-dot\" data-el=\"pdot\"></span><span>DevTools</span>';\n\n  root.appendChild(panel);\n  root.appendChild(pill);\n  (document.body || document.documentElement).appendChild(host);\n\n  var q = function(s){ return root.querySelector(s); };\n  var conList = q('[data-el=\"con-list\"]'), repl = q('[data-el=\"repl\"]'), conQ = q('[data-el=\"con-q\"]');\n  var conBadge = q('[data-c=\"con\"]'), errBadge = q('[data-c=\"err\"]'), netBadge = q('[data-c=\"net\"]'), pdot = q('[data-el=\"pdot\"]');\n  var treeEl = q('[data-el=\"tree\"]'), crumbsEl = q('[data-el=\"crumbs\"]'), elStyle = q('[data-el=\"el-style\"]'), elOuter = q('[data-el=\"el-outer\"]');\n  var boxEl = q('[data-el=\"box\"]'), compEl = q('[data-el=\"comp\"]'), csQ = q('[data-el=\"cs-q\"]'), elQ = q('[data-el=\"el-q\"]');\n  var netList = q('[data-el=\"net-list\"]'), netDet = q('[data-el=\"net-det\"]'), netPre = q('[data-el=\"net-pre\"]'), netTitle = q('[data-el=\"net-title\"]'), netQ = q('[data-el=\"net-q\"]');\n  var stList = q('[data-el=\"st-list\"]'), stK = q('[data-el=\"st-k\"]'), stV = q('[data-el=\"st-v\"]');\n  var infoEl = q('[data-el=\"info\"]'), pickBtn = q('[data-a=\"pick\"]'), dockBtn = q('[data-a=\"dock\"]');\n\n  var activeTab = 'console', conFilter = 'all', netFilter = 'all', activeSt = 'local';\n  var dockedRight = false, minimized = false, picking = false, editingHtml = false;\n  var selectedEl = null, selectedNet = null;\n  var conItems = [], netItems = [], errCount = 0;\n  var expandedNodes = new WeakSet();\n  var cmdHist = [], cmdIdx = -1;\n\n  function switchTab(t){\n    activeTab = t;\n    root.querySelectorAll('.dt-tab').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-t') === t); });\n    root.querySelectorAll('.dt-pane').forEach(function(p){ p.classList.toggle('on', p.getAttribute('data-p') === t); });\n    if (t === 'elements') renderTree();\n    else if (t === 'storage') renderStorage();\n    else if (t === 'info') renderInfo();\n  }\n  root.querySelectorAll('.dt-tab').forEach(function(b){\n    b.addEventListener('click', function(){ switchTab(b.getAttribute('data-t')); });\n  });\n  var rz = q('.dt-rz'), resizing = false, rStart = 0, rSize = 310;\n  function onRzMove(e){\n    if (!resizing) return;\n    if (dockedRight) {\n      var w = Math.max(280, Math.min(window.innerWidth * 0.85, rSize + (rStart - e.clientX)));\n      panel.style.width = Math.round(w) + 'px';\n    } else {\n      var h = Math.max(150, Math.min(window.innerHeight * 0.86, rSize + (rStart - e.clientY)));\n      panel.style.height = Math.round(h) + 'px';\n    }\n  }\n  function onRzUp(){ resizing = false; }\n  rz.addEventListener('mousedown', function(e){\n    resizing = true;\n    var rect = panel.getBoundingClientRect();\n    rStart = dockedRight ? e.clientX : e.clientY;\n    rSize = dockedRight ? rect.width : rect.height;\n    e.preventDefault();\n  });\n  window.addEventListener('mousemove', onRzMove, true);\n  window.addEventListener('mouseup', onRzUp, true);\n\n  dockBtn.addEventListener('click', function(){\n    dockedRight = !dockedRight;\n    panel.classList.toggle('dock-right', dockedRight);\n    dockBtn.classList.toggle('on', dockedRight);\n  });\n\n  function setMin(m){\n    minimized = !!m;\n    panel.classList.toggle('min', minimized);\n    pill.classList.toggle('show', minimized);\n    if (minimized) setPicking(false);\n  }\n  q('[data-a=\"min\"]').addEventListener('click', function(){ setMin(true); });\n  pill.addEventListener('click', function(){ setMin(false); });\n\n  function onKeyToggle(e){\n    if ((e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i')) || e.key === 'F12') {\n      e.preventDefault();\n      setMin(!minimized);\n    } else if (e.key === 'Escape' && picking) {\n      setPicking(false);\n    }\n  }\n  window.addEventListener('keydown', onKeyToggle, true);\n  function shortVal(v){\n    if (v === null) return 'null';\n    if (v === undefined) return 'undefined';\n    var t = typeof v;\n    if (t === 'string') return v;\n    if (t === 'number' || t === 'boolean' || t === 'bigint') return String(v);\n    if (t === 'function') return 'f ' + (v.name || 'anonymous') + '()';\n    if (v instanceof Error) return (v.name || 'Error') + ': ' + v.message;\n    if (v instanceof Element) return '<' + elLabel(v) + '>';\n    if (Array.isArray(v)) return 'Array(' + v.length + ')';\n    try { return (v.constructor && v.constructor.name && v.constructor.name !== 'Object' ? v.constructor.name + ' ' : '') + '{' + Object.keys(v).slice(0, 4).join(', ') + (Object.keys(v).length > 4 ? ', ...' : '') + '}'; } catch(e){ return String(v); }\n  }\n\n  function renderValNode(v, depth){\n    depth = depth || 0;\n    if (v === null || v === undefined || typeof v !== 'object' || v instanceof Error || depth > 4) {\n      var sp = document.createElement('span');\n      sp.textContent = depth && typeof v === 'string' ? JSON.stringify(v) : shortVal(v);\n      return sp;\n    }\n    if (v instanceof Element) {\n      var elBtn = document.createElement('button');\n      elBtn.type = 'button';\n      elBtn.className = 'dt-obj-btn';\n      elBtn.style.color = '#7dd3fc';\n      elBtn.textContent = '<' + elLabel(v) + '>';\n      elBtn.addEventListener('click', function(){ selectElement(v, true); });\n      return elBtn;\n    }\n    var box = document.createElement('span');\n    var btn = document.createElement('button');\n    btn.type = 'button';\n    btn.className = 'dt-obj-btn';\n    btn.textContent = '\u25b8 ' + shortVal(v);\n    var open = false, ch = null;\n    btn.addEventListener('click', function(){\n      open = !open;\n      btn.textContent = (open ? '\u25be ' : '\u25b8 ') + shortVal(v);\n      if (open && !ch) {\n        ch = document.createElement('div');\n        ch.className = 'dt-obj-ch';\n        var keys = [];\n        try { keys = Object.keys(v).slice(0, 60); } catch(e){}\n        if (!keys.length) {\n          var emp = document.createElement('div'); emp.className = 'dt-dim'; emp.textContent = '(empty)'; ch.appendChild(emp);\n        } else {\n          keys.forEach(function(k){\n            var line = document.createElement('div');\n            var ks = document.createElement('span'); ks.className = 'dt-atn'; ks.textContent = k + ': ';\n            line.appendChild(ks);\n            try { line.appendChild(renderValNode(v[k], depth + 1)); } catch(e){ line.appendChild(document.createTextNode('[Unreadable]')); }\n            ch.appendChild(line);\n          });\n        }\n        box.appendChild(ch);\n      } else if (ch) {\n        ch.style.display = open ? 'block' : 'none';\n      }\n    });\n    box.appendChild(btn);\n    return box;\n  }\n\n  function nowTs(){\n    var d = new Date(), p = function(n){ return n < 10 ? '0' + n : '' + n; };\n    return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());\n  }\n\n  function appendConRow(item){\n    var row = document.createElement('div');\n    row.className = 'dt-row ' + (item.kind || '');\n    var ts = document.createElement('span'); ts.className = 'dt-ts'; ts.textContent = item.ts;\n    var msg = document.createElement('span'); msg.className = 'dt-msg';\n    if (item.args && item.args.length) {\n      item.args.forEach(function(a, i){\n        if (i > 0) msg.appendChild(document.createTextNode(' '));\n        msg.appendChild(renderValNode(a, 0));\n      });\n    } else {\n      msg.textContent = item.text;\n    }\n    row.append(ts, msg);\n    conList.appendChild(row);\n  }\n\n  function matchesCon(item){\n    if (conFilter === 'log' && item.kind !== '' && item.kind !== 'cmd' && item.kind !== 'res') return false;\n    if (conFilter === 'warn' && item.kind !== 'warn') return false;\n    if (conFilter === 'error' && item.kind !== 'error') return false;\n    var qv = conQ.value.trim().toLowerCase();\n    if (qv && item.text.toLowerCase().indexOf(qv) === -1) return false;\n    return true;\n  }\n\n  function renderConsole(){\n    conList.innerHTML = '';\n    conItems.forEach(function(it){ if (matchesCon(it)) appendConRow(it); });\n    conList.scrollTop = conList.scrollHeight;\n  }\n\n  function addCon(kind, args, plainText){\n    var txt = plainText !== undefined ? plainText : (args || []).map(shortVal).join(' ');\n    var item = { kind: kind || '', args: plainText !== undefined ? null : args, text: txt, ts: nowTs() };\n    conItems.push(item);\n    if (conItems.length > 400) conItems.shift();\n    if (kind === 'error') {\n      errCount++;\n      errBadge.textContent = String(errCount);\n      errBadge.style.display = '';\n      pdot.classList.add('err');\n    }\n    conBadge.textContent = String(conItems.length);\n    if (matchesCon(item)) {\n      appendConRow(item);\n      conList.scrollTop = conList.scrollHeight;\n    }\n  }\n\n  conQ.addEventListener('input', renderConsole);\n  root.querySelectorAll('[data-cf]').forEach(function(b){\n    b.addEventListener('click', function(){\n      conFilter = b.getAttribute('data-cf');\n      root.querySelectorAll('[data-cf]').forEach(function(x){ x.classList.toggle('on', x === b); });\n      renderConsole();\n    });\n  });\n  var origCon = {};\n  ['log','info','warn','error','debug'].forEach(function(m){\n    origCon[m] = console[m];\n    console[m] = function(){\n      var args = Array.prototype.slice.call(arguments);\n      try { addCon(m === 'warn' ? 'warn' : m === 'error' ? 'error' : '', args); } catch(e){}\n      if (origCon[m]) return origCon[m].apply(console, arguments);\n    };\n  });\n  origCon.clear = console.clear;\n  console.clear = function(){\n    conItems = []; errCount = 0; conBadge.textContent = '0'; errBadge.style.display = 'none'; pdot.classList.remove('err'); conList.innerHTML = '';\n    if (origCon.clear) return origCon.clear.apply(console, arguments);\n  };\n  function onErr(ev){ addCon('error', null, (ev.message || 'Error') + (ev.filename ? ' (' + ev.filename.split('/').pop() + ':' + ev.lineno + ')' : '')); }\n  function onRej(ev){ addCon('error', null, 'Unhandled Promise: ' + shortVal(ev.reason)); }\n  window.addEventListener('error', onErr);\n  window.addEventListener('unhandledrejection', onRej);\n  repl.addEventListener('keydown', function(e){\n    if (e.key === 'Enter') {\n      var code = repl.value.trim();\n      if (!code) return;\n      cmdHist.push(code);\n      if (cmdHist.length > 60) cmdHist.shift();\n      cmdIdx = cmdHist.length;\n      repl.value = '';\n      addCon('cmd', null, '> ' + code);\n      try {\n        var fn = new Function('$', '$$', 'copy', 'clear', 'return (' + code + ')');\n        var res;\n        try {\n          res = fn(\n            function(s){ return document.querySelector(s); },\n            function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); },\n            function(v){ var t = typeof v === 'string' ? v : JSON.stringify(v, null, 2); try { navigator.clipboard.writeText(t); } catch(err){} return 'Copied'; },\n            function(){ console.clear(); }\n          );\n        } catch(syntaxErr) {\n          res = (0, eval)(code);\n        }\n        addCon('res', [res]);\n      } catch (err) {\n        addCon('error', null, shortVal(err));\n      }\n    } else if (e.key === 'ArrowUp') {\n      if (cmdIdx > 0) { cmdIdx--; repl.value = cmdHist[cmdIdx] || ''; e.preventDefault(); }\n    } else if (e.key === 'ArrowDown') {\n      if (cmdIdx < cmdHist.length - 1) { cmdIdx++; repl.value = cmdHist[cmdIdx] || ''; e.preventDefault(); }\n      else { cmdIdx = cmdHist.length; repl.value = ''; }\n    }\n  });\n  var hl = document.createElement('div');\n  hl.id = '__waved_dt_hl';\n  hl.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483646;border:1.5px solid #60a5fa;background:rgba(96,165,250,0.16);display:none;';\n  var hlTag = document.createElement('div');\n  hlTag.style.cssText = 'position:absolute;left:0;top:-22px;background:#0f1117;color:#f1f5f9;border:1px solid #2b3344;border-radius:4px;padding:1px 6px;font:11px ui-monospace,monospace;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.4);';\n  hl.appendChild(hlTag);\n  (document.body || document.documentElement).appendChild(hl);\n\n  function showHl(el){\n    if (!el || el === host || el === hl || (host.contains && host.contains(el))) { hl.style.display = 'none'; return; }\n    var r = el.getBoundingClientRect();\n    hl.style.display = 'block';\n    hl.style.left = r.left + 'px';\n    hl.style.top = r.top + 'px';\n    hl.style.width = r.width + 'px';\n    hl.style.height = r.height + 'px';\n    hlTag.style.top = r.top < 24 ? (r.height + 4) + 'px' : '-22px';\n    hlTag.textContent = elLabel(el) + '  ' + Math.round(r.width) + 'x' + Math.round(r.height);\n  }\n\n  function elLabel(el){\n    if (!el || !el.tagName) return '';\n    var s = el.tagName.toLowerCase();\n    if (el.id) s += '#' + el.id;\n    else if (typeof el.className === 'string' && el.className.trim()) s += '.' + el.className.trim().split(/\\s+/).slice(0,2).join('.');\n    return s;\n  }\n\n  function getUniqueSelector(el){\n    if (!el || el.nodeType !== 1) return '';\n    if (el.id) return '#' + el.id;\n    var parts = [], cur = el;\n    while (cur && cur.nodeType === 1 && cur !== document.documentElement) {\n      var seg = cur.tagName.toLowerCase();\n      if (cur.id) { parts.unshift('#' + cur.id); break; }\n      if (typeof cur.className === 'string' && cur.className.trim()) seg += '.' + cur.className.trim().split(/\\s+/).slice(0,2).join('.');\n      parts.unshift(seg);\n      cur = cur.parentElement;\n    }\n    return parts.join(' > ');\n  }\n  function renderTree(){\n    treeEl.innerHTML = '';\n    var start = document.body || document.documentElement;\n    if (!start) return;\n    expandedNodes.add(start);\n    var count = 0;\n    function walk(node, depth){\n      if (!node || node === host || node === hl || count > 500) return;\n      if (node.nodeType !== 1) return;\n      count++;\n      var kids = [];\n      for (var i = 0; i < node.children.length; i++) {\n        var c = node.children[i];\n        if (c !== host && c !== hl && c.tagName !== 'SCRIPT' && c.tagName !== 'STYLE') kids.push(c);\n      }\n      var hasKids = kids.length > 0;\n      var isExp = expandedNodes.has(node);\n      var row = document.createElement('div');\n      row.className = 'dt-node' + (node === selectedEl ? ' sel' : '');\n      row.style.paddingLeft = (8 + depth * 14) + 'px';\n\n      var tw = document.createElement('span');\n      tw.className = 'dt-tw';\n      tw.textContent = hasKids ? (isExp ? '\u25be' : '\u25b8') : '';\n      tw.addEventListener('click', function(e){\n        e.stopPropagation();\n        if (!hasKids) return;\n        if (expandedNodes.has(node)) expandedNodes.delete(node); else expandedNodes.add(node);\n        renderTree();\n      });\n\n      var tag = document.createElement('span'); tag.className = 'dt-tag'; tag.textContent = '<' + node.tagName.toLowerCase();\n      row.append(tw, tag);\n      if (node.id) {\n        var idn = document.createElement('span'); idn.className = 'dt-atn'; idn.textContent = ' id=';\n        var idv = document.createElement('span'); idv.className = 'dt-atv'; idv.textContent = '\"' + node.id + '\"';\n        row.append(idn, idv);\n      }\n      if (typeof node.className === 'string' && node.className.trim()) {\n        var cn = document.createElement('span'); cn.className = 'dt-atn'; cn.textContent = ' class=';\n        var cv = document.createElement('span'); cv.className = 'dt-atv'; cv.textContent = '\"' + node.className.trim().slice(0, 34) + '\"';\n        row.append(cn, cv);\n      }\n      var closeT = document.createElement('span'); closeT.className = 'dt-tag'; closeT.textContent = '>';\n      row.appendChild(closeT);\n      if (!hasKids && node.textContent && node.textContent.trim()) {\n        var tx = document.createElement('span'); tx.className = 'dt-txt'; tx.textContent = ' ' + node.textContent.trim().slice(0, 32);\n        row.appendChild(tx);\n      }\n      row.addEventListener('mouseenter', function(){ showHl(node); });\n      row.addEventListener('mouseleave', function(){ if (!picking) hl.style.display = 'none'; });\n      row.addEventListener('click', function(){ selectElement(node, false); });\n      row.addEventListener('dblclick', function(){\n        if (!hasKids) return;\n        if (expandedNodes.has(node)) expandedNodes.delete(node); else expandedNodes.add(node);\n        renderTree();\n      });\n      treeEl.appendChild(row);\n      if (hasKids && isExp) {\n        for (var j = 0; j < kids.length; j++) walk(kids[j], depth + 1);\n      }\n    }\n    walk(start, 0);\n  }\n\n  function renderComputed(){\n    compEl.innerHTML = '';\n    if (!selectedEl) return;\n    try {\n      var cs = getComputedStyle(selectedEl);\n      var f = csQ.value.trim().toLowerCase();\n      var keys = ['display','position','width','height','color','background-color','font-size','font-family','font-weight','margin','padding','border','border-radius','flex-direction','justify-content','align-items','gap','opacity','overflow','z-index','cursor'];\n      keys.forEach(function(k){\n        var v = cs.getPropertyValue(k);\n        if (!v || v === 'none' || v === 'normal' || v === 'auto' || v === '0px') { if (!f) return; }\n        if (f && k.indexOf(f) === -1 && v.toLowerCase().indexOf(f) === -1) return;\n        var ke = document.createElement('div'); ke.className = 'dt-k'; ke.textContent = k;\n        var ve = document.createElement('div'); ve.className = 'dt-v'; ve.textContent = v;\n        compEl.append(ke, ve);\n      });\n    } catch(e){}\n  }\n  csQ.addEventListener('input', renderComputed);\n\n  function selectElement(el, goTab){\n    if (!el || el === host || el === hl) return;\n    selectedEl = el;\n    try { window.$0 = el; } catch(e){}\n    var p = el.parentElement;\n    while (p && p.nodeType === 1) { expandedNodes.add(p); p = p.parentElement; }\n    if (goTab) switchTab('elements');\n    renderTree();\n    var chain = [], cur = el;\n    while (cur && cur.nodeType === 1 && chain.length < 7) { chain.unshift(cur); cur = cur.parentElement; }\n    crumbsEl.innerHTML = '';\n    chain.forEach(function(n, idx){\n      if (idx > 0) crumbsEl.appendChild(document.createTextNode(' > '));\n      var b = document.createElement('button'); b.type = 'button'; b.className = 'dt-crumb' + (n === el ? ' on' : ''); b.textContent = elLabel(n);\n      b.addEventListener('click', function(){ selectElement(n, false); });\n      crumbsEl.appendChild(b);\n    });\n    elStyle.value = el.getAttribute('style') || '';\n    editingHtml = false;\n    elOuter.style.display = 'none';\n    try {\n      var cs = getComputedStyle(el), r = el.getBoundingClientRect();\n      var m = [cs.marginTop, cs.marginRight, cs.marginBottom, cs.marginLeft].map(function(x){ return parseInt(x,10)||0; });\n      var pd = [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map(function(x){ return parseInt(x,10)||0; });\n      boxEl.innerHTML =\n        '<div class=\"dt-bm\">margin ' + m.join(' ') +\n          '<div class=\"dt-bp\">padding ' + pd.join(' ') +\n            '<div class=\"dt-bc\">' + Math.round(r.width) + ' &times; ' + Math.round(r.height) + '</div>' +\n          '</div>' +\n        '</div>';\n    } catch(e){}\n    renderComputed();\n  }\n\n  elStyle.addEventListener('input', function(){\n    if (!selectedEl) return;\n    try { selectedEl.setAttribute('style', elStyle.value); } catch(e){}\n  });\n  elQ.addEventListener('keydown', function(e){\n    if (e.key !== 'Enter') return;\n    try {\n      var found = document.querySelector(elQ.value.trim());\n      if (found) selectElement(found, false);\n    } catch(err){}\n  });\n  q('[data-a=\"tree-ref\"]').addEventListener('click', renderTree);\n  q('[data-a=\"el-html\"]').addEventListener('click', function(){\n    if (!selectedEl) return;\n    editingHtml = !editingHtml;\n    elOuter.style.display = editingHtml ? 'block' : 'none';\n    if (editingHtml) elOuter.value = selectedEl.outerHTML || '';\n  });\n  elOuter.addEventListener('change', function(){\n    if (!selectedEl) return;\n    try {\n      var tmp = document.createElement('div');\n      tmp.innerHTML = elOuter.value;\n      if (tmp.firstElementChild && selectedEl.parentNode) {\n        var replEl = tmp.firstElementChild;\n        selectedEl.parentNode.replaceChild(replEl, selectedEl);\n        selectElement(replEl, false);\n      }\n    } catch(e){}\n  });\n  q('[data-a=\"el-sel\"]').addEventListener('click', function(){\n    if (!selectedEl) return;\n    var s = getUniqueSelector(selectedEl);\n    try { navigator.clipboard.writeText(s); } catch(e){}\n    addCon('', null, 'Selector: ' + s);\n  });\n  q('[data-a=\"el-hide\"]').addEventListener('click', function(){\n    if (!selectedEl) return;\n    selectedEl.style.display = selectedEl.style.display === 'none' ? '' : 'none';\n    elStyle.value = selectedEl.getAttribute('style') || '';\n  });\n  q('[data-a=\"el-del\"]').addEventListener('click', function(){\n    if (!selectedEl || !selectedEl.parentNode) return;\n    var p = selectedEl.parentElement;\n    selectedEl.remove();\n    selectedEl = null;\n    if (p) selectElement(p, false); else renderTree();\n  });\n\n  function setPicking(on){\n    picking = !!on;\n    pickBtn.classList.toggle('on', picking);\n    if (!picking) hl.style.display = 'none';\n  }\n  pickBtn.addEventListener('click', function(){ setPicking(!picking); });\n  function onPickMove(e){\n    if (!picking) return;\n    showHl(document.elementFromPoint(e.clientX, e.clientY));\n  }\n  function onPickClick(e){\n    if (!picking) return;\n    var el = document.elementFromPoint(e.clientX, e.clientY);\n    if (!el || el === host || (host.contains && host.contains(el))) return;\n    e.preventDefault(); e.stopPropagation();\n    setPicking(false);\n    selectElement(el, true);\n  }\n  document.addEventListener('mousemove', onPickMove, true);\n  document.addEventListener('click', onPickClick, true);\n  function inferType(url, initType){\n    if (initType === 'fetch' || initType === 'xmlhttprequest') return 'xhr';\n    if (initType === 'script' || /\\.m?js(\\?|$)/i.test(url)) return 'script';\n    if (initType === 'css' || initType === 'link' || /\\.css(\\?|$)/i.test(url)) return 'css';\n    if (initType === 'img' || /\\.(png|jpe?g|gif|webp|svg|ico)(\\?|$)/i.test(url)) return 'img';\n    return initType || 'other';\n  }\n\n  function matchesNet(it){\n    if (netFilter !== 'all' && it.type !== netFilter) return false;\n    var qv = netQ.value.trim().toLowerCase();\n    if (qv && it.url.toLowerCase().indexOf(qv) === -1) return false;\n    return true;\n  }\n\n  function appendNetRow(it){\n    var row = document.createElement('div');\n    row.className = 'dt-net-row' + (selectedNet === it ? ' sel' : '');\n    var sc = it.status >= 200 && it.status < 300 ? 'dt-ok' : it.status >= 300 && it.status < 400 ? 'dt-wrn' : it.status === 0 ? 'dt-err' : 'dt-dim';\n    var sz = it.size >= 1024 ? (it.size / 1024).toFixed(1) + 'KB' : (it.size ? it.size + 'B' : '-');\n    row.innerHTML =\n      '<span>' + it.method + '</span>' +\n      '<span class=\"' + sc + '\">' + (it.status || (it.status === 0 ? 'ERR' : '-')) + '</span>' +\n      '<span class=\"dt-dim\">' + it.type + '</span>' +\n      '<span class=\"dt-net-url\"></span>' +\n      '<span class=\"dt-dim\">' + sz + '</span>' +\n      '<span class=\"dt-dim\">' + Math.round(it.ms) + 'ms</span>';\n    row.querySelector('.dt-net-url').textContent = it.url;\n    row.addEventListener('click', function(){\n      selectedNet = it;\n      netDet.classList.add('show');\n      netTitle.textContent = it.method + ' ' + it.url;\n      var body = it.preview || '(no body preview)';\n      try { if (body.trim().startsWith('{') || body.trim().startsWith('[')) body = JSON.stringify(JSON.parse(body), null, 2); } catch(e){}\n      netPre.textContent = 'Status: ' + it.status + ' | Type: ' + it.type + ' | Time: ' + Math.round(it.ms) + 'ms | Size: ' + it.size + ' bytes\\n\\n' + body;\n    });\n    netList.appendChild(row);\n  }\n\n  function renderNet(){\n    netList.innerHTML = '';\n    netItems.forEach(function(it){ if (matchesNet(it)) appendNetRow(it); });\n  }\n\n  function addNet(method, url, status, size, ms, type, preview){\n    var it = { method: String(method || 'GET').toUpperCase(), url: String(url || ''), status: status, size: size || 0, ms: ms || 0, type: type || 'xhr', preview: preview || '' };\n    netItems.push(it);\n    if (netItems.length > 300) netItems.shift();\n    netBadge.textContent = String(netItems.length);\n    if (matchesNet(it)) { appendNetRow(it); netList.scrollTop = netList.scrollHeight; }\n  }\n  try {\n    (performance.getEntriesByType('resource') || []).slice(-80).forEach(function(e){\n      addNet('GET', e.name, e.responseStatus || 200, e.transferSize || e.encodedBodySize || 0, e.duration || 0, inferType(e.name, e.initiatorType), '');\n    });\n  } catch(e){}\n\n  netQ.addEventListener('input', renderNet);\n  root.querySelectorAll('[data-nf]').forEach(function(b){\n    b.addEventListener('click', function(){\n      netFilter = b.getAttribute('data-nf');\n      root.querySelectorAll('[data-nf]').forEach(function(x){ x.classList.toggle('on', x === b); });\n      renderNet();\n    });\n  });\n  q('[data-a=\"net-copy\"]').addEventListener('click', function(){\n    if (selectedNet) try { navigator.clipboard.writeText(selectedNet.url); } catch(e){}\n  });\n  q('[data-a=\"net-close\"]').addEventListener('click', function(){ netDet.classList.remove('show'); });\n\n  var origFetch = window.fetch;\n  if (typeof origFetch === 'function') {\n    window.fetch = function(input, init){\n      var t0 = performance.now();\n      var url = typeof input === 'string' ? input : (input && input.url) || '';\n      var method = (init && init.method) || (input && input.method) || 'GET';\n      return origFetch.apply(this, arguments).then(function(res){\n        var dt = performance.now() - t0;\n        var cl = parseInt(res.headers && res.headers.get('content-length') || '0', 10) || 0;\n        var ct = (res.headers && res.headers.get('content-type')) || '';\n        if (/json|text|javascript|xml/i.test(ct) && res.clone) {\n          res.clone().text().then(function(txt){\n            addNet(method, url, res.status, cl || txt.length, dt, 'xhr', txt.slice(0, 3000));\n          }).catch(function(){ addNet(method, url, res.status, cl, dt, 'xhr', ''); });\n        } else {\n          addNet(method, url, res.status, cl, dt, 'xhr', '');\n        }\n        return res;\n      }, function(err){\n        addNet(method, url, 0, 0, performance.now() - t0, 'xhr', String(err));\n        throw err;\n      });\n    };\n  }\n  var origXhrOpen = XMLHttpRequest.prototype.open;\n  var origXhrSend = XMLHttpRequest.prototype.send;\n  XMLHttpRequest.prototype.open = function(m, u){ this.__wdt_m = m; this.__wdt_u = u; return origXhrOpen.apply(this, arguments); };\n  XMLHttpRequest.prototype.send = function(){\n    var xhr = this, t0 = performance.now();\n    xhr.addEventListener('loadend', function(){\n      var txt = '';\n      try { if (!xhr.responseType || xhr.responseType === 'text') txt = String(xhr.responseText || ''); } catch(e){}\n      addNet(xhr.__wdt_m || 'GET', xhr.__wdt_u || '', xhr.status, txt.length, performance.now() - t0, 'xhr', txt.slice(0, 3000));\n    });\n    return origXhrSend.apply(this, arguments);\n  };\n  function renderStorage(){\n    stList.innerHTML = '';\n    var items = [];\n    try {\n      if (activeSt === 'local') {\n        for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); items.push([k, localStorage.getItem(k)]); }\n      } else if (activeSt === 'session') {\n        for (var j = 0; j < sessionStorage.length; j++) { var k2 = sessionStorage.key(j); items.push([k2, sessionStorage.getItem(k2)]); }\n      } else {\n        (document.cookie || '').split(';').forEach(function(p){\n          var idx = p.indexOf('=');\n          if (idx > 0) items.push([p.slice(0, idx).trim(), p.slice(idx + 1).trim()]);\n        });\n      }\n    } catch(e) {\n      var errR = document.createElement('div'); errR.className = 'dt-row error'; errR.textContent = 'Storage unavailable: ' + e.message; stList.appendChild(errR); return;\n    }\n    if (!items.length) {\n      var emp = document.createElement('div'); emp.className = 'dt-row dt-dim'; emp.textContent = 'Empty'; stList.appendChild(emp); return;\n    }\n    items.forEach(function(pair){\n      var r = document.createElement('div'); r.className = 'dt-st-row';\n      var kEl = document.createElement('span'); kEl.className = 'dt-k'; kEl.textContent = pair[0];\n      var vIn = document.createElement('input'); vIn.className = 'dt-st-v'; vIn.value = pair[1] || '';\n      vIn.addEventListener('change', function(){\n        try {\n          if (activeSt === 'local') localStorage.setItem(pair[0], vIn.value);\n          else if (activeSt === 'session') sessionStorage.setItem(pair[0], vIn.value);\n          else document.cookie = pair[0] + '=' + vIn.value + ';path=/';\n        } catch(e){}\n      });\n      var del = document.createElement('button'); del.type = 'button'; del.className = 'dt-btn dng'; del.textContent = 'x';\n      del.addEventListener('click', function(){\n        try {\n          if (activeSt === 'local') localStorage.removeItem(pair[0]);\n          else if (activeSt === 'session') sessionStorage.removeItem(pair[0]);\n          else document.cookie = pair[0] + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';\n        } catch(e){}\n        renderStorage();\n      });\n      r.append(kEl, vIn, del);\n      stList.appendChild(r);\n    });\n  }\n  root.querySelectorAll('[data-st]').forEach(function(b){\n    b.addEventListener('click', function(){\n      activeSt = b.getAttribute('data-st');\n      root.querySelectorAll('[data-st]').forEach(function(x){ x.classList.toggle('on', x === b); });\n      renderStorage();\n    });\n  });\n  q('[data-a=\"st-add\"]').addEventListener('click', function(){\n    var k = stK.value.trim(), v = stV.value;\n    if (!k) return;\n    try {\n      if (activeSt === 'local') localStorage.setItem(k, v);\n      else if (activeSt === 'session') sessionStorage.setItem(k, v);\n      else document.cookie = k + '=' + v + ';path=/';\n      stK.value = ''; stV.value = '';\n      renderStorage();\n    } catch(e){}\n  });\n  function renderInfo(){\n    var scripts = document.querySelectorAll('script[src]').length;\n    var styles = document.querySelectorAll('link[rel=\"stylesheet\"]').length;\n    var dm = document.designMode === 'on';\n    infoEl.innerHTML =\n      '<div style=\"display:flex;gap:6px;flex-wrap:wrap\">' +\n        '<button type=\"button\" class=\"dt-btn ' + (dm ? 'on' : '') + '\" data-ia=\"design\">Edit Page Text: ' + (dm ? 'ON' : 'OFF') + '</button>' +\n        '<button type=\"button\" class=\"dt-btn\" data-ia=\"reload\">Reload Page</button>' +\n        '<button type=\"button\" class=\"dt-btn dng\" data-ia=\"nuke-st\">Clear Storage</button>' +\n      '</div>' +\n      '<div class=\"dt-kv\">' +\n        '<div class=\"dt-k\">URL</div><div class=\"dt-v\"></div>' +\n        '<div class=\"dt-k\">Title</div><div class=\"dt-v\"></div>' +\n        '<div class=\"dt-k\">Viewport</div><div class=\"dt-v\">' + window.innerWidth + ' x ' + window.innerHeight + ' (dpr ' + (window.devicePixelRatio || 1) + ')</div>' +\n        '<div class=\"dt-k\">DOM Nodes</div><div class=\"dt-v\">' + document.getElementsByTagName('*').length + '</div>' +\n        '<div class=\"dt-k\">Scripts / CSS</div><div class=\"dt-v\">' + scripts + ' scripts, ' + styles + ' stylesheets</div>' +\n        '<div class=\"dt-k\">User-Agent</div><div class=\"dt-v\"></div>' +\n      '</div>';\n    var vs = infoEl.querySelectorAll('.dt-v');\n    vs[0].textContent = location.href;\n    vs[1].textContent = document.title;\n    vs[5].textContent = navigator.userAgent;\n    infoEl.querySelector('[data-ia=\"design\"]').addEventListener('click', function(){\n      document.designMode = document.designMode === 'on' ? 'off' : 'on';\n      renderInfo();\n    });\n    infoEl.querySelector('[data-ia=\"reload\"]').addEventListener('click', function(){ location.reload(); });\n    infoEl.querySelector('[data-ia=\"nuke-st\"]').addEventListener('click', function(){\n      try { localStorage.clear(); sessionStorage.clear(); } catch(e){}\n      addCon('', null, 'Cleared localStorage & sessionStorage');\n    });\n  }\n\n  q('[data-a=\"clear\"]').addEventListener('click', function(){\n    if (activeTab === 'console') console.clear();\n    else if (activeTab === 'network') { netItems = []; netList.innerHTML = ''; netDet.classList.remove('show'); netBadge.textContent = '0'; }\n    else if (activeTab === 'elements') { selectedEl = null; renderTree(); crumbsEl.textContent = 'Click Inspect or pick a node above'; elStyle.value = ''; boxEl.textContent = 'No element selected'; compEl.innerHTML = ''; }\n    else if (activeTab === 'storage') renderStorage();\n    else if (activeTab === 'info') renderInfo();\n  });\n\n  addCon('', null, 'DevTools ready \u2014 Ctrl+Shift+I / F12 to toggle. Helpers: $0, $(sel), $$(sel), copy(val)');\n\n  window.__wavedExtCleanup = window.__wavedExtCleanup || {};\n  window.__wavedExtCleanup['devtools'] = function(){\n    setPicking(false);\n    try { if (document.designMode === 'on') document.designMode = 'off'; } catch(e){}\n    window.removeEventListener('mousemove', onRzMove, true);\n    window.removeEventListener('mouseup', onRzUp, true);\n    window.removeEventListener('keydown', onKeyToggle, true);\n    document.removeEventListener('mousemove', onPickMove, true);\n    document.removeEventListener('click', onPickClick, true);\n    window.removeEventListener('error', onErr);\n    window.removeEventListener('unhandledrejection', onRej);\n    Object.keys(origCon).forEach(function(k){ try { console[k] = origCon[k]; } catch(e){} });\n    try { if (origFetch) window.fetch = origFetch; } catch(e){}\n    try { XMLHttpRequest.prototype.open = origXhrOpen; XMLHttpRequest.prototype.send = origXhrSend; } catch(e){}\n    try { delete window.$0; } catch(e){}\n    try { hl.remove(); } catch(e){}\n    try { host.remove(); } catch(e){}\n  };\n})();"
-  }
-];
+const DEFAULT_EXTENSIONS = [];
 let remoteExtensions = DEFAULT_EXTENSIONS.slice();
 let customExtensions = [];
 let extensionsLoadedRemote = false;
@@ -5403,21 +5454,8 @@ function addCustomExtensionFromJson(rawText) {
   }
 }
 
-async function fetchExtensionsList(force = false) {
-  if (extensionsLoadedRemote && !force) {
-    renderExtensionsList();
-    return;
-  }
-  try {
-    const res = await fetch(EXTENSIONS_ENDPOINT, { cache: "no-store" });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length) {
-        remoteExtensions = data.filter((e) => e && e.id);
-        extensionsLoadedRemote = true;
-      }
-    }
-  } catch {}
+async function fetchExtensionsList() {
+  remoteExtensions = [];
   renderExtensionsList();
   if (typeof renderExtensionsPage === "function") renderExtensionsPage();
   applyExtensionsToAllFrames();
@@ -5436,12 +5474,19 @@ function closeExtensionsModal() {
 }
 
 let crxExtensions = [];
+let activeExtTab = "installed";
+let cwsSearchResults = [];
+let cwsLastQuery = "";
 const CRX_DB_NAME = "waved_crx_exts_v1";
 const CWS_FEATURED = [
-  { id: "eimadpbcbfnmbkopoojfekhnkhdbieeh", name: "Dark Reader", desc: "Dark mode for every website with customizable brightness and contrast." },
-  { id: "mnjggcdmjocbbbhaepdhchncahnbgone", name: "SponsorBlock for YouTube", desc: "Skip sponsorship segments, intros, and outros on YouTube videos." },
-  { id: "gebbhagfogifgggkldgodflihgfeippi", name: "Return YouTube Dislike", desc: "Restores the dislike count on YouTube videos." },
-  { id: "dbepggeogbaibhgnhhndojpepiihcmeb", name: "Vimium", desc: "Keyboard shortcuts for navigation and control in the spirit of Vim." }
+  { id: "eimadpbcbfnmbkopoojfekhnkhdbieeh", name: "Dark Reader", tag: "Theme", desc: "Dark mode for every website with customizable brightness and contrast." },
+  { id: "mnjggcdmjocbbbhaepdhchncahnbgone", name: "SponsorBlock for YouTube", tag: "YouTube", desc: "Skip sponsorship segments, intros, and outros on YouTube videos." },
+  { id: "gebbhagfogifgggkldgodflihgfeippi", name: "Return YouTube Dislike", tag: "YouTube", desc: "Restores the dislike count on YouTube videos." },
+  { id: "dbepggeogbaibhgnhhndojpepiihcmeb", name: "Vimium", tag: "Productivity", desc: "Keyboard shortcuts for navigation and control in the spirit of Vim." },
+  { id: "khncfooichmfjbepaaaebmommgaepoid", name: "Unhook", tag: "YouTube", desc: "Hide YouTube recommended videos, shorts, comments, and distractions." },
+  { id: "clngdbkpkpeebahjckkjfobafhncgmne", name: "Stylus", tag: "Theme", desc: "Redesign the web with custom CSS userstyles for any website." },
+  { id: "ponfpcnoihfmfllpaingbgckeeldkhle", name: "Enhancer for YouTube", tag: "YouTube", desc: "Playback speed, cinema mode, volume booster, and custom controls for YouTube." },
+  { id: "hbkpclpemjeibhioopcebchdmohaieln", name: "BTRoblox", tag: "Gaming", desc: "Better Roblox — enhances the Roblox website with cleaner layouts and tools." }
 ];
 
 function crxOpenDb() {
@@ -5832,15 +5877,93 @@ async function installChromeWebStoreExtension(rawInput) {
   }
 }
 
+function setExtSubTab(name) {
+  activeExtTab = name || "installed";
+  const tabsEl = $("extp-tabs");
+  if (tabsEl) {
+    tabsEl.querySelectorAll(".setp-tab").forEach((b) => {
+      b.classList.toggle("on", b.dataset.etab === activeExtTab);
+    });
+  }
+  const gInst = $("extp-installed-grid");
+  const gSrch = $("extp-search-grid");
+  const gFeat = $("extp-featured-grid");
+  if (gInst) gInst.hidden = activeExtTab !== "installed";
+  if (gSrch) gSrch.hidden = activeExtTab !== "search";
+  if (gFeat) gFeat.hidden = activeExtTab !== "recommended";
+  renderExtensionsPage();
+}
+
+function unescapeCwsStr(s) {
+  try { return JSON.parse('"' + String(s || "").replace(/(^|[^\\])"/g, '$1\\"') + '"'); } catch { return String(s || ""); }
+}
+
+async function searchChromeWebStore(rawQuery) {
+  const q = String(rawQuery || "").trim();
+  if (!q) return;
+  const btn = $("extp-install-btn");
+  if (btn) btn.disabled = true;
+  cwsLastQuery = q;
+  setExtSubTab("search");
+  setExtPageStatus('Searching Chrome Web Store for "' + q + '"...');
+  const gSrch = $("extp-search-grid");
+  if (gSrch) gSrch.innerHTML = '<div class="extp-empty">Searching Chrome Web Store...</div>';
+  try {
+    if (!window.__wavedStandalone || typeof window.__wavedStandalone.wispRequest !== "function") {
+      throw new Error("Wisp transport not ready yet — wait a second and retry.");
+    }
+    const url = "https://chromewebstore.google.com/search/" + encodeURIComponent(q);
+    const res = await window.__wavedStandalone.wispRequest(url, { lane: "fast", timeoutMs: 25000 });
+    if (!res || res.status < 200 || res.status >= 400 || !res.bodyBytes) {
+      throw new Error("Chrome Web Store search returned status " + (res ? res.status : "error"));
+    }
+    const html = new TextDecoder("utf-8").decode(res.bodyBytes);
+    const rx = /\["([a-p]{32})","(https:\/\/lh3\.googleusercontent\.com\/[^"]+)","((?:\\.|[^"\\])+)",(\d+(?:\.\d+)?|null),(\d+|null),(?:"[^"]*"|null),"((?:\\.|[^"\\])*)"/g;
+    const seen = new Set();
+    const out = [];
+    let m;
+    while ((m = rx.exec(html)) !== null && out.length < 24) {
+      const id = m[1].toLowerCase();
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const rating = m[4] !== "null" ? Number(m[4]) : 0;
+      const reviews = m[5] !== "null" ? Number(m[5]) : 0;
+      out.push({
+        id,
+        icon: m[2],
+        name: unescapeCwsStr(m[3]),
+        rating: Number.isFinite(rating) ? rating : 0,
+        reviews: Number.isFinite(reviews) ? reviews : 0,
+        desc: unescapeCwsStr(m[6])
+      });
+    }
+    cwsSearchResults = out;
+    setExtPageStatus(out.length ? "Found " + out.length + ' results for "' + q + '"' : 'No extensions found for "' + q + '"', out.length ? "ok" : "");
+    renderExtensionsPage();
+  } catch (err) {
+    cwsSearchResults = [];
+    setExtPageStatus(err && err.message ? err.message : "Chrome Web Store search failed", "bad");
+    renderExtensionsPage();
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
 function renderExtensionsPage() {
   const grid = $("extp-installed-grid");
+  const srch = $("extp-search-grid");
   const feat = $("extp-featured-grid");
+  const cntEl = $("extp-cnt");
+  const bulkEl = $("extp-bulk");
   if (!grid) return;
+  const allCustom = getAllExtensions();
+  const total = crxExtensions.length + allCustom.length;
+  if (cntEl) cntEl.textContent = String(total);
+  if (bulkEl) bulkEl.hidden = activeExtTab !== "installed" || total === 0;
+
   grid.innerHTML = "";
-  const allNative = getAllExtensions();
-  const total = crxExtensions.length + allNative.length;
   if (!total) {
-    grid.innerHTML = '<div class="extp-card"><div class="extp-desc">No extensions installed yet.</div></div>';
+    grid.innerHTML = '<div class="extp-empty">No extensions installed yet. Search the Chrome Web Store above or check the Recommended tab.</div>';
   }
   for (const ext of crxExtensions) {
     const key = "crx:" + ext.id;
@@ -5869,20 +5992,47 @@ function renderExtensionsPage() {
     const ver = document.createElement("span");
     ver.className = "extp-ver";
     ver.textContent = "v" + (ext.version || "1.0");
-    nrow.append(nm, ver);
+    const stPill = document.createElement("span");
+    stPill.className = "extp-pill" + (isOn ? " on" : "");
+    stPill.textContent = isOn ? "Active" : "Inactive";
+    nrow.append(nm, ver, stPill);
     const desc = document.createElement("div");
     desc.className = "extp-desc";
     desc.textContent = ext.description || "Chrome Web Store extension";
     info.append(nrow, desc);
     top.append(ico, info);
 
+    const det = document.createElement("div");
+    det.className = "extp-det";
+    det.hidden = true;
+    const matches = (ext.contentScripts || []).flatMap((c) => c.matches || []);
+    det.innerHTML =
+      "<div>ID: " + ext.id + "</div>" +
+      "<div>Content scripts: " + (ext.contentScripts?.length || 0) + "</div>" +
+      "<div>Matches: " + (matches.length ? matches.slice(0, 4).join(", ") : "None (popup/background only)") + "</div>";
+
     const foot = document.createElement("div");
     foot.className = "extp-foot";
-    const tag = document.createElement("span");
-    tag.className = "extp-tag";
-    tag.textContent = "Chrome Web Store · " + (ext.contentScripts?.length || 0) + " script" + ((ext.contentScripts?.length || 0) === 1 ? "" : "s");
+    const actBtn = document.createElement("button");
+    actBtn.type = "button";
+    actBtn.className = "extp-btn" + (isOn ? "" : " pri");
+    actBtn.style.height = "28px";
+    actBtn.style.padding = "0 11px";
+    actBtn.style.fontSize = "12px";
+    actBtn.textContent = isOn ? "Deactivate" : "Activate";
+    actBtn.addEventListener("click", () => {
+      enabledExtensions[key] = !isOn;
+      saveExtensionState();
+      applyExtensionsToAllFrames();
+      renderExtensionsPage();
+    });
     const fr = document.createElement("div");
     fr.className = "extp-foot-r";
+    const detBtn = document.createElement("button");
+    detBtn.type = "button";
+    detBtn.className = "extp-rm";
+    detBtn.textContent = "Details";
+    detBtn.addEventListener("click", () => { det.hidden = !det.hidden; });
     const rm = document.createElement("button");
     rm.type = "button";
     rm.className = "extp-rm";
@@ -5895,24 +6045,13 @@ function renderExtensionsPage() {
       applyExtensionsToAllFrames();
       renderExtensionsPage();
     });
-    const sw = document.createElement("button");
-    sw.type = "button";
-    sw.className = "settings-switch";
-    sw.setAttribute("role", "switch");
-    sw.setAttribute("aria-checked", isOn ? "true" : "false");
-    sw.addEventListener("click", () => {
-      enabledExtensions[key] = !Boolean(enabledExtensions[key]);
-      saveExtensionState();
-      applyExtensionsToAllFrames();
-      renderExtensionsPage();
-    });
-    fr.append(rm, sw);
-    foot.append(tag, fr);
-    card.append(top, foot);
+    fr.append(detBtn, rm);
+    foot.append(actBtn, fr);
+    card.append(top, det, foot);
     grid.appendChild(card);
   }
 
-  for (const ext of allNative) {
+  for (const ext of allCustom) {
     const isOn = Boolean(enabledExtensions[ext.id]);
     const card = document.createElement("div");
     card.className = "extp-card";
@@ -5928,49 +6067,107 @@ function renderExtensionsPage() {
     const nm = document.createElement("span");
     nm.className = "extp-name";
     nm.textContent = ext.name || ext.id;
-    nrow.append(nm);
+    const stPill = document.createElement("span");
+    stPill.className = "extp-pill" + (isOn ? " on" : "");
+    stPill.textContent = isOn ? "Active" : "Inactive";
+    nrow.append(nm, stPill);
     const desc = document.createElement("div");
     desc.className = "extp-desc";
-    desc.textContent = ext.description || (ext.css && ext.js ? "CSS + JS" : ext.css ? "CSS" : "JS");
+    desc.textContent = ext.description || "Custom JSON extension";
     info.append(nrow, desc);
     top.append(ico, info);
 
     const foot = document.createElement("div");
     foot.className = "extp-foot";
-    const tag = document.createElement("span");
-    tag.className = "extp-tag";
-    tag.textContent = ext._custom ? "Custom JSON" : "Built-in Waved";
-    const fr = document.createElement("div");
-    fr.className = "extp-foot-r";
-    if (ext._custom) {
-      const rm = document.createElement("button");
-      rm.type = "button";
-      rm.className = "extp-rm";
-      rm.textContent = "Remove";
-      rm.addEventListener("click", () => {
-        customExtensions = customExtensions.filter((c) => c && c.id !== ext.id);
-        delete enabledExtensions[ext.id];
-        saveExtensionState();
-        applyExtensionsToAllFrames();
-        renderExtensionsPage();
-      });
-      fr.appendChild(rm);
-    }
-    const sw = document.createElement("button");
-    sw.type = "button";
-    sw.className = "settings-switch";
-    sw.setAttribute("role", "switch");
-    sw.setAttribute("aria-checked", isOn ? "true" : "false");
-    sw.addEventListener("click", () => {
-      enabledExtensions[ext.id] = !Boolean(enabledExtensions[ext.id]);
+    const actBtn = document.createElement("button");
+    actBtn.type = "button";
+    actBtn.className = "extp-btn" + (isOn ? "" : " pri");
+    actBtn.style.height = "28px";
+    actBtn.style.padding = "0 11px";
+    actBtn.style.fontSize = "12px";
+    actBtn.textContent = isOn ? "Deactivate" : "Activate";
+    actBtn.addEventListener("click", () => {
+      enabledExtensions[ext.id] = !isOn;
       saveExtensionState();
       applyExtensionsToAllFrames();
       renderExtensionsPage();
     });
-    fr.appendChild(sw);
-    foot.append(tag, fr);
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "extp-rm";
+    rm.textContent = "Remove";
+    rm.addEventListener("click", () => {
+      customExtensions = customExtensions.filter((c) => c && c.id !== ext.id);
+      delete enabledExtensions[ext.id];
+      saveExtensionState();
+      applyExtensionsToAllFrames();
+      renderExtensionsPage();
+    });
+    foot.append(actBtn, rm);
     card.append(top, foot);
     grid.appendChild(card);
+  }
+
+  if (srch) {
+    srch.innerHTML = "";
+    if (!cwsSearchResults.length) {
+      srch.innerHTML = '<div class="extp-empty">' + (cwsLastQuery ? 'No results for "' + cwsLastQuery + '".' : "Type anything in the search bar above to search the live Chrome Web Store.") + "</div>";
+    }
+    for (const item of cwsSearchResults) {
+      const installed = crxExtensions.some((x) => x.id === item.id);
+      const card = document.createElement("div");
+      card.className = "extp-card";
+      const top = document.createElement("div");
+      top.className = "extp-card-top";
+      const ico = document.createElement("div");
+      ico.className = "extp-ico";
+      if (item.icon) {
+        const img = document.createElement("img");
+        img.src = item.icon;
+        img.referrerPolicy = "no-referrer";
+        img.alt = "";
+        img.onerror = () => { ico.textContent = (item.name || "E").charAt(0).toUpperCase(); };
+        ico.appendChild(img);
+      } else {
+        ico.textContent = (item.name || "E").charAt(0).toUpperCase();
+      }
+      const info = document.createElement("div");
+      info.className = "extp-info";
+      const nrow = document.createElement("div");
+      nrow.className = "extp-name-row";
+      const nm = document.createElement("span");
+      nm.className = "extp-name";
+      nm.textContent = item.name || item.id;
+      nrow.append(nm);
+      if (item.rating > 0) {
+        const st = document.createElement("span");
+        st.className = "extp-star";
+        st.textContent = "★ " + item.rating.toFixed(1);
+        nrow.append(st);
+      }
+      const desc = document.createElement("div");
+      desc.className = "extp-desc";
+      desc.textContent = item.desc || item.id;
+      info.append(nrow, desc);
+      top.append(ico, info);
+      const foot = document.createElement("div");
+      foot.className = "extp-foot";
+      const tag = document.createElement("span");
+      tag.className = "extp-tag";
+      tag.textContent = item.reviews ? item.reviews.toLocaleString() + " ratings" : item.id;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "extp-btn" + (installed ? "" : " pri");
+      btn.style.height = "28px";
+      btn.style.padding = "0 11px";
+      btn.style.fontSize = "12px";
+      btn.textContent = installed ? "Installed" : "Install";
+      btn.disabled = installed;
+      btn.addEventListener("click", () => installChromeWebStoreExtension(item.id));
+      foot.append(tag, btn);
+      card.append(top, foot);
+      srch.appendChild(card);
+    }
   }
 
   if (feat) {
@@ -5986,13 +6183,19 @@ function renderExtensionsPage() {
       ico.textContent = pick.name.charAt(0);
       const info = document.createElement("div");
       info.className = "extp-info";
+      const nrow = document.createElement("div");
+      nrow.className = "extp-name-row";
       const nm = document.createElement("span");
       nm.className = "extp-name";
       nm.textContent = pick.name;
+      const pill = document.createElement("span");
+      pill.className = "extp-pill";
+      pill.textContent = pick.tag || "Store";
+      nrow.append(nm, pill);
       const desc = document.createElement("div");
       desc.className = "extp-desc";
       desc.textContent = pick.desc;
-      info.append(nm, desc);
+      info.append(nrow, desc);
       top.append(ico, info);
       const foot = document.createElement("div");
       foot.className = "extp-foot";
@@ -6020,7 +6223,6 @@ function openExtensionsTab() {
   const existing = browserTabs.find((t) => t.isExtPage);
   if (existing) {
     switchTab(existing.id);
-    fetchExtensionsList(false);
     return;
   }
   const tab = { id: tabSeq++, url: "waved://extensions", title: "Extensions", frameEl: null, loaded: true, isExtPage: true };
@@ -6029,7 +6231,6 @@ function openExtensionsTab() {
   showExtPagePanel();
   renderTabs();
   addressInput.value = "waved://extensions";
-  fetchExtensionsList(false);
 }
 
 crxLoadAll().then((list) => {
@@ -6038,16 +6239,51 @@ crxLoadAll().then((list) => {
   if ($("ext-page-panel") && !$("ext-page-panel").hidden) renderExtensionsPage();
 });
 
+const extpTabsEl = $("extp-tabs");
+if (extpTabsEl) {
+  extpTabsEl.addEventListener("click", (e) => {
+    const b = e.target.closest(".setp-tab");
+    if (b && b.dataset.etab) setExtSubTab(b.dataset.etab);
+  });
+}
+const extpActAll = $("extp-act-all");
+if (extpActAll) {
+  extpActAll.addEventListener("click", () => {
+    for (const ext of crxExtensions) enabledExtensions["crx:" + ext.id] = true;
+    for (const ext of getAllExtensions()) enabledExtensions[ext.id] = true;
+    saveExtensionState();
+    applyExtensionsToAllFrames();
+    renderExtensionsPage();
+    setExtPageStatus("Activated all extensions.", "ok");
+  });
+}
+const extpDeactAll = $("extp-deact-all");
+if (extpDeactAll) {
+  extpDeactAll.addEventListener("click", () => {
+    for (const ext of crxExtensions) enabledExtensions["crx:" + ext.id] = false;
+    for (const ext of getAllExtensions()) enabledExtensions[ext.id] = false;
+    saveExtensionState();
+    applyExtensionsToAllFrames();
+    renderExtensionsPage();
+    setExtPageStatus("Deactivated all extensions.");
+  });
+}
+
 const extpInstallForm = $("extp-install-form");
 const extpCwsInput = $("extp-cws-input");
 const extpUploadBtn = $("extp-upload-btn");
 const extpFileInput = $("extp-file-input");
 const extpJsonBtn = $("extp-json-btn");
-const extpRefreshBtn = $("extp-refresh-btn");
 if (extpInstallForm && extpCwsInput) {
   extpInstallForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    installChromeWebStoreExtension(extpCwsInput.value);
+    const val = extpCwsInput.value.trim();
+    if (!val) return;
+    if (parseCwsId(val)) {
+      installChromeWebStoreExtension(val);
+    } else {
+      searchChromeWebStore(val);
+    }
   });
 }
 if (extpUploadBtn && extpFileInput) {
@@ -6068,7 +6304,7 @@ if (extpUploadBtn && extpFileInput) {
       await crxSaveOne(ext);
       saveExtensionState();
       applyExtensionsToAllFrames();
-      renderExtensionsPage();
+      setExtSubTab("installed");
       setExtPageStatus("Installed " + ext.name + " v" + ext.version, "ok");
     } catch (err) {
       setExtPageStatus(err && err.message ? err.message : "Could not unpack file", "bad");
@@ -6076,7 +6312,6 @@ if (extpUploadBtn && extpFileInput) {
   });
 }
 if (extpJsonBtn) extpJsonBtn.addEventListener("click", openExtensionsModal);
-if (extpRefreshBtn) extpRefreshBtn.addEventListener("click", () => fetchExtensionsList(true).then(() => renderExtensionsPage()));
 
 if (btnExtensions) btnExtensions.addEventListener("click", openExtensionsTab);
 if (btnExtensionsClose) btnExtensionsClose.addEventListener("click", closeExtensionsModal);
