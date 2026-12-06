@@ -11412,7 +11412,23 @@ renderNewTabShortcuts();
       if (Array.isArray(savedPl)) playlists = savedPl.filter((p) => p && p.id && p.name);
     } catch {}
     const savePlaylists = () => {
-      try { localStorage.setItem(PLAYLISTS_KEY, JSON.stringify(playlists)); } catch {}
+      try {
+        const clean = playlists.map((p) => ({
+          id: p.id,
+          name: p.name,
+          tracks: (Array.isArray(p.tracks) ? p.tracks : []).map((t) => ({
+            id: t.id,
+            provider: t.provider || "hifi",
+            title: t.title,
+            artist: t.artist,
+            albumId: t.albumId || "",
+            albumTitle: t.albumTitle || "",
+            duration: t.duration || 0,
+            art: t.art || ""
+          }))
+        }));
+        localStorage.setItem(PLAYLISTS_KEY, JSON.stringify(clean));
+      } catch {}
     };
 
     const renderPlaylists = () => {
@@ -11472,7 +11488,17 @@ renderNewTabShortcuts();
       if (albumTitleEl) albumTitleEl.textContent = pl.name;
       const trs = Array.isArray(pl.tracks) ? pl.tracks : [];
       if (albumSubEl) albumSubEl.textContent = trs.length + (trs.length === 1 ? " song" : " songs");
-      queue = trs.slice();
+      queue = trs.map((t) => ({
+        id: t.id,
+        provider: t.provider || "hifi",
+        title: t.title,
+        artist: t.artist,
+        albumId: t.albumId || "",
+        albumTitle: t.albumTitle || "",
+        duration: t.duration || 0,
+        art: t.art || "",
+        streamUrl: ""
+      }));
       curIdx = -1;
       renderQueue();
     };
@@ -11987,12 +12013,24 @@ renderNewTabShortcuts();
 
     const loadStreamUrl = async (tr) => {
       if (tr.localUrl) {
-        audio.src = tr.localUrl;
-        await audio.play();
-        return true;
+        try {
+          audio.src = tr.localUrl;
+          await audio.play();
+          return true;
+        } catch {
+          tr.localUrl = "";
+        }
       }
-      const cand = await resolveFastStreamUrl(tr);
+      const hadCached = Boolean(tr.streamUrl);
+      let cand = await resolveFastStreamUrl(tr);
       if (cand && await playAudioCandidate(tr, cand)) return true;
+      if (hadCached) {
+        tr.streamUrl = "";
+        tr.streamUa = "";
+        tr.streamViaWisp = false;
+        cand = await resolveFastStreamUrl(tr);
+        if (cand && await playAudioCandidate(tr, cand)) return true;
+      }
       const vid = (cand && cand.vid) || tr._ytVid || "";
       if (vid) {
         const invCand = await resolveInvidiousAdaptive(vid).catch(() => null);
