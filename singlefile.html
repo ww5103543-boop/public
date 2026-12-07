@@ -7304,7 +7304,7 @@ function observeGameImages() {
           gamesImgObserver.unobserve(img);
         }
       }
-    }, { root: gamesGridEl.parentElement, rootMargin: "200px", threshold: 0.01 });
+    }, { root: gamesViewEl || null, rootMargin: "320px", threshold: 0.01 });
   }
   gamesGridEl.querySelectorAll("img[data-src]").forEach((img) => gamesImgObserver.observe(img));
 }
@@ -7393,11 +7393,20 @@ let gamesRenderKey = "";
 let gamesSentinelEl = null;
 let gamesMoreObserver = null;
 let gamesGridBound = false;
-const GAMES_BATCH_SIZE = 48;
+const GAMES_BATCH_SIZE = 80;
+let gamesScrollBound = false;
 
 function ensureGamesGridDelegation() {
   if (!gamesGridEl || gamesGridBound) return;
   gamesGridBound = true;
+  if (gamesViewEl && !gamesScrollBound) {
+    gamesScrollBound = true;
+    gamesViewEl.addEventListener("scroll", () => {
+      if (gamesRenderedCount < gamesFilteredPool.length && gamesViewEl.scrollTop + gamesViewEl.clientHeight >= gamesViewEl.scrollHeight - 900) {
+        appendGamesBatch();
+      }
+    }, { passive: true });
+  }
   gamesGridEl.addEventListener("click", (e) => {
     const card = e.target.closest(".game-card");
     if (!card) return;
@@ -7469,7 +7478,7 @@ function appendGamesBatch() {
             break;
           }
         }
-      }, { root: gamesGridEl.parentElement, rootMargin: "500px" });
+      }, { root: gamesViewEl || null, rootMargin: "900px" });
     }
     gamesMoreObserver.observe(gamesSentinelEl);
   }
