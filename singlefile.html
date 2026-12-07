@@ -4042,16 +4042,24 @@ body {
   width: 100%;
   height: 38px;
   justify-content: flex-start;
-  padding: 0 7px;
+  padding: 0 4px;
   gap: 0;
   border-radius: 9px;
   transition: background-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease, padding 0.22s cubic-bezier(0.22, 1, 0.36, 1), gap 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-#browser-workspace:not(.sb-top) .tab-icon,
+#browser-workspace:not(.sb-top) .tab-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  flex-shrink: 0;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 #browser-workspace:not(.sb-top) .tab-fallback {
   width: 24px;
   height: 24px;
+  margin: 0 3px;
   flex-shrink: 0;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -4129,8 +4137,8 @@ body {
 
 #browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-item,
 #browser-workspace.sb-pinned #tab-sidebar .tab-item {
-  padding: 0 10px;
-  gap: 10px;
+  padding: 0 8px;
+  gap: 9px;
 }
 
 #browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-item:hover,
@@ -4240,8 +4248,9 @@ body {
 }
 
 #browser-workspace.sb-top .tab-icon {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
   flex-shrink: 0;
 }
 
