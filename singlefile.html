@@ -3695,28 +3695,30 @@ body {
 
 .esc-hold-hud {
   position: fixed;
-  top: 24px;
+  top: 18px;
   left: 50%;
   transform: translateX(-50%);
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.85rem;
-  background: rgba(15, 18, 28, 0.94);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: var(--radius-pill);
-  padding: 0.45rem 1rem 0.45rem 0.65rem;
+  gap: 6px;
+  background: var(--w-surf);
+  border: 1px solid var(--w-bd-hi);
+  border-radius: 8px;
+  padding: 8px 14px 10px;
   z-index: 500;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   pointer-events: none;
-  animation: escHudFadeIn 0.16s ease-out;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--w-tx);
+  animation: escHudFadeIn 0.14s ease-out;
 }
 
 @keyframes escHudFadeIn {
   from {
     opacity: 0;
-    transform: translate(-50%, -8px);
+    transform: translate(-50%, -6px);
   }
   to {
     opacity: 1;
@@ -3724,53 +3726,31 @@ body {
   }
 }
 
-.esc-hold-ring-container {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.esc-hold-hud kbd {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--w-tx);
+  background: var(--w-soft);
+  border: 1px solid var(--w-bd-hi);
+  border-radius: 4px;
+  padding: 1px 6px;
+  line-height: 1.4;
 }
 
-.esc-ring-svg {
-  transform: rotate(-90deg);
-}
-
-.esc-circle-fill {
-  transition: stroke-dashoffset 0.05s linear;
-}
-
-.esc-badge-text {
+.esc-hold-bar {
   position: absolute;
-  font-size: 0.62rem;
-  font-weight: 700;
-  color: #f8fafc;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
 }
 
-.esc-hold-text-col {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-}
-
-.esc-hold-prompt {
-  font-size: 0.84rem;
-  color: #f8fafc;
-  font-weight: 500;
-}
-
-.esc-hold-time {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--w-acc);
-  background: color-mix(in srgb, var(--w-acc) 16%, transparent);
-  padding: 0.15rem 0.45rem;
-  border-radius: 6px;
-  min-width: 24px;
-  text-align: center;
+.esc-hold-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--w-tx);
 }
 
 #apps-modal {
@@ -5941,17 +5921,10 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       </header>
 
       <div id="esc-hold-hud" class="esc-hold-hud" hidden>
-        <div class="esc-hold-ring-container">
-          <svg class="esc-ring-svg" width="32" height="32" viewBox="0 0 36 36">
-            <path class="esc-circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="rgba(255, 255, 255, 0.15)" stroke-width="3.5" />
-            <path id="esc-circle-fill" class="esc-circle-fill" stroke-dasharray="100, 100" stroke-dashoffset="100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#8ab4f8" stroke-width="3.5" stroke-linecap="round" />
-          </svg>
-          <span class="esc-badge-text">Esc</span>
-        </div>
-        <div class="esc-hold-text-col">
-          <span class="esc-hold-prompt">Hold Esc to exit fullscreen</span>
-          <span id="esc-hold-countdown" class="esc-hold-time">1s</span>
-        </div>
+        <span>Hold</span>
+        <kbd>Esc</kbd>
+        <span>to exit fullscreen</span>
+        <div class="esc-hold-bar"><div id="esc-bar-fill" class="esc-hold-bar-fill"></div></div>
       </div>
 
       <div id="fs-top-zone" hidden>
@@ -6861,8 +6834,7 @@ const btnReload = $("btn-reload");
 const btnFullscreen = $("btn-fullscreen");
 
 const escHoldHud = $("esc-hold-hud");
-const escCircleFill = $("esc-circle-fill");
-const escHoldCountdown = $("esc-hold-countdown");
+const escBarFill = $("esc-bar-fill");
 const fsTopZone = $("fs-top-zone");
 const btnExitFs = $("btn-exit-fs");
 let fsHideTimer = 0;
@@ -8055,11 +8027,8 @@ function cancelEscHold() {
     escRafId = null;
   }
   isHoldingEsc = false;
-  if (escCircleFill) {
-    escCircleFill.style.strokeDashoffset = "100";
-  }
-  if (escHoldCountdown) {
-    escHoldCountdown.textContent = "1s";
+  if (escBarFill) {
+    escBarFill.style.width = "0%";
   }
   if (escHoldHud) {
     escHoldHud.hidden = true;
@@ -8070,13 +8039,8 @@ function updateEscProgress() {
   if (!isHoldingEsc) return;
   const elapsed = performance.now() - escHoldStartTime;
   const ratio = Math.min(elapsed / HOLD_DURATION_MS, 1);
-  const offset = 100 - ratio * 100;
-  if (escCircleFill) {
-    escCircleFill.style.strokeDashoffset = String(offset);
-  }
-  if (escHoldCountdown) {
-    const remaining = Math.max(1, Math.ceil((HOLD_DURATION_MS - elapsed) / 1000));
-    escHoldCountdown.textContent = `${remaining}s`;
+  if (escBarFill) {
+    escBarFill.style.width = (ratio * 100).toFixed(1) + "%";
   }
 
   if (elapsed >= HOLD_DURATION_MS) {
@@ -8105,11 +8069,8 @@ function handleEscKeyDown(e) {
   if (escHoldHud) {
     escHoldHud.hidden = false;
   }
-  if (escCircleFill) {
-    escCircleFill.style.strokeDashoffset = "100";
-  }
-  if (escHoldCountdown) {
-    escHoldCountdown.textContent = "1s";
+  if (escBarFill) {
+    escBarFill.style.width = "0%";
   }
   escRafId = requestAnimationFrame(updateEscProgress);
 }
