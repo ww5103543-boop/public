@@ -3907,9 +3907,10 @@ body {
 
 .sb-lbl {
   display: none;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
-  color: inherit;
+  letter-spacing: -0.01em;
+  color: var(--w-tx);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3919,8 +3920,9 @@ body {
   display: none;
   flex: 1;
   min-width: 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 500;
+  letter-spacing: -0.01em;
   color: inherit;
   white-space: nowrap;
   overflow: hidden;
@@ -3942,24 +3944,64 @@ body {
   right: -7px;
 }
 
+#browser-workspace.sb-left.sb-hover-expand:not(.sb-pinned) {
+  padding-left: 54px;
+}
+
+#browser-workspace.sb-left.sb-hover-expand:not(.sb-pinned) #tab-sidebar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+}
+
+#browser-workspace.sb-right.sb-hover-expand:not(.sb-pinned) {
+  padding-right: 54px;
+}
+
+#browser-workspace.sb-right.sb-hover-expand:not(.sb-pinned) #tab-sidebar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  z-index: 30;
+}
+
+#browser.is-fullscreen #browser-workspace.sb-hover-expand:not(.sb-pinned) {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+#browser-workspace.sb-left.sb-hover-expand:not(.sb-pinned) #tab-sidebar:hover {
+  box-shadow: 10px 0 32px rgba(0, 0, 0, 0.5);
+}
+
+#browser-workspace.sb-right.sb-hover-expand:not(.sb-pinned) #tab-sidebar:hover {
+  box-shadow: -10px 0 32px rgba(0, 0, 0, 0.5);
+}
+
 #browser-workspace.sb-hover-expand #tab-sidebar:hover,
 #browser-workspace.sb-pinned #tab-sidebar {
-  width: 196px;
+  width: 214px;
   align-items: stretch;
 }
 
 #browser-workspace.sb-hover-expand #tab-sidebar:hover .sidebar-head,
 #browser-workspace.sb-pinned #tab-sidebar .sidebar-head {
   align-items: stretch;
-  padding: 0.45rem 8px;
+  padding: 0.5rem 9px;
 }
 
 #browser-workspace.sb-hover-expand #tab-sidebar:hover .sidebar-head .nav-btn,
 #browser-workspace.sb-pinned #tab-sidebar .sidebar-head .nav-btn {
   width: 100%;
+  height: 38px;
   justify-content: flex-start;
-  padding: 0 8px;
-  gap: 10px;
+  padding: 0 10px;
+  gap: 11px;
+  border-radius: 9px;
+  color: var(--w-tx);
 }
 
 #browser-workspace.sb-hover-expand #tab-sidebar:hover .sb-lbl,
@@ -3970,16 +4012,17 @@ body {
 #browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-list,
 #browser-workspace.sb-pinned #tab-sidebar .tab-list {
   align-items: stretch;
-  padding: 0.45rem 8px;
+  padding: 0.5rem 9px;
 }
 
 #browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-item,
 #browser-workspace.sb-pinned #tab-sidebar .tab-item {
   width: 100%;
-  height: 36px;
-  padding: 0 8px;
-  gap: 9px;
+  height: 38px;
+  padding: 0 9px;
+  gap: 10px;
   justify-content: flex-start;
+  border-radius: 9px;
 }
 
 #browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-item:hover,
@@ -4003,9 +4046,26 @@ body {
 #browser-workspace.sb-pinned #tab-sidebar .tab-close {
   position: static;
   margin-left: auto;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--w-mut);
   flex-shrink: 0;
+}
+
+#browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-close:hover,
+#browser-workspace.sb-pinned #tab-sidebar .tab-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--w-tx);
+  border: 0;
+}
+
+#browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-close svg,
+#browser-workspace.sb-pinned #tab-sidebar .tab-close svg {
+  width: 11px;
+  height: 11px;
 }
 
 #browser-workspace.sb-top {
@@ -4048,11 +4108,11 @@ body {
 
 #browser-workspace.sb-top .tab-item {
   width: auto;
-  min-width: 96px;
-  max-width: 176px;
+  min-width: 108px;
+  max-width: 190px;
   height: 32px;
-  padding: 0 8px;
-  gap: 7px;
+  padding: 0 9px;
+  gap: 8px;
   justify-content: flex-start;
   border-radius: 8px;
 }
@@ -4083,14 +4143,25 @@ body {
 
 #browser-workspace.sb-top .tab-label {
   display: block;
+  font-size: 13px;
 }
 
 #browser-workspace.sb-top .tab-close {
   position: static;
   margin-left: auto;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--w-mut);
   flex-shrink: 0;
+}
+
+#browser-workspace.sb-top .tab-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--w-tx);
+  border: 0;
 }
 
 #ai-page-panel {
