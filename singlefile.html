@@ -3975,10 +3975,14 @@ body {
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sb-lbl {
-  display: none;
+  display: block;
+  max-width: 0;
+  opacity: 0;
+  transform: translateX(-12px);
   font-size: 14px;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -3986,12 +3990,17 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  pointer-events: none;
+  transition: opacity 0.09s ease 0s, transform 0.12s ease 0s, max-width 0.14s ease 0s;
 }
 
 .tab-label {
-  display: none;
+  display: block;
   flex: 1;
   min-width: 0;
+  max-width: 0;
+  opacity: 0;
+  transform: translateX(-12px);
   font-size: 13.5px;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -4000,6 +4009,51 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: left;
+  pointer-events: none;
+  transition: opacity 0.09s ease 0s, transform 0.12s ease 0s, max-width 0.14s ease 0s;
+}
+
+#browser-workspace:not(.sb-top) #tab-sidebar {
+  align-items: stretch;
+  transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, border-color 0.18s ease, box-shadow 0.24s ease;
+}
+
+#browser-workspace:not(.sb-top) .sidebar-head {
+  align-items: stretch;
+  padding: 0.5rem 8px;
+}
+
+#browser-workspace:not(.sb-top) .sidebar-head .nav-btn {
+  width: 100%;
+  height: 38px;
+  justify-content: flex-start;
+  padding: 0 7px;
+  gap: 0;
+  border-radius: 9px;
+  transition: background-color 0.14s ease, color 0.14s ease, padding 0.22s cubic-bezier(0.22, 1, 0.36, 1), gap 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#browser-workspace:not(.sb-top) .tab-list {
+  align-items: stretch;
+  padding: 0.5rem 8px;
+}
+
+#browser-workspace:not(.sb-top) .tab-item {
+  width: 100%;
+  height: 38px;
+  justify-content: flex-start;
+  padding: 0 7px;
+  gap: 0;
+  border-radius: 9px;
+  transition: background-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease, padding 0.22s cubic-bezier(0.22, 1, 0.36, 1), gap 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#browser-workspace:not(.sb-top) .tab-icon,
+#browser-workspace:not(.sb-top) .tab-fallback {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #browser-workspace.sb-right {
@@ -4056,45 +4110,27 @@ body {
 #browser-workspace.sb-hover-expand #tab-sidebar:hover,
 #browser-workspace.sb-pinned #tab-sidebar {
   width: 214px;
-  align-items: stretch;
-}
-
-#browser-workspace.sb-hover-expand #tab-sidebar:hover .sidebar-head,
-#browser-workspace.sb-pinned #tab-sidebar .sidebar-head {
-  align-items: stretch;
-  padding: 0.5rem 9px;
 }
 
 #browser-workspace.sb-hover-expand #tab-sidebar:hover .sidebar-head .nav-btn,
 #browser-workspace.sb-pinned #tab-sidebar .sidebar-head .nav-btn {
-  width: 100%;
-  height: 38px;
-  justify-content: flex-start;
   padding: 0 10px;
   gap: 11px;
-  border-radius: 9px;
   color: var(--w-tx);
 }
 
 #browser-workspace.sb-hover-expand #tab-sidebar:hover .sb-lbl,
 #browser-workspace.sb-pinned #tab-sidebar .sb-lbl {
-  display: block;
-}
-
-#browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-list,
-#browser-workspace.sb-pinned #tab-sidebar .tab-list {
-  align-items: stretch;
-  padding: 0.5rem 9px;
+  max-width: 150px;
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 0.18s ease 0.08s, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.07s, max-width 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.04s;
 }
 
 #browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-item,
 #browser-workspace.sb-pinned #tab-sidebar .tab-item {
-  width: 100%;
-  height: 38px;
-  padding: 0 9px;
+  padding: 0 10px;
   gap: 10px;
-  justify-content: flex-start;
-  border-radius: 9px;
 }
 
 #browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-item:hover,
@@ -4102,16 +4138,12 @@ body {
   transform: none;
 }
 
-#browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-icon,
-#browser-workspace.sb-pinned #tab-sidebar .tab-icon {
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
-}
-
 #browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-label,
 #browser-workspace.sb-pinned #tab-sidebar .tab-label {
-  display: block;
+  max-width: 140px;
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 0.18s ease 0.08s, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.07s, max-width 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.04s;
 }
 
 #browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-close,
@@ -4215,6 +4247,9 @@ body {
 
 #browser-workspace.sb-top .tab-label {
   display: block;
+  max-width: 140px;
+  opacity: 1;
+  transform: none;
   font-size: 13px;
 }
 
