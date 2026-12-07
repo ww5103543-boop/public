@@ -8678,7 +8678,7 @@ function renderTabs() {
         im.onerror = () => im.replaceWith(makeTabFallbackIcon());
         row.appendChild(im);
       }
-    } else if (!t.url) {
+    } else if (!t.url && !t.isGame) {
       if (useLegacy) {
         row.appendChild(makeTabFallbackIcon());
       } else {
@@ -15426,7 +15426,7 @@ if (document.readyState === "loading") {
     if (tab.isSettingsPage) return document.getElementById("settings-page-panel");
     if (tab.isGamesPage) return document.getElementById("games-view");
     if (tab.isAiPage) return document.getElementById("ai-page-panel");
-    if (!tab.url) return document.getElementById("newtab-panel");
+    if (!tab.url && !tab.isGame) return document.getElementById("newtab-panel");
     return tab.frameEl || null;
   };
 
