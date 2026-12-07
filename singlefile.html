@@ -4267,17 +4267,7 @@ body {
 }
 
 #browser.sb-top #tab-sidebar .tab-item::before {
-  left: 8px;
-  right: 8px;
-  top: auto;
-  bottom: 0;
-  width: auto;
-  height: 2px;
-  transform: none;
-}
-
-#browser.sb-top #tab-sidebar .tab-item.active::before {
-  height: 2px;
+  display: none;
 }
 
 #browser.sb-top #tab-sidebar .tab-icon {
@@ -10943,46 +10933,19 @@ function renderExtPopover() {
   }
 }
 
-function positionWavedPopover(pop, anchor, mode) {
-  if (!pop || !anchor) return;
-  const r = anchor.getBoundingClientRect();
+function positionWavedPopover(pop) {
+  if (!pop) return;
+  const stage = $("frame-stage");
+  const sr = stage ? stage.getBoundingClientRect() : { top: 48, right: window.innerWidth };
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const pw = pop.offsetWidth || 320;
   const ph = pop.offsetHeight || 360;
-  const pos = typeof window.getWavedSidebar === "function" ? window.getWavedSidebar().pos : "left";
-  let left = 10;
-  let top = Math.round(r.bottom + 8);
-  let origin = "top left";
-  if (mode === "music" || r.left < 60) {
-    if (pos === "top" && r.left < 60) {
-      top = Math.round(r.top);
-      left = Math.round(r.right + 10);
-      origin = "top left";
-    } else if (pos === "top") {
-      top = Math.round(r.bottom + 8);
-      left = Math.round(r.right - pw);
-      origin = "top right";
-    } else if (pos === "right") {
-      top = Math.round(r.top);
-      left = Math.round(r.left - pw - 10);
-      origin = "top right";
-    } else {
-      top = Math.round(r.top);
-      left = Math.round(r.right + 10);
-      origin = "top left";
-    }
-  } else {
-    top = Math.round(r.bottom + 8);
-    left = Math.round(r.left);
-    origin = r.left > vw / 2 ? "top right" : "top left";
-  }
-  left = Math.max(10, Math.min(vw - pw - 10, left));
-  top = Math.max(10, Math.min(vh - ph - 10, top));
-  pop.style.left = left + "px";
-  pop.style.right = "auto";
+  const right = Math.max(10, Math.round(vw - sr.right + 12));
+  const top = Math.max(10, Math.min(vh - ph - 10, Math.round(sr.top + 12)));
+  pop.style.left = "auto";
+  pop.style.right = right + "px";
   pop.style.top = top + "px";
-  pop.style.transformOrigin = origin;
+  pop.style.transformOrigin = "top right";
 }
 
 function toggleExtPopover(ev) {
