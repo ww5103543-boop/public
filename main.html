@@ -5,7 +5,43 @@
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="preconnect" href="https://token.idont.study" crossorigin />
 <title>Waved</title>
-<style>html,body{height:100%;margin:0;background:#101219}</style>
+<style>
+:root{--w-bg:#101219;--w-surf:#181c27;--w-acc:#8ab4f8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--w-bg);color:#e8eaed;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;padding:24px}
+.s{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(312px,100%)}
+.t{width:168px;height:2px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
+.f{height:100%;width:24%;background:var(--w-acc);transition:width .25s ease}
+.e{font-size:12.5px;color:#9aa0a6;min-height:1.1em}
+</style>
 </head>
-<body><script src="https://token.idont.study/boot.js"></script></body>
+<body>
+<div class="s"><div class="t"><div id="bf" class="f"></div></div><div id="be" class="e"></div></div>
+<script>
+(()=>{
+const K="waved_boot_js_v1",U="https://token.idont.study/auth/boot",bf=document.getElementById("bf"),be=document.getElementById("be");
+const run=c=>{try{(0,eval)(c);return true}catch{return false}};
+let cached="";try{cached=localStorage.getItem(K)||""}catch{}
+const load=async n=>{
+  if(bf)bf.style.width=Math.min(82,24+n*16)+"%";
+  try{
+    const r=await fetch(U,{cache:"no-store"});
+    if(r.ok){
+      const c=await r.text();
+      if(c&&c.length>100){
+        try{localStorage.setItem(K,c)}catch{}
+        if(!cached)run(c);
+        return;
+      }
+    }
+  }catch{}
+  if(cached)return;
+  if(be)be.textContent="Connecting to server...";
+  setTimeout(()=>load(n+1),1800);
+};
+if(cached&&run(cached)){load(1)}else{load(0)}
+})();
+</script>
+</body>
 </html>
