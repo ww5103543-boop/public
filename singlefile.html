@@ -1108,7 +1108,9 @@ body {
   border: 1px solid var(--w-bd);
   background: var(--w-bg);
   color: var(--w-mut);
-  font: 500 13px inherit;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 13px;
   cursor: pointer;
   text-align: left;
   transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
@@ -1172,7 +1174,9 @@ body {
   border: 0;
   background: transparent;
   color: var(--w-mut);
-  font: 500 13px inherit;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 13px;
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 0.14s ease, color 0.14s ease;
@@ -1420,7 +1424,9 @@ body {
   border: 1px solid var(--w-bd);
   background: var(--w-bg);
   color: var(--w-tx);
-  font: 500 13px inherit;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 13px;
   cursor: pointer;
   text-align: left;
   transition: background-color 0.14s ease, border-color 0.14s ease;
@@ -1517,7 +1523,9 @@ body {
   border: 1px solid var(--w-bd);
   background: var(--w-soft);
   color: var(--w-tx);
-  font: 500 13px inherit;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 13px;
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 0.14s ease, border-color 0.14s ease;
@@ -1992,7 +2000,8 @@ body {
   border-radius: 7px;
   background: transparent;
   color: var(--w-tx);
-  font: 12.5px inherit;
+  font-family: inherit;
+  font-size: 12.5px;
   text-align: left;
   cursor: pointer;
 }
@@ -2016,7 +2025,8 @@ body {
   border: 1px solid var(--w-bd);
   background: var(--w-bg);
   color: var(--w-tx);
-  font: 12.5px inherit;
+  font-family: inherit;
+  font-size: 12.5px;
   outline: none;
 }
 
@@ -3932,7 +3942,9 @@ body {
   border: 1px solid var(--w-bd);
   background: var(--w-soft);
   color: var(--w-tx);
-  font: 500 13px inherit;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 13px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -4005,7 +4017,8 @@ body {
   border: 1px solid var(--w-acc);
   background: var(--w-bg);
   color: var(--w-tx);
-  font: 12.5px inherit;
+  font-family: inherit;
+  font-size: 12.5px;
   outline: 0;
 }
 
@@ -4191,7 +4204,9 @@ body {
   outline: 0;
   background: transparent;
   color: var(--w-tx);
-  font: 14px/1.5 inherit;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .ai-edit-foot {
@@ -4308,7 +4323,9 @@ body {
   border: 0;
   background: transparent;
   color: var(--w-mut);
-  font: 500 11.5px inherit;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 11.5px;
   cursor: pointer;
   padding: 2px 7px;
   border-radius: 5px;
@@ -4382,7 +4399,9 @@ body {
   border: 0;
   background: transparent;
   color: var(--w-mut);
-  font: 500 11.5px inherit;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 11.5px;
   padding: 3px 8px;
   border-radius: 6px;
   cursor: pointer;
@@ -4417,6 +4436,7 @@ body {
 
 .ai-composer-wrap {
   position: relative;
+  flex-shrink: 0;
   padding: 10px 22px 22px;
   background: var(--w-bg);
 }
@@ -4437,8 +4457,8 @@ body {
   margin: 0 auto;
   background: var(--w-surf);
   border: 1px solid var(--w-bd);
-  border-radius: 18px;
-  padding: 14px 14px 11px 18px;
+  border-radius: 16px;
+  padding: 12px 12px 10px 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -4453,15 +4473,19 @@ body {
 }
 
 .ai-input {
+  display: block;
   width: 100%;
-  min-height: 44px;
+  min-height: 28px;
   max-height: 200px;
+  overflow-y: auto;
   resize: none;
   border: 0;
   outline: 0;
   background: transparent;
   color: var(--w-tx);
-  font: 15px/1.55 inherit;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.5;
   padding: 0;
 }
 
@@ -4516,7 +4540,9 @@ body {
   border: 0;
   background: var(--w-tx);
   color: var(--w-bg);
-  font: 600 12px inherit;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -5482,7 +5508,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
               </button>
               <div class="ai-composer-wrap">
                 <div id="ai-composer" class="ai-composer">
-                  <textarea id="ai-input" class="ai-input" rows="2" placeholder="Ask anything..."></textarea>
+                  <textarea id="ai-input" class="ai-input" rows="1" placeholder="Ask anything..."></textarea>
                   <div class="ai-composer-bar">
                     <button type="button" id="ai-send-btn" class="ai-send-btn" title="Send" aria-label="Send" disabled>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
@@ -14201,7 +14227,7 @@ if (document.readyState === "loading") {
 
   inputEl.addEventListener("input", () => {
     inputEl.style.height = "auto";
-    inputEl.style.height = Math.min(200, Math.max(44, inputEl.scrollHeight)) + "px";
+    inputEl.style.height = Math.min(200, Math.max(28, inputEl.scrollHeight)) + "px";
     syncSendState();
   });
 
