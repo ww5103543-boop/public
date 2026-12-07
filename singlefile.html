@@ -4453,15 +4453,15 @@ body {
 }
 
 .ai-composer {
-  width: min(720px, 100%);
+  width: min(680px, 100%);
   margin: 0 auto;
   background: var(--w-surf);
   border: 1px solid var(--w-bd);
-  border-radius: 16px;
-  padding: 12px 12px 10px 16px;
+  border-radius: 26px;
+  padding: 8px 8px 8px 20px;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: flex-end;
+  gap: 10px;
   cursor: text;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
   transition: border-color 0.14s ease, box-shadow 0.14s ease;
@@ -4474,9 +4474,11 @@ body {
 
 .ai-input {
   display: block;
-  width: 100%;
-  min-height: 28px;
-  max-height: 200px;
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  min-height: 36px;
+  max-height: 180px;
   overflow-y: auto;
   resize: none;
   border: 0;
@@ -4485,8 +4487,8 @@ body {
   color: var(--w-tx);
   font-family: inherit;
   font-size: 15px;
-  line-height: 1.5;
-  padding: 0;
+  line-height: 22px;
+  padding: 7px 0;
 }
 
 .ai-input::placeholder {
@@ -4494,15 +4496,9 @@ body {
   opacity: 0.78;
 }
 
-.ai-composer-bar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-}
-
 .ai-send-btn {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 999px;
   border: 0;
   background: var(--w-tx);
@@ -5509,11 +5505,9 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
               <div class="ai-composer-wrap">
                 <div id="ai-composer" class="ai-composer">
                   <textarea id="ai-input" class="ai-input" rows="1" placeholder="Ask anything..."></textarea>
-                  <div class="ai-composer-bar">
-                    <button type="button" id="ai-send-btn" class="ai-send-btn" title="Send" aria-label="Send" disabled>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
-                    </button>
-                  </div>
+                  <button type="button" id="ai-send-btn" class="ai-send-btn" title="Send" aria-label="Send" disabled>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+                  </button>
                 </div>
               </div>
             </div>
@@ -14180,7 +14174,7 @@ if (document.readyState === "loading") {
     else if (!chat.messages.length) chat.title = text.slice(0, 42);
     chat.messages.push({ role: "user", content: text });
     inputEl.value = "";
-    inputEl.style.height = "auto";
+    inputEl.style.height = "36px";
     syncSendState();
     saveChats();
     renderThreads();
@@ -14226,8 +14220,8 @@ if (document.readyState === "loading") {
   }
 
   inputEl.addEventListener("input", () => {
-    inputEl.style.height = "auto";
-    inputEl.style.height = Math.min(200, Math.max(28, inputEl.scrollHeight)) + "px";
+    inputEl.style.height = "36px";
+    inputEl.style.height = Math.min(180, Math.max(36, inputEl.scrollHeight)) + "px";
     syncSendState();
   });
 
