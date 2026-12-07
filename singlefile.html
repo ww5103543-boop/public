@@ -6062,6 +6062,53 @@ body,
     padding: 18px 16px 40px;
   }
 }
+
+.setp-theme-preview {
+  width: 26px;
+  height: 18px;
+  border-radius: 5px;
+  padding: 3px 3px 2px 5px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  flex: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+.setp-theme-preview-in {
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  position: relative;
+}
+
+.setp-theme-preview-dot {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+}
+
+#setp-engine-select {
+  width: 176px;
+  flex-shrink: 0;
+}
+
+#setp-identity-grid .setp-id-card {
+  padding: 0.42rem 0.85rem;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+}
+
+#setp-identity-grid .setp-id-card.active {
+  background: var(--w-soft);
+}
 </style>
     <meta name="robots" content="noindex" />
 <script>
@@ -6893,36 +6940,30 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                     <button type="button" class="settings-seg-btn" data-icons="legacy" style="padding:0.42rem 0.85rem;">Legacy</button>
                   </div>
                 </div>
-                <div class="setp-card col">
+                <div class="setp-card">
                   <div class="settings-row-text">
                     <span class="settings-row-title">Search Engine</span>
                     <span class="settings-row-sub">Default search engine</span>
                   </div>
-                  <div id="setp-engine-seg" class="settings-seg" style="flex-wrap:wrap;">
-                    <button type="button" class="settings-seg-btn" data-engine="duckduckgo">DuckDuckGo</button>
-                    <button type="button" class="settings-seg-btn" data-engine="brave">Brave</button>
-                    <button type="button" class="settings-seg-btn" data-engine="bing">Bing</button>
-                    <button type="button" class="settings-seg-btn" data-engine="startpage">Startpage</button>
-                    <button type="button" class="settings-seg-btn" data-engine="ecosia">Ecosia</button>
-                    <button type="button" class="settings-seg-btn" data-engine="qwant">Qwant</button>
-                    <button type="button" class="settings-seg-btn" data-engine="yahoo">Yahoo</button>
-                    <button type="button" class="settings-seg-btn" data-engine="kagi">Kagi</button>
-                  </div>
+                  <select id="setp-engine-select" class="setp-select">
+                    <option value="duckduckgo">DuckDuckGo</option>
+                    <option value="brave">Brave</option>
+                    <option value="bing">Bing</option>
+                    <option value="startpage">Startpage</option>
+                    <option value="ecosia">Ecosia</option>
+                    <option value="qwant">Qwant</option>
+                    <option value="yahoo">Yahoo</option>
+                    <option value="kagi">Kagi</option>
+                  </select>
                 </div>
-                <div class="setp-card col">
+                <div class="setp-card">
                   <div class="settings-row-text">
                     <span class="settings-row-title">Browser Identity</span>
                     <span class="settings-row-sub">Mirror real fingerprint or spoof</span>
                   </div>
-                  <div id="setp-identity-grid" class="setp-id-grid">
-                    <button type="button" class="setp-id-card" data-idmode="mirror">
-                      <span class="setp-id-title">Mirror</span>
-                      <span class="setp-id-desc">Keeps your real, consistent fingerprint.</span>
-                    </button>
-                    <button type="button" class="setp-id-card" data-idmode="disguise">
-                      <span class="setp-id-title">Disguise</span>
-                      <span class="setp-id-desc">Presents a synthetic one (matched across JS and request headers).</span>
-                    </button>
+                  <div id="setp-identity-grid" class="settings-seg" style="grid-template-columns:repeat(2,1fr);flex-shrink:0;">
+                    <button type="button" class="settings-seg-btn setp-id-card" data-idmode="mirror">Mirror</button>
+                    <button type="button" class="settings-seg-btn setp-id-card" data-idmode="disguise">Disguise</button>
                   </div>
                 </div>
                 <div class="setp-card col">
@@ -12498,12 +12539,20 @@ function renderWavedThemeGrid() {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "setp-theme-btn" + (t.id === activeWavedTheme ? " on" : "");
-    const sw = document.createElement("span");
-    sw.className = "setp-swatch";
-    sw.style.background = `linear-gradient(135deg, ${t.bg} 48%, ${t.acc} 52%)`;
+    const pv = document.createElement("span");
+    pv.className = "setp-theme-preview";
+    pv.style.background = t.surf;
+    const pvIn = document.createElement("span");
+    pvIn.className = "setp-theme-preview-in";
+    pvIn.style.background = t.bg;
+    const pvDot = document.createElement("span");
+    pvDot.className = "setp-theme-preview-dot";
+    pvDot.style.background = t.acc;
+    pvIn.appendChild(pvDot);
+    pv.appendChild(pvIn);
     const sp = document.createElement("span");
     sp.textContent = t.name;
-    b.append(sw, sp);
+    b.append(pv, sp);
     b.addEventListener("click", () => applyWavedTheme(t.id));
     g.appendChild(b);
   }
@@ -12812,12 +12861,8 @@ function renderSettingsPage() {
   const cIcon = $("setp-cloak-icon");
   if (cIcon && document.activeElement !== cIcon) cIcon.value = tabCloakCustomIcon || "";
 
-  const eSeg = $("setp-engine-seg");
-  if (eSeg) {
-    eSeg.querySelectorAll(".settings-seg-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.engine === searchEngineChoice);
-    });
-  }
+  const eSel = $("setp-engine-select");
+  if (eSel && eSel.value !== searchEngineChoice) eSel.value = searchEngineChoice;
   const abSw = $("setp-adblock-sw");
   if (abSw) abSw.setAttribute("aria-checked", adblockEnabled ? "true" : "false");
   const wpSw = $("setp-wisppill-sw");
@@ -13169,13 +13214,11 @@ document.querySelectorAll(".setp-exp-sw").forEach((sw) => {
     renderSettingsPage();
   });
 });
-const setpEngineSeg = $("setp-engine-seg");
-if (setpEngineSeg) {
-  setpEngineSeg.querySelectorAll(".settings-seg-btn").forEach((b) => {
-    b.addEventListener("click", () => {
-      applySearchEngineSetting(b.dataset.engine);
-      renderSettingsPage();
-    });
+const setpEngineSelect = $("setp-engine-select");
+if (setpEngineSelect) {
+  setpEngineSelect.addEventListener("change", () => {
+    applySearchEngineSetting(setpEngineSelect.value);
+    renderSettingsPage();
   });
 }
 const setpAdblockSw = $("setp-adblock-sw");
