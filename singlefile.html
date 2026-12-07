@@ -3897,6 +3897,202 @@ body {
   border-bottom-right-radius: 10px;
 }
 
+.sb-ico {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.sb-lbl {
+  display: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tab-label {
+  display: none;
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+#browser-workspace.sb-right {
+  flex-direction: row-reverse;
+}
+
+#browser-workspace.sb-right #tab-sidebar {
+  border-right: 0;
+  border-left: 1px solid var(--w-bd);
+}
+
+#browser-workspace.sb-right .tab-item::before {
+  left: auto;
+  right: -7px;
+}
+
+#browser-workspace.sb-hover-expand #tab-sidebar:hover,
+#browser-workspace.sb-pinned #tab-sidebar {
+  width: 196px;
+  align-items: stretch;
+}
+
+#browser-workspace.sb-hover-expand #tab-sidebar:hover .sidebar-head,
+#browser-workspace.sb-pinned #tab-sidebar .sidebar-head {
+  align-items: stretch;
+  padding: 0.45rem 8px;
+}
+
+#browser-workspace.sb-hover-expand #tab-sidebar:hover .sidebar-head .nav-btn,
+#browser-workspace.sb-pinned #tab-sidebar .sidebar-head .nav-btn {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0 8px;
+  gap: 10px;
+}
+
+#browser-workspace.sb-hover-expand #tab-sidebar:hover .sb-lbl,
+#browser-workspace.sb-pinned #tab-sidebar .sb-lbl {
+  display: block;
+}
+
+#browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-list,
+#browser-workspace.sb-pinned #tab-sidebar .tab-list {
+  align-items: stretch;
+  padding: 0.45rem 8px;
+}
+
+#browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-item,
+#browser-workspace.sb-pinned #tab-sidebar .tab-item {
+  width: 100%;
+  height: 36px;
+  padding: 0 8px;
+  gap: 9px;
+  justify-content: flex-start;
+}
+
+#browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-item:hover,
+#browser-workspace.sb-pinned #tab-sidebar .tab-item:hover {
+  transform: none;
+}
+
+#browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-icon,
+#browser-workspace.sb-pinned #tab-sidebar .tab-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+#browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-label,
+#browser-workspace.sb-pinned #tab-sidebar .tab-label {
+  display: block;
+}
+
+#browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-close,
+#browser-workspace.sb-pinned #tab-sidebar .tab-close {
+  position: static;
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+#browser-workspace.sb-top {
+  flex-direction: column;
+}
+
+#browser-workspace.sb-top #tab-sidebar {
+  width: 100%;
+  height: 46px;
+  flex-direction: row;
+  align-items: center;
+  border-right: 0;
+  border-bottom: 1px solid var(--w-bd);
+  padding: 0 8px;
+  gap: 6px;
+}
+
+#browser.is-fullscreen #browser-workspace.sb-top #tab-sidebar {
+  height: 0;
+  border-bottom-width: 0;
+}
+
+#browser-workspace.sb-top .sidebar-head {
+  width: auto;
+  flex-direction: row;
+  padding: 0 8px 0 0;
+  border-bottom: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 3px;
+}
+
+#browser-workspace.sb-top .tab-list {
+  flex-direction: row;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 2px;
+  gap: 5px;
+  align-items: center;
+}
+
+#browser-workspace.sb-top .tab-item {
+  width: auto;
+  min-width: 96px;
+  max-width: 176px;
+  height: 32px;
+  padding: 0 8px;
+  gap: 7px;
+  justify-content: flex-start;
+  border-radius: 8px;
+}
+
+#browser-workspace.sb-top .tab-item:hover {
+  transform: none;
+}
+
+#browser-workspace.sb-top .tab-item::before {
+  left: 8px;
+  right: 8px;
+  top: auto;
+  bottom: 0;
+  width: auto;
+  height: 2px;
+  transform: none;
+}
+
+#browser-workspace.sb-top .tab-item.active::before {
+  height: 2px;
+}
+
+#browser-workspace.sb-top .tab-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+#browser-workspace.sb-top .tab-label {
+  display: block;
+}
+
+#browser-workspace.sb-top .tab-close {
+  position: static;
+  margin-left: auto;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
 #ai-page-panel {
   position: absolute;
   inset: 0;
@@ -5104,16 +5300,20 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         <aside id="tab-sidebar">
           <div class="sidebar-head">
             <button type="button" id="btn-new-tab" class="nav-btn" title="New Tab" aria-label="New Tab">
-              <img src="https://minecraft.wiki/images/Nether_Star.gif" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />
+              <span class="sb-ico"><img src="https://minecraft.wiki/images/Nether_Star.gif" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" /></span>
+              <span class="sb-lbl">New Tab</span>
             </button>
             <button type="button" id="btn-sidebar-games" class="nav-btn" title="Games" aria-label="Games">
-              <img src="https://minecraft.wiki/images/Breeze_Rod_JE1_BE1.png?28670" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />
+              <span class="sb-ico"><img src="https://minecraft.wiki/images/Breeze_Rod_JE1_BE1.png?28670" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" /></span>
+              <span class="sb-lbl">Games</span>
             </button>
             <button type="button" id="btn-sidebar-music" class="nav-btn" title="Music Player" aria-label="Music Player">
-              <img src="https://minecraft.wiki/images/Music_Disc_11_JE2_BE2.png?daaef" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />
+              <span class="sb-ico"><img src="https://minecraft.wiki/images/Music_Disc_11_JE2_BE2.png?daaef" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" /></span>
+              <span class="sb-lbl">Music</span>
             </button>
             <button type="button" id="btn-sidebar-ai" class="nav-btn" title="AI" aria-label="AI">
-              <img src="https://minecraft.wiki/images/Eye_of_Ender_JE2_BE2.png" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />
+              <span class="sb-ico"><img src="https://minecraft.wiki/images/Eye_of_Ender_JE2_BE2.png" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" /></span>
+              <span class="sb-lbl">AI</span>
             </button>
           </div>
           <div id="tab-list" class="tab-list"></div>
@@ -5231,6 +5431,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                   <div id="setp-tab-slider" class="setp-tab-slider" aria-hidden="true"></div>
                   <button type="button" class="setp-tab on" data-stab="cloaking">Cloaking</button>
                   <button type="button" class="setp-tab" data-stab="proxy">Proxy</button>
+                  <button type="button" class="setp-tab" data-stab="sidebar">Sidebar</button>
                   <button type="button" class="setp-tab" data-stab="experimental">Experimental</button>
                   <button type="button" class="setp-tab" data-stab="data">Data</button>
                   <button type="button" class="setp-tab" data-stab="version">Version</button>
@@ -5379,6 +5580,34 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                     <input type="text" id="setp-wisp-custom" class="setp-in" placeholder="wss://custom-wisp-server/" autocomplete="off" spellcheck="false" />
                     <button type="button" id="setp-wisp-use" class="extp-btn pri">Use Server</button>
                   </div>
+                </div>
+              </div>
+
+              <div id="setp-pane-sidebar" class="setp-section" hidden>
+                <div class="setp-card">
+                  <div class="settings-row-text">
+                    <span class="settings-row-title">Orientation</span>
+                    <span class="settings-row-sub">Sidebar position</span>
+                  </div>
+                  <div id="setp-sb-pos-seg" class="settings-seg" style="grid-template-columns:repeat(3,1fr);flex-shrink:0;">
+                    <button type="button" class="settings-seg-btn" data-sbpos="left" style="padding:0.42rem 0.78rem;">Left</button>
+                    <button type="button" class="settings-seg-btn" data-sbpos="right" style="padding:0.42rem 0.78rem;">Right</button>
+                    <button type="button" class="settings-seg-btn" data-sbpos="top" style="padding:0.42rem 0.78rem;">Top</button>
+                  </div>
+                </div>
+                <div class="setp-card">
+                  <div class="settings-row-text">
+                    <span class="settings-row-title">Expand on Hover</span>
+                    <span class="settings-row-sub">Show labels and tab titles on hover</span>
+                  </div>
+                  <button type="button" id="setp-sb-hover-sw" class="settings-switch" role="switch" aria-checked="true"></button>
+                </div>
+                <div class="setp-card">
+                  <div class="settings-row-text">
+                    <span class="settings-row-title">Always Expanded</span>
+                    <span class="settings-row-sub">Keep sidebar labels pinned open</span>
+                  </div>
+                  <button type="button" id="setp-sb-pin-sw" class="settings-switch" role="switch" aria-checked="false"></button>
                 </div>
               </div>
 
@@ -7740,6 +7969,11 @@ function renderTabs() {
     } else {
       row.appendChild(makeTabFallbackIcon());
     }
+
+    const lbl = document.createElement("span");
+    lbl.className = "tab-label";
+    lbl.textContent = t.title || formatTabTitle(t.url) || "New Tab";
+    row.appendChild(lbl);
 
     const closeBtn = document.createElement("button");
     closeBtn.type = "button";
@@ -10562,7 +10796,11 @@ function applyWavedIconPack(pack) {
   const map = WAVED_ICON_HTML[activeWavedIconPack];
   for (const [id, html] of Object.entries(map)) {
     const el = $(id);
-    if (el) el.innerHTML = html;
+    if (el) {
+      const slot = el.querySelector(".sb-ico");
+      if (slot) slot.innerHTML = html;
+      else el.innerHTML = html;
+    }
   }
   const seg = $("setp-icons-seg");
   if (seg) {
@@ -10581,7 +10819,71 @@ if (setpIconsSeg) {
 }
 applyWavedIconPack(activeWavedIconPack);
 
-const SETP_TAB_ORDER = ["cloaking", "proxy", "experimental", "data", "version"];
+const SETP_TAB_ORDER = ["cloaking", "proxy", "sidebar", "experimental", "data", "version"];
+
+const WAVED_SB_KEY = "waved_sidebar_cfg_v1";
+let wavedSidebarCfg = { pos: "left", hoverExpand: true, pinned: false };
+try {
+  const saved = JSON.parse(localStorage.getItem(WAVED_SB_KEY) || "null");
+  if (saved && typeof saved === "object") {
+    if (saved.pos === "left" || saved.pos === "right" || saved.pos === "top") wavedSidebarCfg.pos = saved.pos;
+    if (typeof saved.hoverExpand === "boolean") wavedSidebarCfg.hoverExpand = saved.hoverExpand;
+    if (typeof saved.pinned === "boolean") wavedSidebarCfg.pinned = saved.pinned;
+  }
+} catch {}
+
+function applyWavedSidebar(patch) {
+  if (patch && typeof patch === "object") {
+    if (patch.pos === "left" || patch.pos === "right" || patch.pos === "top") wavedSidebarCfg.pos = patch.pos;
+    if (typeof patch.hoverExpand === "boolean") wavedSidebarCfg.hoverExpand = patch.hoverExpand;
+    if (typeof patch.pinned === "boolean") wavedSidebarCfg.pinned = patch.pinned;
+    try { localStorage.setItem(WAVED_SB_KEY, JSON.stringify(wavedSidebarCfg)); } catch {}
+  }
+  const ws = $("browser-workspace");
+  if (ws) {
+    ws.classList.remove("sb-left", "sb-right", "sb-top", "sb-hover-expand", "sb-pinned");
+    ws.classList.add("sb-" + wavedSidebarCfg.pos);
+    if (wavedSidebarCfg.pos !== "top") {
+      if (wavedSidebarCfg.hoverExpand) ws.classList.add("sb-hover-expand");
+      if (wavedSidebarCfg.pinned) ws.classList.add("sb-pinned");
+    }
+  }
+  const posSeg = $("setp-sb-pos-seg");
+  if (posSeg) {
+    posSeg.querySelectorAll(".settings-seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.sbpos === wavedSidebarCfg.pos);
+    });
+  }
+  const hSw = $("setp-sb-hover-sw");
+  if (hSw) {
+    hSw.classList.toggle("on", wavedSidebarCfg.hoverExpand);
+    hSw.setAttribute("aria-checked", wavedSidebarCfg.hoverExpand ? "true" : "false");
+  }
+  const pSw = $("setp-sb-pin-sw");
+  if (pSw) {
+    pSw.classList.toggle("on", wavedSidebarCfg.pinned);
+    pSw.setAttribute("aria-checked", wavedSidebarCfg.pinned ? "true" : "false");
+  }
+}
+
+window.getWavedSidebar = () => ({ ...wavedSidebarCfg });
+window.setWavedSidebar = (patch) => applyWavedSidebar(patch);
+
+const setpSbPosSeg = $("setp-sb-pos-seg");
+if (setpSbPosSeg) {
+  setpSbPosSeg.querySelectorAll(".settings-seg-btn").forEach((b) => {
+    b.addEventListener("click", () => applyWavedSidebar({ pos: b.dataset.sbpos }));
+  });
+}
+const setpSbHoverSw = $("setp-sb-hover-sw");
+if (setpSbHoverSw) {
+  setpSbHoverSw.addEventListener("click", () => applyWavedSidebar({ hoverExpand: !wavedSidebarCfg.hoverExpand }));
+}
+const setpSbPinSw = $("setp-sb-pin-sw");
+if (setpSbPinSw) {
+  setpSbPinSw.addEventListener("click", () => applyWavedSidebar({ pinned: !wavedSidebarCfg.pinned }));
+}
+applyWavedSidebar();
 let activeSettingsTab = "cloaking";
 
 function updateSettingsTabSlider() {
@@ -13427,7 +13729,13 @@ if (document.readyState === "loading") {
     { id: "settings", name: "Settings", sub: "waved://settings", group: "Waved", icon: "https://minecraft.wiki/images/Lodestone_Compass_JE2_BE2.gif?bf28b", legacySvg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>', run: () => { if (typeof openSettingsTab === "function") openSettingsTab(); else if (typeof navigate === "function") navigate("waved://settings"); } },
     { id: "wisp", name: "Wisp Network", sub: "Network", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>', run: () => { const b = document.getElementById("btn-wisp-pill"); if (b) b.click(); } },
     { id: "cloak", name: "Cloak Tab", sub: "about:blank", group: "Waved", icon: "https://minecraft.wiki/images/Paper_JE2_BE2.png", legacySvg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>', run: () => { const b = document.getElementById("btn-cloak-window"); if (b) b.click(); } },
-    { id: "newtab", name: "New Tab", sub: "Tab", group: "Waved", icon: "https://minecraft.wiki/images/Nether_Star.gif", legacySvg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>', run: () => { const b = document.getElementById("btn-new-tab"); if (b) b.click(); } }
+    { id: "newtab", name: "New Tab", sub: "Tab", group: "Waved", icon: "https://minecraft.wiki/images/Nether_Star.gif", legacySvg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>', run: () => { const b = document.getElementById("btn-new-tab"); if (b) b.click(); } },
+    { id: "sb-left", name: "Sidebar: Left", sub: "Orientation", group: "Sidebar", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>', run: () => { window.setWavedSidebar?.({ pos: "left" }); } },
+    { id: "sb-right", name: "Sidebar: Right", sub: "Orientation", group: "Sidebar", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="15" y1="3" x2="15" y2="21"></line></svg>', run: () => { window.setWavedSidebar?.({ pos: "right" }); } },
+    { id: "sb-top", name: "Sidebar: Top", sub: "Orientation", group: "Sidebar", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line></svg>', run: () => { window.setWavedSidebar?.({ pos: "top" }); } },
+    { id: "sb-hover", name: "Sidebar: Toggle Expand on Hover", sub: "Behavior", group: "Sidebar", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>', run: () => { const c = window.getWavedSidebar?.(); if (c) window.setWavedSidebar?.({ hoverExpand: !c.hoverExpand }); } },
+    { id: "sb-pin", name: "Sidebar: Toggle Always Expanded", sub: "Behavior", group: "Sidebar", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="11" y1="3" x2="11" y2="21"></line></svg>', run: () => { const c = window.getWavedSidebar?.(); if (c) window.setWavedSidebar?.({ pinned: !c.pinned }); } },
+    { id: "sb-settings", name: "Sidebar Settings", sub: "waved://settings", group: "Sidebar", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>', run: () => { if (typeof openSettingsTab === "function") openSettingsTab("sidebar"); } }
   ];
 
   const WEB_APPS = [
