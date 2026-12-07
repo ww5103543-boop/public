@@ -15322,14 +15322,6 @@ if (document.readyState === "loading") {
     syncSplit();
   };
 
-  const origRenderTabs = typeof renderTabs === "function" ? renderTabs : null;
-  if (origRenderTabs) {
-    window.renderTabs = function patchedRenderTabs() {
-      origRenderTabs.apply(this, arguments);
-      syncSplit();
-    };
-  }
-
   stage.addEventListener("pointerdown", (e) => {
     if (!splitPair || e.target === divider || divider.contains(e.target)) return;
     const pane = e.target.closest?.(".split-pane");
@@ -15365,11 +15357,6 @@ if (document.readyState === "loading") {
   if (btnToggle) btnToggle.addEventListener("click", () => window.toggleWavedSplitView());
   if (btnSwap) btnSwap.addEventListener("click", (e) => { e.stopPropagation(); window.swapWavedSplitView(); });
   if (btnClose) btnClose.addEventListener("click", (e) => { e.stopPropagation(); exitSplit(activeTabId); });
-
-  const mo = new MutationObserver(() => {
-    if (splitPair && !syncing) syncSplit();
-  });
-  mo.observe(stage, { attributes: true, subtree: false, childList: true });
 })();
 </script>
   </body>
