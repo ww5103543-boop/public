@@ -716,18 +716,90 @@ body {
 }
 
 .w-view-enter {
-  animation: viewEnter 0.14s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: viewEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.w-view-enter-down {
+  animation: viewEnterDown 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.w-view-enter-up {
+  animation: viewEnterUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.w-view-enter-right {
+  animation: viewEnterRight 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.w-view-enter-left {
+  animation: viewEnterLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes viewEnter {
   from {
     opacity: 0;
-    transform: translateY(5px) scale(0.994);
+    transform: translateY(10px) scale(0.99);
   }
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+}
+
+@keyframes viewEnterDown {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes viewEnterUp {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes viewEnterRight {
+  from {
+    opacity: 0;
+    transform: translateX(24px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes viewEnterLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-24px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.tab-item.tab-dragging {
+  opacity: 0.4;
+}
+
+.tab-item.tab-drag-over {
+  box-shadow: inset 0 2px 0 var(--w-acc);
+}
+
+#browser-workspace.sb-top .tab-item.tab-drag-over {
+  box-shadow: inset 2px 0 0 var(--w-acc);
 }
 
 .setp-section:not([hidden]),
@@ -7639,10 +7711,17 @@ function createTabFrame() {
   return f;
 }
 
+let lastTabSwitchDir = 1;
+
 function animateStageView(el) {
   if (!el) return;
-  el.classList.remove("w-view-enter");
-  requestAnimationFrame(() => el.classList.add("w-view-enter"));
+  el.classList.remove("w-view-enter", "w-view-enter-down", "w-view-enter-up", "w-view-enter-right", "w-view-enter-left");
+  const pos = (typeof window.getWavedSidebar === "function" ? window.getWavedSidebar().pos : "left");
+  const cls = pos === "top"
+    ? (lastTabSwitchDir >= 0 ? "w-view-enter-right" : "w-view-enter-left")
+    : (lastTabSwitchDir >= 0 ? "w-view-enter-down" : "w-view-enter-up");
+  void el.offsetWidth;
+  el.classList.add(cls);
 }
 
 function showOnlyTabFrame(targetFrame) {
@@ -7936,6 +8015,7 @@ function makeTabFallbackIcon() {
 }
 
 const renderedTabIds = new Set();
+let draggingTabId = null;
 
 function renderTabs() {
   if (!tabListEl) return;
@@ -7947,8 +8027,40 @@ function renderTabs() {
     renderedTabIds.add(t.id);
     const row = document.createElement("div");
     row.dataset.tabId = String(t.id);
+    row.draggable = true;
     row.className = "tab-item" + (t.id === activeTabId ? " active" : "") + (isNew ? " tab-enter" : "");
     row.title = t.title || formatTabTitle(t.url);
+    row.addEventListener("dragstart", (ev) => {
+      draggingTabId = t.id;
+      row.classList.add("tab-dragging");
+      try { ev.dataTransfer.effectAllowed = "move"; ev.dataTransfer.setData("text/plain", String(t.id)); } catch {}
+    });
+    row.addEventListener("dragend", () => {
+      draggingTabId = null;
+      row.classList.remove("tab-dragging");
+      tabListEl.querySelectorAll(".tab-drag-over").forEach((el) => el.classList.remove("tab-drag-over"));
+    });
+    row.addEventListener("dragover", (ev) => {
+      if (draggingTabId === null || draggingTabId === t.id) return;
+      ev.preventDefault();
+      try { ev.dataTransfer.dropEffect = "move"; } catch {}
+      row.classList.add("tab-drag-over");
+    });
+    row.addEventListener("dragleave", () => {
+      row.classList.remove("tab-drag-over");
+    });
+    row.addEventListener("drop", (ev) => {
+      ev.preventDefault();
+      row.classList.remove("tab-drag-over");
+      if (draggingTabId === null || draggingTabId === t.id) return;
+      const fromIdx = browserTabs.findIndex((x) => x.id === draggingTabId);
+      const toIdx = browserTabs.findIndex((x) => x.id === t.id);
+      if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
+      const [moved] = browserTabs.splice(fromIdx, 1);
+      browserTabs.splice(toIdx, 0, moved);
+      draggingTabId = null;
+      renderTabs();
+    });
 
     const useLegacy = window.__wavedIconPack === "legacy";
     const favCandidates = t.icon ? [t.icon] : getTabFaviconCandidates(t.url, t.pageIcon);
@@ -8112,8 +8224,11 @@ function syncActiveTab(url) {
 }
 
 function switchTab(id) {
-  const tab = browserTabs.find((t) => t.id === id);
+  const prevIdx = browserTabs.findIndex((t) => t.id === activeTabId);
+  const nextIdx = browserTabs.findIndex((t) => t.id === id);
+  const tab = browserTabs[nextIdx];
   if (!tab) return;
+  lastTabSwitchDir = prevIdx === -1 || nextIdx >= prevIdx ? 1 : -1;
   activeTabId = tab.id;
   if (tab.isExtPage) {
     showExtPagePanel();
@@ -10935,6 +11050,7 @@ function applyWavedSidebar(patch) {
     pSw.classList.toggle("on", wavedSidebarCfg.pinned);
     pSw.setAttribute("aria-checked", wavedSidebarCfg.pinned ? "true" : "false");
   }
+  if (patch) requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
 }
 
 window.getWavedSidebar = () => ({ ...wavedSidebarCfg });
