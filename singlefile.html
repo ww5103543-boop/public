@@ -5702,6 +5702,24 @@ body,
   border: 1px solid var(--w-bd) !important;
   box-shadow: 0 20px 54px rgba(0, 0, 0, 0.48) !important;
 }
+
+.tab-icon.mc-tab-ico {
+  border-radius: 0 !important;
+  object-fit: contain !important;
+  image-rendering: pixelated;
+  background: transparent !important;
+}
+
+#browser-workspace:not(.sb-top) .tab-icon.mc-tab-ico {
+  width: 20px;
+  height: 20px;
+  margin: 0 1px;
+}
+
+#browser.sb-top #tab-sidebar .tab-icon.mc-tab-ico {
+  width: 18px;
+  height: 18px;
+}
 </style>
     <meta name="robots" content="noindex" />
 <script>
@@ -8909,7 +8927,7 @@ function renderTabs() {
         row.appendChild(ico);
       } else {
         const im = document.createElement("img");
-        im.className = "tab-icon";
+        im.className = "tab-icon mc-tab-ico";
         im.src = "https://minecraft.wiki/images/Enchanted_Book.gif?b21c4";
         im.alt = "";
         im.referrerPolicy = "no-referrer";
@@ -8926,7 +8944,7 @@ function renderTabs() {
         row.appendChild(ico);
       } else {
         const im = document.createElement("img");
-        im.className = "tab-icon";
+        im.className = "tab-icon mc-tab-ico";
         im.src = "https://minecraft.wiki/images/Lodestone_Compass_JE2_BE2.gif?bf28b";
         im.alt = "";
         im.referrerPolicy = "no-referrer";
@@ -8943,7 +8961,7 @@ function renderTabs() {
         row.appendChild(ico);
       } else {
         const im = document.createElement("img");
-        im.className = "tab-icon";
+        im.className = "tab-icon mc-tab-ico";
         im.src = "https://minecraft.wiki/images/Breeze_Rod_JE1_BE1.png?28670";
         im.alt = "";
         im.referrerPolicy = "no-referrer";
@@ -8960,7 +8978,7 @@ function renderTabs() {
         row.appendChild(ico);
       } else {
         const im = document.createElement("img");
-        im.className = "tab-icon";
+        im.className = "tab-icon mc-tab-ico";
         im.src = "https://minecraft.wiki/images/Eye_of_Ender_JE2_BE2.png";
         im.alt = "";
         im.referrerPolicy = "no-referrer";
@@ -8973,7 +8991,7 @@ function renderTabs() {
         row.appendChild(makeTabFallbackIcon());
       } else {
         const im = document.createElement("img");
-        im.className = "tab-icon";
+        im.className = "tab-icon mc-tab-ico";
         im.src = "https://minecraft.wiki/images/Debug_Stick.gif?c7249";
         im.alt = "";
         im.referrerPolicy = "no-referrer";
