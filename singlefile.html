@@ -9884,8 +9884,8 @@ function buildCrxScriptBundle(ext, jsList, role = "content") {
     }
     var chrome=__ch,browser=__ch;
     try{window.chrome=__ch;window.browser=__ch}catch{}
-    ${jsList.map((code) => `try{\n${code}\n}catch(e){console.warn("[Waved CRX]",__id,e);try{if(typeof window.__WAVED_CRX_LOG==="function")window.__WAVED_CRX_LOG("CRX "+__id+" error: "+(e&&e.message||String(e)))}catch{}}`).join("\n")}
-  })();`;
+  })();
+  ${jsList.map((code) => `try{\n${code}\n}catch(e){console.warn("[Waved CRX]",${idStr},e);try{if(typeof window.__WAVED_CRX_LOG==="function")window.__WAVED_CRX_LOG("CRX "+${idStr}+" error: "+(e&&e.message||String(e)))}catch{}}`).join("\n")}`;
   return shim;
 }
 
