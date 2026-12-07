@@ -4349,14 +4349,35 @@ body {
 }
 
 #toolbar {
-  height: 46px;
-  padding: 0 10px;
+  height: 38px;
+  padding: 0 8px;
+}
+
+#toolbar .nav-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+}
+
+#toolbar .nav-btn img {
+  width: 19px;
+  height: 19px;
+}
+
+#toolbar .nav-btn svg {
+  width: 15px;
+  height: 15px;
 }
 
 .toolbar-input-wrapper {
-  height: 32px;
-  border-radius: 9px;
+  height: 27px;
+  border-radius: 7px;
   border-color: var(--w-bd);
+  padding: 0 9px;
+}
+
+.toolbar-input-wrapper input {
+  font-size: 12.5px;
 }
 
 .toolbar-input-wrapper:focus-within {
@@ -4364,8 +4385,193 @@ body {
   box-shadow: none;
 }
 
+#browser-workspace:not(.sb-top) #tab-sidebar {
+  width: 44px;
+}
+
+#browser-workspace.sb-left.sb-hover-expand:not(.sb-pinned) {
+  padding-left: 44px;
+}
+
+#browser-workspace.sb-right.sb-hover-expand:not(.sb-pinned) {
+  padding-right: 44px;
+}
+
+#browser-workspace:not(.sb-top) .sidebar-head {
+  padding: 0.35rem 6px;
+  gap: 0.25rem;
+}
+
+#browser-workspace:not(.sb-top) .sidebar-head .nav-btn {
+  height: 32px;
+  padding: 0 5px;
+  border-radius: 7px;
+}
+
+#browser-workspace:not(.sb-top) .sb-ico {
+  width: 22px;
+  height: 22px;
+}
+
+#browser-workspace:not(.sb-top) .sb-ico img {
+  width: 20px;
+  height: 20px;
+}
+
+#browser-workspace:not(.sb-top) .tab-list {
+  padding: 0.35rem 6px;
+  gap: 0.28rem;
+}
+
+#browser-workspace:not(.sb-top) .tab-item {
+  height: 32px;
+  padding: 0 5px;
+  border-radius: 7px;
+}
+
+#browser-workspace:not(.sb-top) .tab-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+}
+
+#browser-workspace:not(.sb-top) .tab-fallback {
+  width: 18px;
+  height: 18px;
+  margin: 0 2px;
+}
+
+#browser-workspace.sb-hover-expand #tab-sidebar:hover,
+#browser-workspace.sb-pinned #tab-sidebar {
+  width: 186px;
+}
+
+#browser-workspace.sb-hover-expand #tab-sidebar:hover .sidebar-head .nav-btn,
+#browser-workspace.sb-pinned #tab-sidebar .sidebar-head .nav-btn {
+  padding: 0 8px;
+  gap: 9px;
+}
+
+#browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-item,
+#browser-workspace.sb-pinned #tab-sidebar .tab-item {
+  padding: 0 7px;
+  gap: 8px;
+}
+
+.sb-lbl {
+  font-size: 12.5px;
+}
+
+.tab-label {
+  font-size: 12.5px;
+}
+
+#browser.sb-top #tab-sidebar {
+  height: 36px;
+  padding: 0 8px;
+  gap: 6px;
+}
+
+#browser.sb-top #tab-sidebar .sidebar-head {
+  display: none;
+}
+
+#browser.sb-top #tab-sidebar .tab-item {
+  min-width: 90px;
+  max-width: 162px;
+  height: 26px;
+  padding: 0 7px;
+  gap: 6px;
+  border-radius: 6px;
+}
+
+#browser.sb-top #tab-sidebar .tab-icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+#browser.sb-top #tab-sidebar .tab-fallback {
+  width: 15px;
+  height: 15px;
+}
+
+#browser.sb-top #tab-sidebar .tab-label {
+  font-size: 12px;
+  max-width: 112px;
+}
+
+#browser.sb-top #tab-sidebar .tab-close {
+  width: 17px;
+  height: 17px;
+}
+
+#top-app-dock {
+  width: 38px;
+  flex-shrink: 0;
+  background: var(--w-surf);
+  border-right: 1px solid var(--w-bd);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+  gap: 3px;
+  z-index: 15;
+}
+
+#browser.is-fullscreen #top-app-dock {
+  display: none;
+}
+
+#top-app-dock .nav-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 6px;
+}
+
+#top-app-dock .sb-ico {
+  width: 20px;
+  height: 20px;
+}
+
+#top-app-dock .nav-btn img {
+  width: 19px;
+  height: 19px;
+}
+
+#top-app-dock .nav-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+#top-app-dock .sb-lbl {
+  display: none;
+}
+
+.top-dock-sep {
+  width: 18px;
+  height: 1px;
+  background: var(--w-bd);
+  margin: 3px 0;
+  flex-shrink: 0;
+}
+
+.games-shell {
+  max-width: 1140px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.games-topbar {
+  padding: 6px 0 12px;
+  gap: 10px;
+}
+
 .games-search-wrap {
-  border-radius: 9px;
+  height: 34px;
+  border-radius: 8px;
 }
 
 .games-search-wrap:focus-within {
@@ -4374,7 +4580,10 @@ body {
 }
 
 .games-pill {
-  border-radius: 8px;
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: 7px;
   font-weight: 500;
 }
 
@@ -4385,8 +4594,14 @@ body {
   border-color: var(--w-tx);
 }
 
+.games-grid {
+  grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+  gap: 11px;
+}
+
 .game-card {
-  border-radius: 10px;
+  border-radius: 9px;
+  contain-intrinsic-size: 146px 186px;
 }
 
 .game-card:hover img {
@@ -4394,8 +4609,9 @@ body {
 }
 
 .game-card-title {
+  font-size: 12px;
   font-weight: 500;
-  padding: 9px 10px 10px;
+  padding: 7px 9px 8px;
 }
 
 .game-card:hover .game-card-title {
@@ -5726,6 +5942,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
       </div>
 
       <div id="browser-workspace">
+        <aside id="top-app-dock" hidden></aside>
         <aside id="tab-sidebar">
           <div class="sidebar-head">
             <button type="button" id="btn-new-tab" class="nav-btn" title="New Tab" aria-label="New Tab">
@@ -10737,8 +10954,12 @@ function positionWavedPopover(pop, anchor, mode) {
   let left = 10;
   let top = Math.round(r.bottom + 8);
   let origin = "top left";
-  if (mode === "music") {
-    if (pos === "top") {
+  if (mode === "music" || r.left < 60) {
+    if (pos === "top" && r.left < 60) {
+      top = Math.round(r.top);
+      left = Math.round(r.right + 10);
+      origin = "top left";
+    } else if (pos === "top") {
       top = Math.round(r.bottom + 8);
       left = Math.round(r.right - pw);
       origin = "top right";
@@ -11382,12 +11603,49 @@ function applyWavedSidebar(patch) {
   const br = $("browser");
   const sb = $("tab-sidebar");
   const tb = $("toolbar");
+  const dock = $("top-app-dock");
+  const sbHead = sb ? sb.querySelector(".sidebar-head") : null;
+  const navControls = tb ? tb.querySelector(".nav-controls") : null;
+  const winControls = tb ? tb.querySelector(".window-controls") : null;
   if (br) br.classList.toggle("sb-top", wavedSidebarCfg.pos === "top");
   if (sb && br && ws && tb) {
     if (wavedSidebarCfg.pos === "top") {
       if (sb.parentElement !== br) br.insertBefore(sb, tb);
-    } else if (sb.parentElement !== ws) {
-      ws.insertBefore(sb, ws.firstChild);
+      if (dock) {
+        dock.hidden = false;
+        const appIds = ["btn-new-tab", "btn-sidebar-games", "btn-sidebar-music", "btn-sidebar-ai"];
+        const toolIds = ["btn-extensions", "btn-split-view", "btn-toolbar-settings", "btn-cloak-window"];
+        let sep = dock.querySelector(".top-dock-sep");
+        if (!sep) {
+          sep = document.createElement("div");
+          sep.className = "top-dock-sep";
+        }
+        dock.innerHTML = "";
+        appIds.forEach((id) => { const el = $(id); if (el) dock.appendChild(el); });
+        dock.appendChild(sep);
+        toolIds.forEach((id) => { const el = $(id); if (el) dock.appendChild(el); });
+      }
+    } else {
+      if (dock) dock.hidden = true;
+      if (sbHead) {
+        ["btn-new-tab", "btn-sidebar-games", "btn-sidebar-music", "btn-sidebar-ai"].forEach((id) => {
+          const el = $(id);
+          if (el && el.parentElement !== sbHead) sbHead.appendChild(el);
+        });
+      }
+      if (navControls) {
+        const extBtn = $("btn-extensions");
+        const backBtn = $("btn-back");
+        if (extBtn && extBtn.parentElement !== navControls) navControls.insertBefore(extBtn, backBtn || navControls.firstChild);
+      }
+      if (winControls) {
+        const fsBtn = $("btn-fullscreen");
+        ["btn-split-view", "btn-toolbar-settings", "btn-cloak-window"].forEach((id) => {
+          const el = $(id);
+          if (el && el.parentElement !== winControls) winControls.insertBefore(el, fsBtn || null);
+        });
+      }
+      if (sb.parentElement !== ws) ws.insertBefore(sb, dock ? dock.nextSibling : ws.firstChild);
     }
   }
   if (ws) {
