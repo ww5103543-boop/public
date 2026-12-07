@@ -4413,10 +4413,15 @@ body {
   gap: 0.28rem;
 }
 
-#browser-workspace:not(.sb-top) .tab-item {
+#browser-workspace:not(.sb-top) .tab-item,
+#browser-workspace:not(.sb-top) #tab-list #btn-new-tab {
+  width: 100%;
   height: 32px;
   padding: 0 5px;
+  gap: 0;
+  justify-content: flex-start;
   border-radius: 7px;
+  transition: background-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease, padding 0.22s cubic-bezier(0.22, 1, 0.36, 1), gap 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #browser-workspace:not(.sb-top) .tab-icon {
@@ -4443,7 +4448,9 @@ body {
 }
 
 #browser-workspace.sb-hover-expand #tab-sidebar:hover .tab-item,
-#browser-workspace.sb-pinned #tab-sidebar .tab-item {
+#browser-workspace.sb-pinned #tab-sidebar .tab-item,
+#browser-workspace.sb-hover-expand #tab-sidebar:hover #tab-list #btn-new-tab,
+#browser-workspace.sb-pinned #tab-sidebar #tab-list #btn-new-tab {
   padding: 0 7px;
   gap: 8px;
 }
@@ -4494,6 +4501,31 @@ body {
 #browser.sb-top #tab-sidebar .tab-close {
   width: 17px;
   height: 17px;
+}
+
+#browser.sb-top #tab-list #btn-new-tab {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+#browser.sb-top #tab-list #btn-new-tab .sb-ico {
+  width: 18px;
+  height: 18px;
+}
+
+#browser.sb-top #tab-list #btn-new-tab img {
+  width: 17px;
+  height: 17px;
+}
+
+#browser.sb-top #tab-list #btn-new-tab svg {
+  width: 14px;
+  height: 14px;
 }
 
 #top-app-dock {
@@ -8696,6 +8728,7 @@ function renderTabs() {
   for (const oldId of Array.from(renderedTabIds)) {
     if (!liveIds.has(oldId)) renderedTabIds.delete(oldId);
   }
+  if (btnNewTab) tabListEl.appendChild(btnNewTab);
   if (typeof window.syncWavedSplitView === "function") window.syncWavedSplitView();
 }
 
@@ -11576,7 +11609,7 @@ function applyWavedSidebar(patch) {
       if (sb.parentElement !== br) br.insertBefore(sb, tb);
       if (dock) {
         dock.hidden = false;
-        const appIds = ["btn-new-tab", "btn-sidebar-games", "btn-sidebar-music", "btn-sidebar-ai"];
+        const appIds = ["btn-sidebar-games", "btn-sidebar-music", "btn-sidebar-ai"];
         const toolIds = ["btn-extensions", "btn-split-view", "btn-toolbar-settings", "btn-cloak-window"];
         let sep = dock.querySelector(".top-dock-sep");
         if (!sep) {
@@ -11591,7 +11624,7 @@ function applyWavedSidebar(patch) {
     } else {
       if (dock) dock.hidden = true;
       if (sbHead) {
-        ["btn-new-tab", "btn-sidebar-games", "btn-sidebar-music", "btn-sidebar-ai"].forEach((id) => {
+        ["btn-sidebar-games", "btn-sidebar-music", "btn-sidebar-ai"].forEach((id) => {
           const el = $(id);
           if (el && el.parentElement !== sbHead) sbHead.appendChild(el);
         });
