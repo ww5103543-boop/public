@@ -1538,11 +1538,12 @@ body {
 }
 
 .extp-shell {
-  width: min(860px, 100%);
+  width: min(900px, 100%);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 18px;
+  padding-bottom: 48px;
 }
 
 .extp-head {
@@ -1560,26 +1561,20 @@ body {
 }
 
 .extp-title {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: #f8fafc;
 }
 
 .extp-badge {
   font-size: 11px;
   font-weight: 500;
-  padding: 2px 7px;
-  border-radius: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
   background: var(--w-soft);
   border: 1px solid var(--w-bd);
   color: var(--w-mut);
-}
-
-.extp-note {
-  font-size: 13px;
-  color: #9aa0a6;
-  margin-top: -10px;
 }
 
 .extp-head-btns {
@@ -1590,55 +1585,75 @@ body {
 }
 
 .extp-btn {
-  height: 34px;
+  height: 32px;
   padding: 0 13px;
   border-radius: 10px;
-  border: 1px solid var(--w-bd);
-  background: var(--w-soft);
-  color: var(--w-tx);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e2e8f0;
   font-family: inherit;
   font-weight: 500;
-  font-size: 13px;
+  font-size: 12.5px;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.14s ease, border-color 0.14s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease, opacity 0.16s ease;
 }
 
-.extp-btn:hover {
-  background: var(--w-hover);
-  border-color: var(--w-bd-hi);
+.extp-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.085);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.extp-btn:active:not(:disabled) {
+  transform: scale(0.975);
 }
 
 .extp-btn.pri {
-  background: var(--w-tx);
-  border-color: var(--w-tx);
-  color: var(--w-bg);
+  background: #f1f5f9;
+  border-color: #f1f5f9;
+  color: #0b0d12;
   font-weight: 600;
 }
 
-.extp-btn.pri:hover {
-  opacity: 0.9;
+.extp-btn.pri:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: #ffffff;
 }
 
 .extp-btn:disabled {
-  opacity: 0.45;
+  opacity: 0.55;
   cursor: default;
 }
 
+.extp-btn.is-busy {
+  opacity: 0.85;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+}
+
 .extp-install {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 10px;
   height: 46px;
-  padding: 0 8px 0 15px;
+  padding: 0 7px 0 15px;
   border-radius: 14px;
-  background: var(--w-surf);
-  border: 1px solid var(--w-bd);
-  transition: border-color 0.14s ease;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .extp-install:focus-within {
-  border-color: var(--w-bd-hi);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.04);
 }
 
 .extp-install input {
@@ -1648,56 +1663,172 @@ body {
   border: 0;
   outline: 0;
   background: transparent;
-  color: #e8eaed;
-  font: 14.5px inherit;
+  color: #f1f5f9;
+  font-family: inherit;
+  font-size: 14px;
 }
 
 .extp-install input::placeholder {
-  color: rgba(154, 160, 166, 0.72);
+  color: rgba(148, 163, 184, 0.62);
 }
 
-.extp-status {
+.extp-loadbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: transparent;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.extp-loadbar.on {
+  opacity: 1;
+}
+
+.extp-loadbar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.78), transparent);
+  animation: extpBarSlide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes extpBarSlide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(310%); }
+}
+
+@keyframes extpShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes extpSpin {
+  to { transform: rotate(360deg); }
+}
+
+.extp-spin-sm {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 1.8px solid rgba(255, 255, 255, 0.22);
+  border-top-color: #f8fafc;
+  animation: extpSpin 0.65s linear infinite;
+  flex: none;
+}
+
+.extp-toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 420;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: min(360px, calc(100vw - 44px));
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(18, 20, 26, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #e2e8f0;
   font-size: 12.5px;
-  color: #9aa0a6;
-  min-height: 1.2em;
-  margin-top: -10px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.extp-status.ok {
-  color: #86efac;
+.extp-toast.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
-.extp-status.bad {
-  color: #f28b82;
+.extp-toast-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #94a3b8;
+  flex: none;
+}
+
+.extp-toast.ok .extp-toast-dot {
+  background: #4ade80;
+}
+
+.extp-toast.bad .extp-toast-dot {
+  background: #f87171;
 }
 
 .extp-sec-title {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #9aa0a6;
+  color: #94a3b8;
 }
 
 .extp-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
   gap: 12px;
 }
 
 .extp-card {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px;
-  border-radius: 14px;
-  background: var(--w-surf);
-  border: 1px solid var(--w-bd);
-  transition: border-color 0.14s ease;
+  gap: 12px;
+  padding: 15px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.028);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .extp-card:hover {
-  border-color: var(--w-bd-hi);
+  background: rgba(255, 255, 255, 0.044);
+  border-color: rgba(255, 255, 255, 0.13);
+  transform: translateY(-1px);
+}
+
+.extp-card.is-installing::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  animation: extpBarSlide 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.extp-skel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 15px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.024);
+  border: 1px solid rgba(255, 255, 255, 0.055);
+}
+
+.extp-skel-bar {
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(255, 255, 255, 0.095) 50%, rgba(255, 255, 255, 0.04) 75%);
+  background-size: 200% 100%;
+  animation: extpShimmer 1.35s ease-in-out infinite;
 }
 
 .extp-card-top {
@@ -1707,16 +1838,16 @@ body {
 }
 
 .extp-ico {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--w-soft);
-  border: 1px solid var(--w-bd);
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   display: grid;
   place-items: center;
   flex: none;
   overflow: hidden;
-  color: var(--w-acc);
+  color: #e2e8f0;
   font-weight: 600;
   font-size: 15px;
 }
@@ -1746,6 +1877,7 @@ body {
   font-size: 14px;
   font-weight: 600;
   color: #f8fafc;
+  letter-spacing: -0.01em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1753,18 +1885,18 @@ body {
 
 .extp-ver {
   font-size: 11px;
-  color: #9aa0a6;
+  color: #64748b;
   flex: none;
 }
 
 .extp-desc {
   font-size: 12.5px;
-  color: #9aa0a6;
+  color: #94a3b8;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  line-height: 1.4;
+  line-height: 1.42;
 }
 
 .extp-foot {
@@ -1773,13 +1905,13 @@ body {
   justify-content: space-between;
   gap: 8px;
   margin-top: auto;
-  padding-top: 6px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.055);
 }
 
 .extp-tag {
   font-size: 11px;
-  color: #9aa0a6;
+  color: #64748b;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1788,38 +1920,46 @@ body {
 .extp-foot-r {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   flex: none;
 }
 
 .extp-rm {
   height: 26px;
-  padding: 0 9px;
+  padding: 0 8px;
   border-radius: 7px;
   border: 0;
   background: transparent;
-  color: #9aa0a6;
-  font: 500 12px inherit;
+  color: #94a3b8;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 12px;
   cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
 
 .extp-rm:hover {
-  background: rgba(242, 139, 130, 0.14);
-  color: #f28b82;
+  background: rgba(255, 255, 255, 0.07);
+  color: #f1f5f9;
+}
+
+.extp-rm.danger:hover {
+  background: rgba(248, 113, 113, 0.14);
+  color: #fca5a5;
 }
 
 .extp-pill {
   font-size: 10.5px;
-  font-weight: 600;
+  font-weight: 500;
   padding: 2px 7px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  color: #9aa0a6;
+  background: rgba(255, 255, 255, 0.06);
+  color: #94a3b8;
   flex: none;
 }
 
 .extp-pill.on {
-  background: rgba(134, 239, 172, 0.14);
+  background: rgba(74, 222, 128, 0.14);
   color: #86efac;
 }
 
@@ -1832,37 +1972,41 @@ body {
 }
 
 .extp-det {
-  padding: 9px 10px;
+  padding: 10px 11px;
   border-radius: 10px;
-  background: var(--w-bg);
-  border: 1px solid var(--w-bd);
-  font: 11.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: var(--w-mut);
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #94a3b8;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   word-break: break-all;
 }
 
 .extp-star {
-  color: #fcd34d;
+  color: #fbbf24;
   font-size: 11.5px;
   font-weight: 500;
+  flex: none;
 }
 
 .extp-empty {
   grid-column: 1 / -1;
   text-align: center;
-  padding: 40px 16px;
-  border-radius: 14px;
-  background: var(--w-surf);
-  border: 1px solid var(--w-bd);
-  color: var(--w-mut);
+  padding: 46px 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #94a3b8;
   font-size: 13.5px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .w-spinner {
@@ -6032,36 +6176,36 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                   <div class="extp-title">Extensions</div>
                 </div>
                 <div class="extp-head-btns">
-                  <button type="button" id="extp-upload-btn" class="extp-btn">Upload .crx / .zip</button>
+                  <button type="button" id="extp-upload-btn" class="extp-btn">Upload .crx</button>
                   <input type="file" id="extp-file-input" accept=".crx,.zip,application/zip,application/x-chrome-extension" hidden />
                   <button type="button" id="extp-json-btn" class="extp-btn">Custom JSON</button>
                 </div>
               </div>
-              <div class="extp-note">Experimental — Waved supports a subset of the Chrome Extension APIs, so not everything will run perfectly.</div>
               <form id="extp-install-form" class="extp-install" autocomplete="off">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:#9aa0a6;flex:none;" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:#64748b;flex:none;" aria-hidden="true">
                   <circle cx="11" cy="11" r="7"></circle>
                   <path d="m20 20-4-4"></path>
                 </svg>
-                <input id="extp-cws-input" type="text" placeholder="Search Chrome Web Store, or paste extension URL / ID..." spellcheck="false" />
-                <button type="submit" id="extp-install-btn" class="extp-btn pri">Search / Install</button>
+                <input id="extp-cws-input" type="text" placeholder="Search Chrome Web Store or paste URL / ID" spellcheck="false" />
+                <button type="submit" id="extp-install-btn" class="extp-btn pri">Search</button>
+                <div id="extp-loadbar" class="extp-loadbar" aria-hidden="true"></div>
               </form>
-              <div id="extp-status" class="extp-status"></div>
               <div class="extp-bar">
                 <div id="extp-tabs" class="setp-tabs">
-                  <button type="button" class="setp-tab on" data-etab="installed">Installed <span id="extp-cnt" style="opacity:.65;margin-left:3px;">0</span></button>
-                  <button type="button" class="setp-tab" data-etab="search">Chrome Web Store</button>
-                  <button type="button" class="setp-tab" data-etab="recommended">Recommended</button>
+                  <button type="button" class="setp-tab on" data-etab="installed">Installed <span id="extp-cnt" style="opacity:.6;margin-left:3px;">0</span></button>
+                  <button type="button" class="setp-tab" data-etab="search">Store</button>
+                  <button type="button" class="setp-tab" data-etab="recommended">Featured</button>
                 </div>
                 <div id="extp-bulk" class="extp-head-btns" hidden>
-                  <button type="button" id="extp-act-all" class="extp-btn" style="height:30px;font-size:12px;">Activate All</button>
-                  <button type="button" id="extp-deact-all" class="extp-btn" style="height:30px;font-size:12px;">Deactivate All</button>
+                  <button type="button" id="extp-act-all" class="extp-btn" style="height:28px;font-size:12px;">Enable All</button>
+                  <button type="button" id="extp-deact-all" class="extp-btn" style="height:28px;font-size:12px;">Disable All</button>
                 </div>
               </div>
               <div id="extp-installed-grid" class="extp-grid"></div>
               <div id="extp-search-grid" class="extp-grid" hidden></div>
               <div id="extp-featured-grid" class="extp-grid" hidden></div>
             </div>
+            <div id="extp-toast" class="extp-toast" role="status" aria-live="polite"></div>
           </div>
           <div id="extp-popup-modal" hidden>
             <div class="extp-popup-card">
@@ -10171,32 +10315,75 @@ async function parseExtensionPackage(idHint, rawBytes) {
   };
 }
 
+let extpToastTimer = 0;
+let crxBootLoading = true;
+const extInstallingMap = new Map();
+
+function renderExtSkeletons(container, count = 6) {
+  if (!container) return;
+  let html = "";
+  for (let i = 0; i < count; i++) {
+    html +=
+      '<div class="extp-skel-card">' +
+      '<div class="extp-card-top">' +
+      '<div class="extp-skel-bar" style="width:40px;height:40px;border-radius:11px;flex:none;"></div>' +
+      '<div class="extp-info" style="gap:7px;">' +
+      '<div class="extp-skel-bar" style="width:62%;height:13px;"></div>' +
+      '<div class="extp-skel-bar" style="width:92%;height:11px;"></div>' +
+      '<div class="extp-skel-bar" style="width:70%;height:11px;"></div>' +
+      '</div></div>' +
+      '<div class="extp-foot">' +
+      '<div class="extp-skel-bar" style="width:74px;height:11px;"></div>' +
+      '<div class="extp-skel-bar" style="width:64px;height:26px;border-radius:8px;"></div>' +
+      '</div></div>';
+  }
+  container.innerHTML = html;
+}
+
 function setExtPageStatus(text, kind = "") {
-  const el = $("extp-status");
-  if (!el) return;
-  el.className = "extp-status" + (kind ? " " + kind : "");
-  el.textContent = text || "";
+  const bar = $("extp-loadbar");
+  const toast = $("extp-toast");
+  const isBusy = kind === "load" || extInstallingMap.size > 0;
+  if (bar) bar.classList.toggle("on", isBusy);
+  if (!toast) return;
+  clearTimeout(extpToastTimer);
+  if (!text) {
+    toast.classList.remove("show");
+    return;
+  }
+  toast.className = "extp-toast show" + (kind === "ok" ? " ok" : kind === "bad" ? " bad" : "");
+  toast.innerHTML = (kind === "load" ? '<span class="extp-spin-sm"></span>' : '<span class="extp-toast-dot"></span>') + "<span></span>";
+  const sp = toast.lastElementChild;
+  if (sp) sp.textContent = text;
+  if (kind !== "load") {
+    extpToastTimer = setTimeout(() => { toast.classList.remove("show"); }, 2800);
+  }
 }
 
 async function installChromeWebStoreExtension(rawInput) {
   const id = parseCwsId(rawInput);
   if (!id) {
-    setExtPageStatus("Paste a valid Chrome Web Store URL or 32-letter extension ID.", "bad");
+    setExtPageStatus("Enter a valid Chrome Web Store URL or ID", "bad");
     return;
   }
+  if (extInstallingMap.has(id)) return;
   const btn = $("extp-install-btn");
   if (btn) btn.disabled = true;
-  setExtPageStatus("Downloading " + id + " from Chrome Web Store via Wisp...");
+  extInstallingMap.set(id, "Downloading…");
+  renderExtensionsPage();
+  setExtPageStatus("Downloading extension…", "load");
   try {
     if (!window.__wavedStandalone || typeof window.__wavedStandalone.wispRequest !== "function") {
-      throw new Error("Wisp transport not ready yet — wait a second and retry.");
+      throw new Error("Transport not ready — try again in a moment");
     }
     const crxUrl = "https://clients2.google.com/service/update2/crx?response=redirect&prodversion=131.0.0.0&acceptformat=crx2,crx3&x=id%3D" + id + "%26uc";
     const res = await window.__wavedStandalone.wispRequest(crxUrl, { lane: "bulk", timeoutMs: 30000 });
     if (!res || res.status < 200 || res.status >= 400 || !res.bodyBytes || res.bodyBytes.length < 32) {
-      throw new Error("Chrome Web Store returned status " + (res ? res.status : "error"));
+      throw new Error("Store returned status " + (res ? res.status : "error"));
     }
-    setExtPageStatus("Unpacking CRX archive...");
+    extInstallingMap.set(id, "Unpacking…");
+    renderExtensionsPage();
+    setExtPageStatus("Unpacking package…", "load");
     const ext = await parseExtensionPackage(id, res.bodyBytes);
     window.__WAVED_CRX_BRIDGE.clearResCache(ext.id);
     crxExtensions = [ext, ...crxExtensions.filter((x) => x.id !== ext.id)];
@@ -10206,18 +10393,19 @@ async function installChromeWebStoreExtension(rawInput) {
     saveExtensionState();
     if (Array.isArray(ext.bgScripts) && ext.bgScripts.length) ensureCrxBackground(ext).catch(() => {});
     applyExtensionsToAllFrames();
+    extInstallingMap.delete(id);
     renderExtensionsPage();
-    const csCount = ext.contentScripts.length;
-    setExtPageStatus(
-      "Installed " + ext.name + " v" + ext.version + (csCount ? " (" + csCount + " content script rule" + (csCount === 1 ? "" : "s") + ")" : " (no content scripts — popup-only extensions have limited support)"),
-      "ok"
-    );
+    setExtPageStatus("Installed " + ext.name, "ok");
     const inp = $("extp-cws-input");
     if (inp) inp.value = "";
   } catch (err) {
-    setExtPageStatus(err && err.message ? err.message : "Failed to install extension", "bad");
+    extInstallingMap.delete(id);
+    renderExtensionsPage();
+    setExtPageStatus(err && err.message ? err.message : "Install failed", "bad");
   } finally {
     if (btn) btn.disabled = false;
+    const bar = $("extp-loadbar");
+    if (bar && extInstallingMap.size === 0) bar.classList.remove("on");
   }
 }
 
@@ -10290,9 +10478,9 @@ async function searchChromeWebStore(rawQuery) {
   if (btn) btn.disabled = true;
   cwsLastQuery = q;
   setExtSubTab("search");
-  setExtPageStatus('Searching Chrome Web Store for "' + q + '"...');
+  setExtPageStatus('Searching "' + q + '"…', "load");
   const gSrch = $("extp-search-grid");
-  if (gSrch) gSrch.innerHTML = '<div class="extp-empty"><span class="w-spinner"></span></div>';
+  renderExtSkeletons(gSrch, 6);
   try {
     if (!window.__wavedStandalone || typeof window.__wavedStandalone.wispRequest !== "function") {
       throw new Error("Wisp transport not ready yet — wait a second and retry.");
@@ -10345,14 +10533,16 @@ async function searchChromeWebStore(rawQuery) {
       }
     }
     cwsSearchResults = out;
-    setExtPageStatus(out.length ? "Found " + out.length + ' results for "' + q + '"' : 'No extensions found for "' + q + '" — try pasting its Chrome Web Store URL or ID.', out.length ? "ok" : "");
+    setExtPageStatus(out.length ? out.length + " results" : 'No results for "' + q + '"', out.length ? "ok" : "");
     renderExtensionsPage();
   } catch (err) {
     cwsSearchResults = [];
-    setExtPageStatus(err && err.message ? err.message : "Chrome Web Store search failed", "bad");
+    setExtPageStatus(err && err.message ? err.message : "Search failed", "bad");
     renderExtensionsPage();
   } finally {
     if (btn) btn.disabled = false;
+    const bar = $("extp-loadbar");
+    if (bar && extInstallingMap.size === 0) bar.classList.remove("on");
   }
 }
 
@@ -10369,8 +10559,10 @@ function renderExtensionsPage() {
   if (bulkEl) bulkEl.hidden = activeExtTab !== "installed" || total === 0;
 
   grid.innerHTML = "";
-  if (!total) {
-    grid.innerHTML = '<div class="extp-empty">No extensions installed yet. Search the Chrome Web Store above or check the Recommended tab.</div>';
+  if (crxBootLoading && !total) {
+    renderExtSkeletons(grid, 3);
+  } else if (!total) {
+    grid.innerHTML = '<div class="extp-empty">No extensions installed yet. Search the Store or pick one from Featured.</div>';
   }
   for (const ext of crxExtensions) {
     const key = "crx:" + ext.id;
@@ -10417,14 +10609,13 @@ function renderExtensionsPage() {
 
     const foot = document.createElement("div");
     foot.className = "extp-foot";
-    const actBtn = document.createElement("button");
-    actBtn.type = "button";
-    actBtn.className = "extp-btn" + (isOn ? "" : " pri");
-    actBtn.style.height = "28px";
-    actBtn.style.padding = "0 11px";
-    actBtn.style.fontSize = "12px";
-    actBtn.textContent = isOn ? "Deactivate" : "Activate";
-    actBtn.addEventListener("click", () => {
+    const sw = document.createElement("button");
+    sw.type = "button";
+    sw.className = "waved-switch";
+    sw.setAttribute("role", "switch");
+    sw.setAttribute("aria-checked", isOn ? "true" : "false");
+    sw.setAttribute("aria-label", "Toggle " + (ext.name || ext.id));
+    sw.addEventListener("click", () => {
       enabledExtensions[key] = !isOn;
       saveExtensionState();
       if (enabledExtensions[key] && Array.isArray(ext.bgScripts) && ext.bgScripts.length) {
@@ -10442,7 +10633,7 @@ function renderExtensionsPage() {
     detBtn.addEventListener("click", () => { det.hidden = !det.hidden; });
     const rm = document.createElement("button");
     rm.type = "button";
-    rm.className = "extp-rm";
+    rm.className = "extp-rm danger";
     rm.textContent = "Remove";
     rm.addEventListener("click", async () => {
       window.__WAVED_CRX_BRIDGE.clearResCache(ext.id);
@@ -10454,9 +10645,10 @@ function renderExtensionsPage() {
       saveExtensionState();
       applyExtensionsToAllFrames();
       renderExtensionsPage();
+      setExtPageStatus("Removed " + (ext.name || "extension"));
     });
     fr.append(detBtn, rm);
-    foot.append(actBtn, fr);
+    foot.append(sw, fr);
     card.append(top, det, foot);
     grid.appendChild(card);
   }
@@ -10486,14 +10678,13 @@ function renderExtensionsPage() {
 
     const foot = document.createElement("div");
     foot.className = "extp-foot";
-    const actBtn = document.createElement("button");
-    actBtn.type = "button";
-    actBtn.className = "extp-btn" + (isOn ? "" : " pri");
-    actBtn.style.height = "28px";
-    actBtn.style.padding = "0 11px";
-    actBtn.style.fontSize = "12px";
-    actBtn.textContent = isOn ? "Deactivate" : "Activate";
-    actBtn.addEventListener("click", () => {
+    const sw = document.createElement("button");
+    sw.type = "button";
+    sw.className = "waved-switch";
+    sw.setAttribute("role", "switch");
+    sw.setAttribute("aria-checked", isOn ? "true" : "false");
+    sw.setAttribute("aria-label", "Toggle " + (ext.name || ext.id));
+    sw.addEventListener("click", () => {
       enabledExtensions[ext.id] = !isOn;
       saveExtensionState();
       applyExtensionsToAllFrames();
@@ -10501,7 +10692,7 @@ function renderExtensionsPage() {
     });
     const rm = document.createElement("button");
     rm.type = "button";
-    rm.className = "extp-rm";
+    rm.className = "extp-rm danger";
     rm.textContent = "Remove";
     rm.addEventListener("click", () => {
       customExtensions = customExtensions.filter((c) => c && c.id !== ext.id);
@@ -10509,8 +10700,9 @@ function renderExtensionsPage() {
       saveExtensionState();
       applyExtensionsToAllFrames();
       renderExtensionsPage();
+      setExtPageStatus("Removed " + (ext.name || "extension"));
     });
-    foot.append(actBtn, rm);
+    foot.append(sw, rm);
     card.append(top, foot);
     grid.appendChild(card);
   }
@@ -10522,8 +10714,9 @@ function renderExtensionsPage() {
     }
     for (const item of cwsSearchResults) {
       const installed = crxExtensions.some((x) => x.id === item.id);
+      const busyLabel = extInstallingMap.get(item.id) || "";
       const card = document.createElement("div");
-      card.className = "extp-card";
+      card.className = "extp-card" + (busyLabel ? " is-installing" : "");
       const top = document.createElement("div");
       top.className = "extp-card-top";
       const ico = document.createElement("div");
@@ -10564,12 +10757,16 @@ function renderExtensionsPage() {
       tag.textContent = item.reviews ? item.reviews.toLocaleString() + " ratings" : item.id;
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "extp-btn" + (installed ? "" : " pri");
+      btn.className = "extp-btn" + (busyLabel ? " is-busy" : installed ? "" : " pri");
       btn.style.height = "28px";
       btn.style.padding = "0 11px";
       btn.style.fontSize = "12px";
-      btn.textContent = installed ? "Installed" : "Install";
-      btn.disabled = installed;
+      if (busyLabel) {
+        btn.innerHTML = '<span class="extp-spin-sm"></span><span>' + busyLabel + "</span>";
+      } else {
+        btn.textContent = installed ? "Installed" : "Install";
+      }
+      btn.disabled = installed || Boolean(busyLabel);
       btn.addEventListener("click", () => installChromeWebStoreExtension(item.id));
       foot.append(tag, btn);
       card.append(top, foot);
@@ -10581,8 +10778,9 @@ function renderExtensionsPage() {
     feat.innerHTML = "";
     for (const pick of CWS_FEATURED) {
       const installed = crxExtensions.some((x) => x.id === pick.id);
+      const busyLabel = extInstallingMap.get(pick.id) || "";
       const card = document.createElement("div");
-      card.className = "extp-card";
+      card.className = "extp-card" + (busyLabel ? " is-installing" : "");
       const top = document.createElement("div");
       top.className = "extp-card-top";
       const ico = document.createElement("div");
@@ -10620,12 +10818,16 @@ function renderExtensionsPage() {
       tag.textContent = pick.id;
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "extp-btn" + (installed ? "" : " pri");
+      btn.className = "extp-btn" + (busyLabel ? " is-busy" : installed ? "" : " pri");
       btn.style.height = "28px";
       btn.style.padding = "0 11px";
       btn.style.fontSize = "12px";
-      btn.textContent = installed ? "Installed" : "Install";
-      btn.disabled = installed;
+      if (busyLabel) {
+        btn.innerHTML = '<span class="extp-spin-sm"></span><span>' + busyLabel + "</span>";
+      } else {
+        btn.textContent = installed ? "Installed" : "Install";
+      }
+      btn.disabled = installed || Boolean(busyLabel);
       btn.addEventListener("click", () => installChromeWebStoreExtension(pick.id));
       foot.append(tag, btn);
       card.append(top, foot);
@@ -11280,6 +11482,7 @@ crxLoadAll().then(async (list) => {
       ensureCrxBackground(ext).catch(() => {});
     }
   }
+  crxBootLoading = false;
   if ($("ext-page-panel") && !$("ext-page-panel").hidden) renderExtensionsPage();
 });
 
@@ -11298,7 +11501,7 @@ if (extpActAll) {
     saveExtensionState();
     applyExtensionsToAllFrames();
     renderExtensionsPage();
-    setExtPageStatus("Activated all extensions.", "ok");
+    setExtPageStatus("Enabled all", "ok");
   });
 }
 const extpDeactAll = $("extp-deact-all");
@@ -11309,7 +11512,7 @@ if (extpDeactAll) {
     saveExtensionState();
     applyExtensionsToAllFrames();
     renderExtensionsPage();
-    setExtPageStatus("Deactivated all extensions.");
+    setExtPageStatus("Disabled all");
   });
 }
 
@@ -11338,18 +11541,20 @@ if (extpUploadBtn && extpFileInput) {
   extpFileInput.addEventListener("change", async () => {
     const file = extpFileInput.files && extpFileInput.files[0];
     if (!file) return;
-    setExtPageStatus("Unpacking " + file.name + "...");
+    setExtPageStatus("Unpacking " + file.name + "…", "load");
     try {
       const ab = await file.arrayBuffer();
       const idHint = parseCwsId(file.name) || "";
       const ext = await parseExtensionPackage(idHint, new Uint8Array(ab));
+      window.__WAVED_CRX_BRIDGE.clearResCache(ext.id);
       crxExtensions = [ext, ...crxExtensions.filter((x) => x.id !== ext.id)];
       enabledExtensions["crx:" + ext.id] = true;
       await crxSaveOne(ext);
       saveExtensionState();
+      if (Array.isArray(ext.bgScripts) && ext.bgScripts.length) ensureCrxBackground(ext).catch(() => {});
       applyExtensionsToAllFrames();
       setExtSubTab("installed");
-      setExtPageStatus("Installed " + ext.name + " v" + ext.version, "ok");
+      setExtPageStatus("Installed " + ext.name, "ok");
     } catch (err) {
       setExtPageStatus(err && err.message ? err.message : "Could not unpack file", "bad");
     }
