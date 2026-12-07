@@ -3898,20 +3898,37 @@ body {
 }
 
 .ai-rail {
-  width: 224px;
+  width: 236px;
   flex-shrink: 0;
   background: var(--w-surf);
   border-right: 1px solid var(--w-bd);
   display: flex;
   flex-direction: column;
   padding: 12px 10px;
-  gap: 8px;
+  gap: 10px;
+  transition: width 0.16s ease, padding 0.16s ease, opacity 0.14s ease, border-color 0.14s ease;
+}
+
+.ai-rail.collapsed {
+  width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  opacity: 0;
+  border-right-color: transparent;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ai-rail-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .ai-new-btn {
-  width: 100%;
+  flex: 1;
   height: 34px;
-  border-radius: 8px;
+  border-radius: 9px;
   border: 1px solid var(--w-bd);
   background: var(--w-soft);
   color: var(--w-tx);
@@ -3941,20 +3958,16 @@ body {
 .ai-thread-item {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 9px;
-  border-radius: 7px;
+  gap: 4px;
+  padding: 7px 8px;
+  border-radius: 8px;
   color: var(--w-mut);
   font-size: 13px;
   cursor: pointer;
   transition: background-color 0.12s ease, color 0.12s ease;
 }
 
-.ai-thread-item:hover {
-  background: var(--w-soft);
-  color: var(--w-tx);
-}
-
+.ai-thread-item:hover,
 .ai-thread-item.active {
   background: var(--w-soft);
   color: var(--w-tx);
@@ -3968,7 +3981,33 @@ body {
   white-space: nowrap;
 }
 
-.ai-thread-del {
+.ai-thread-edit-in {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid var(--w-acc);
+  background: var(--w-bg);
+  color: var(--w-tx);
+  font: 12.5px inherit;
+  outline: 0;
+}
+
+.ai-thread-btns {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  flex-shrink: 0;
+  transition: opacity 0.12s ease;
+}
+
+.ai-thread-item:hover .ai-thread-btns {
+  opacity: 1;
+}
+
+.ai-thread-act {
   width: 22px;
   height: 22px;
   border: 0;
@@ -3978,16 +4017,15 @@ body {
   cursor: pointer;
   display: grid;
   place-items: center;
-  opacity: 0;
-  flex-shrink: 0;
-  transition: opacity 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+  transition: background-color 0.12s ease, color 0.12s ease;
 }
 
-.ai-thread-item:hover .ai-thread-del {
-  opacity: 1;
+.ai-thread-act:hover {
+  background: var(--w-hover);
+  color: var(--w-tx);
 }
 
-.ai-thread-del:hover {
+.ai-thread-act.del:hover {
   background: rgba(242, 139, 130, 0.14);
   color: var(--w-dan);
 }
@@ -4000,11 +4038,68 @@ body {
   position: relative;
 }
 
+.ai-topbar {
+  height: 44px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.ai-top-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ai-icon-btn {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--w-mut);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.ai-icon-btn:hover {
+  background: var(--w-soft);
+  color: var(--w-tx);
+}
+
+.ai-top-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--w-mut);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .ai-scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 28px 20px 18px;
+  padding: 10px 22px 24px;
+  scroll-behavior: smooth;
+}
+
+.ai-main.is-empty .ai-scroll {
+  flex: 0 0 auto;
+  overflow: visible;
+  padding: 0 22px 18px;
+  margin-top: auto;
+}
+
+.ai-main.is-empty .ai-composer-wrap {
+  margin-bottom: auto;
+  padding-top: 0;
 }
 
 .ai-messages {
@@ -4012,23 +4107,21 @@ body {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 22px;
 }
 
 .ai-empty {
   width: min(740px, 100%);
-  margin: 18vh auto 0;
+  margin: 0 auto;
   text-align: center;
-  color: var(--w-mut);
-  font-size: 14px;
 }
 
 .ai-empty-title {
-  font-family: var(--font-pixel);
-  font-size: 16px;
+  font-size: clamp(24px, 3.2vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
   color: var(--w-tx);
-  margin-bottom: 6px;
-  letter-spacing: 0.02em;
+  line-height: 1.2;
 }
 
 .ai-msg {
@@ -4048,7 +4141,7 @@ body {
 .ai-bubble {
   max-width: min(82%, 620px);
   padding: 10px 14px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--w-soft);
   border: 1px solid var(--w-bd);
   color: var(--w-tx);
@@ -4058,16 +4151,45 @@ body {
   word-break: break-word;
 }
 
+.ai-edit-box {
+  width: min(82%, 620px);
+  background: var(--w-surf);
+  border: 1px solid var(--w-acc);
+  border-radius: 11px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-edit-ta {
+  width: 100%;
+  min-height: 54px;
+  max-height: 200px;
+  resize: vertical;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--w-tx);
+  font: 14px/1.5 inherit;
+}
+
+.ai-edit-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
 .ai-prose {
   width: 100%;
   color: var(--w-tx);
   font-size: 14.5px;
-  line-height: 1.65;
+  line-height: 1.68;
   word-break: break-word;
 }
 
 .ai-prose p {
-  margin: 0 0 10px;
+  margin: 0 0 11px;
 }
 
 .ai-prose p:last-child {
@@ -4075,26 +4197,32 @@ body {
 }
 
 .ai-prose h1, .ai-prose h2, .ai-prose h3 {
-  margin: 14px 0 8px;
+  margin: 16px 0 8px;
   font-weight: 600;
   line-height: 1.3;
   color: var(--w-tx);
 }
 
-.ai-prose h1 { font-size: 1.25em; }
+.ai-prose h1 { font-size: 1.24em; }
 .ai-prose h2 { font-size: 1.12em; }
 .ai-prose h3 { font-size: 1.02em; }
 
+.ai-prose hr {
+  border: 0;
+  border-top: 1px solid var(--w-bd);
+  margin: 14px 0;
+}
+
 .ai-prose ul, .ai-prose ol {
-  margin: 6px 0 10px 20px;
+  margin: 6px 0 11px 22px;
 }
 
 .ai-prose li {
-  margin: 3px 0;
+  margin: 4px 0;
 }
 
 .ai-prose blockquote {
-  margin: 8px 0;
+  margin: 10px 0;
   padding: 4px 12px;
   border-left: 2px solid var(--w-bd-hi);
   color: var(--w-mut);
@@ -4104,6 +4232,29 @@ body {
   color: var(--w-acc);
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+.ai-prose del {
+  opacity: 0.7;
+}
+
+.ai-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 13.5px;
+}
+
+.ai-prose th,
+.ai-prose td {
+  border: 1px solid var(--w-bd);
+  padding: 6px 10px;
+  text-align: left;
+}
+
+.ai-prose th {
+  background: var(--w-surf);
+  font-weight: 600;
 }
 
 .ai-prose code {
@@ -4117,7 +4268,7 @@ body {
 
 .ai-code-wrap {
   margin: 10px 0;
-  border-radius: 8px;
+  border-radius: 9px;
   background: var(--w-surf);
   border: 1px solid var(--w-bd);
   overflow: hidden;
@@ -4139,7 +4290,7 @@ body {
   color: var(--w-mut);
   font: 500 11.5px inherit;
   cursor: pointer;
-  padding: 2px 6px;
+  padding: 2px 7px;
   border-radius: 5px;
 }
 
@@ -4150,11 +4301,11 @@ body {
 
 .ai-code-wrap pre {
   margin: 0;
-  padding: 12px;
+  padding: 12px 14px;
   overflow-x: auto;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12.5px;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .ai-code-wrap pre code {
@@ -4165,25 +4316,45 @@ body {
 
 .ai-prose img {
   display: block;
-  max-width: min(440px, 100%);
-  border-radius: 9px;
+  max-width: min(460px, 100%);
+  border-radius: 10px;
   border: 1px solid var(--w-bd);
   margin-top: 4px;
 }
 
 .ai-thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   color: var(--w-mut);
   font-size: 13.5px;
 }
 
+.ai-thinking i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--w-mut);
+  display: inline-block;
+  animation: aiDotPulse 1.1s ease-in-out infinite;
+}
+
+.ai-thinking i:nth-child(2) { animation-delay: 0.16s; }
+.ai-thinking i:nth-child(3) { animation-delay: 0.32s; }
+
+@keyframes aiDotPulse {
+  0%, 80%, 100% { opacity: 0.25; transform: scale(0.82); }
+  40% { opacity: 0.95; transform: scale(1); }
+}
+
 .ai-msg-actions {
   display: flex;
-  gap: 6px;
+  gap: 4px;
   opacity: 0;
   transition: opacity 0.12s ease;
 }
 
-.ai-msg.assistant:hover .ai-msg-actions {
+.ai-msg:hover .ai-msg-actions {
   opacity: 1;
 }
 
@@ -4192,8 +4363,8 @@ body {
   background: transparent;
   color: var(--w-mut);
   font: 500 11.5px inherit;
-  padding: 3px 7px;
-  border-radius: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
   cursor: pointer;
 }
 
@@ -4202,8 +4373,30 @@ body {
   color: var(--w-tx);
 }
 
+.ai-scroll-btn {
+  position: absolute;
+  left: 50%;
+  bottom: 112px;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--w-bd-hi);
+  background: var(--w-surf);
+  color: var(--w-tx);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  z-index: 4;
+}
+
+.ai-scroll-btn:hover {
+  background: var(--w-soft);
+}
+
 .ai-composer-wrap {
-  padding: 10px 20px 18px;
+  padding: 10px 22px 20px;
   background: var(--w-bg);
 }
 
@@ -4212,28 +4405,29 @@ body {
   margin: 0 auto;
   background: var(--w-surf);
   border: 1px solid var(--w-bd);
-  border-radius: 10px;
-  padding: 8px 10px;
+  border-radius: 13px;
+  padding: 10px 12px 9px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  transition: border-color 0.14s ease;
+  gap: 8px;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .ai-composer:focus-within {
   border-color: var(--w-bd-hi);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
 }
 
 .ai-input {
   width: 100%;
   min-height: 24px;
-  max-height: 160px;
+  max-height: 170px;
   resize: none;
   border: 0;
   outline: 0;
   background: transparent;
   color: var(--w-tx);
-  font: 14px/1.5 inherit;
+  font: 14.5px/1.5 inherit;
   padding: 2px 4px;
 }
 
@@ -4248,11 +4442,17 @@ body {
   gap: 8px;
 }
 
+.ai-composer-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .ai-mode-seg {
   display: inline-flex;
   gap: 2px;
   padding: 2px;
-  border-radius: 7px;
+  border-radius: 8px;
   background: var(--w-bg);
   border: 1px solid var(--w-bd);
 }
@@ -4262,8 +4462,8 @@ body {
   background: transparent;
   color: var(--w-mut);
   font: 500 11.5px inherit;
-  padding: 4px 9px;
-  border-radius: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
   cursor: pointer;
 }
 
@@ -4272,24 +4472,42 @@ body {
   color: var(--w-tx);
 }
 
+.ai-vibe-sel {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--w-bd);
+  background: var(--w-bg);
+  color: var(--w-mut);
+  font: 500 11.5px inherit;
+  outline: 0;
+  cursor: pointer;
+}
+
+.ai-vibe-sel:hover,
+.ai-vibe-sel:focus {
+  color: var(--w-tx);
+  border-color: var(--w-bd-hi);
+}
+
 .ai-send-btn {
   height: 30px;
-  padding: 0 12px;
-  border-radius: 7px;
+  padding: 0 14px;
+  border-radius: 8px;
   border: 0;
-  background: var(--w-acc);
-  color: #0d1017;
+  background: var(--w-tx);
+  color: var(--w-bg);
   font: 600 12.5px inherit;
   cursor: pointer;
   transition: opacity 0.12s ease;
 }
 
 .ai-send-btn:hover:not(:disabled) {
-  opacity: 0.88;
+  opacity: 0.86;
 }
 
 .ai-send-btn:disabled {
-  opacity: 0.4;
+  opacity: 0.35;
   cursor: default;
 }
 
@@ -4301,7 +4519,10 @@ body {
 
 @media (max-width: 720px) {
   .ai-rail {
-    display: none;
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 8;
+    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.45);
   }
 }
 </style>
@@ -5221,25 +5442,48 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             </div>
           </div>
           <div id="ai-page-panel" hidden>
-            <aside class="ai-rail">
-              <button type="button" id="ai-new-btn" class="ai-new-btn">+ New chat</button>
+            <aside id="ai-rail" class="ai-rail">
+              <div class="ai-rail-head">
+                <button type="button" id="ai-new-btn" class="ai-new-btn">+ New chat</button>
+              </div>
               <div id="ai-threads" class="ai-threads"></div>
             </aside>
-            <div class="ai-main">
+            <div id="ai-main" class="ai-main is-empty">
+              <div class="ai-topbar">
+                <div class="ai-top-left">
+                  <button type="button" id="ai-rail-toggle" class="ai-icon-btn" title="Toggle sidebar" aria-label="Toggle sidebar">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
+                  </button>
+                  <span id="ai-top-title" class="ai-top-title"></span>
+                </div>
+                <button type="button" id="ai-top-new" class="ai-icon-btn" title="New chat" aria-label="New chat">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+                </button>
+              </div>
               <div id="ai-scroll" class="ai-scroll">
                 <div id="ai-empty" class="ai-empty">
-                  <div class="ai-empty-title">AI</div>
-                  <div>Ask anything or switch to Image mode.</div>
+                  <div class="ai-empty-title">What do you need?</div>
                 </div>
                 <div id="ai-messages" class="ai-messages"></div>
               </div>
+              <button type="button" id="ai-scroll-btn" class="ai-scroll-btn" title="Scroll to bottom" hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
               <div class="ai-composer-wrap">
                 <div class="ai-composer">
-                  <textarea id="ai-input" class="ai-input" rows="1" placeholder="Message..."></textarea>
+                  <textarea id="ai-input" class="ai-input" rows="1" placeholder="Ask anything..."></textarea>
                   <div class="ai-composer-foot">
-                    <div id="ai-mode-seg" class="ai-mode-seg">
-                      <button type="button" class="ai-mode-btn active" data-aimode="text">Text</button>
-                      <button type="button" class="ai-mode-btn" data-aimode="image">Image</button>
+                    <div class="ai-composer-left">
+                      <div id="ai-mode-seg" class="ai-mode-seg">
+                        <button type="button" class="ai-mode-btn active" data-aimode="text">Text</button>
+                        <button type="button" class="ai-mode-btn" data-aimode="image">Image</button>
+                      </div>
+                      <select id="ai-vibe-sel" class="ai-vibe-sel" title="Tone">
+                        <option value="chill">Chill</option>
+                        <option value="direct">Direct</option>
+                        <option value="tutor">Tutor</option>
+                        <option value="coder">Coder</option>
+                      </select>
                     </div>
                     <button type="button" id="ai-send-btn" class="ai-send-btn">Send</button>
                   </div>
@@ -13363,23 +13607,46 @@ if (document.readyState === "loading") {
   const btnSide = document.getElementById("btn-sidebar-ai");
   if (btnSide) btnSide.addEventListener("click", () => { if (typeof openAiTab === "function") openAiTab(); });
 
+  const railEl = document.getElementById("ai-rail");
+  const railToggle = document.getElementById("ai-rail-toggle");
+  const topNewBtn = document.getElementById("ai-top-new");
+  const topTitleEl = document.getElementById("ai-top-title");
+  const mainEl = document.getElementById("ai-main");
   const threadsEl = document.getElementById("ai-threads");
   const newBtn = document.getElementById("ai-new-btn");
   const scrollEl = document.getElementById("ai-scroll");
+  const scrollBtn = document.getElementById("ai-scroll-btn");
   const emptyEl = document.getElementById("ai-empty");
   const msgsEl = document.getElementById("ai-messages");
   const inputEl = document.getElementById("ai-input");
   const sendBtn = document.getElementById("ai-send-btn");
   const modeSeg = document.getElementById("ai-mode-seg");
+  const vibeSel = document.getElementById("ai-vibe-sel");
   if (!threadsEl || !msgsEl || !inputEl || !sendBtn) return;
 
   const STORE_KEY = "waved_ai_chats_v1";
+  const VIBE_KEY = "waved_ai_vibe_v1";
   const MAX_CTX = 15;
+  const VIBES = {
+    chill: "You are a sharp, natural, laid-back assistant. Talk like a smart friend, not a corporate chatbot. Never open with filler like 'Certainly!', 'Great question!', or 'As an AI'. Keep answers clear, concise, and genuinely helpful, matching the user's energy. Use clean Markdown and code blocks only when useful.",
+    direct: "Be direct and ultra-concise. Give the exact answer immediately with zero fluff, no preamble, and no sign-off.",
+    tutor: "Explain things clearly step by step like a great tutor. Use simple examples, break hard ideas down cleanly, and check understanding without sounding robotic.",
+    coder: "You are a pragmatic senior software engineer. Give clean, working, idiomatic code with brief, sharp explanations. Skip unnecessary boilerplate and filler."
+  };
+
   let chats = [];
   let activeId = null;
   let mode = "text";
+  let vibe = "chill";
   let generating = false;
   let abortCtrl = null;
+  let userScrolledUp = false;
+
+  try {
+    const sv = localStorage.getItem(VIBE_KEY);
+    if (sv && VIBES[sv]) vibe = sv;
+  } catch {}
+  if (vibeSel) vibeSel.value = vibe;
 
   const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -13414,6 +13681,7 @@ if (document.readyState === "loading") {
       return "\u0000C" + idx + "\u0000";
     });
     out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    out = out.replace(/~~([^~]+)~~/g, "<del>$1</del>");
     out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
     out = out.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
     out = out.replace(/\u0000C(\d+)\u0000/g, (_, i) => codes[Number(i)] || "");
@@ -13450,9 +13718,30 @@ if (document.readyState === "loading") {
         if (inUl) { html += "</ul>"; inUl = false; }
         if (inOl) { html += "</ol>"; inOl = false; }
       };
-      for (const line of lines) {
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
         const t = line.trim();
         if (!t) { flushPara(); closeLists(); continue; }
+        if (/^---+$/.test(t) || /^\*\*\*+$/.test(t)) {
+          flushPara(); closeLists();
+          html += "<hr>";
+          continue;
+        }
+        if (t.includes("|") && i + 1 < lines.length && /^\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1].trim())) {
+          flushPara(); closeLists();
+          const parseRow = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+          const headers = parseRow(t);
+          i++;
+          const rows = [];
+          while (i + 1 < lines.length && lines[i + 1].trim().includes("|")) {
+            i++;
+            rows.push(parseRow(lines[i]));
+          }
+          html += "<table><thead><tr>" + headers.map((h) => "<th>" + renderInline(h) + "</th>").join("") + "</tr></thead><tbody>" +
+            rows.map((r) => "<tr>" + r.map((c) => "<td>" + renderInline(c) + "</td>").join("") + "</tr>").join("") +
+            "</tbody></table>";
+          continue;
+        }
         const hMatch = t.match(/^(#{1,3})\s+(.+)$/);
         if (hMatch) {
           flushPara(); closeLists();
@@ -13491,6 +13780,35 @@ if (document.readyState === "loading") {
     return html || "<p></p>";
   };
 
+  const startRename = (chat, row, titleEl) => {
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "ai-thread-edit-in";
+    inp.value = chat.title || "New chat";
+    titleEl.replaceWith(inp);
+    inp.focus();
+    inp.select();
+    const finish = (commit) => {
+      const val = inp.value.trim();
+      if (commit && val) {
+        chat.title = val.slice(0, 60);
+        saveChats();
+      }
+      renderThreads();
+      updateTopTitle();
+    };
+    inp.addEventListener("blur", () => finish(true), { once: true });
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); inp.blur(); }
+      else if (e.key === "Escape") { e.preventDefault(); finish(false); }
+    });
+  };
+
+  const updateTopTitle = () => {
+    const chat = getChat();
+    if (topTitleEl) topTitleEl.textContent = chat && chat.messages.length ? (chat.title || "") : "";
+  };
+
   const renderThreads = () => {
     threadsEl.innerHTML = "";
     for (const c of chats) {
@@ -13499,11 +13817,26 @@ if (document.readyState === "loading") {
       const title = document.createElement("span");
       title.className = "ai-thread-title";
       title.textContent = c.title || "New chat";
+      title.addEventListener("dblclick", (e) => {
+        e.stopPropagation();
+        startRename(c, row, title);
+      });
+      const btns = document.createElement("div");
+      btns.className = "ai-thread-btns";
+      const ren = document.createElement("button");
+      ren.type = "button";
+      ren.className = "ai-thread-act";
+      ren.title = "Rename";
+      ren.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg>';
+      ren.addEventListener("click", (e) => {
+        e.stopPropagation();
+        startRename(c, row, title);
+      });
       const del = document.createElement("button");
       del.type = "button";
-      del.className = "ai-thread-del";
+      del.className = "ai-thread-act del";
       del.title = "Delete";
-      del.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+      del.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
       del.addEventListener("click", (e) => {
         e.stopPropagation();
         chats = chats.filter((x) => x.id !== c.id);
@@ -13512,19 +13845,79 @@ if (document.readyState === "loading") {
         renderThreads();
         renderMessages();
       });
+      btns.append(ren, del);
       row.addEventListener("click", () => {
         if (generating) stopGen();
         activeId = c.id;
+        userScrolledUp = false;
         renderThreads();
         renderMessages();
       });
-      row.append(title, del);
+      row.append(title, btns);
       threadsEl.appendChild(row);
     }
   };
 
-  const scrollBottom = () => {
-    if (scrollEl) scrollEl.scrollTop = scrollEl.scrollHeight;
+  const scrollBottom = (force = false) => {
+    if (!scrollEl) return;
+    if (force || !userScrolledUp) {
+      scrollEl.scrollTop = scrollEl.scrollHeight;
+    }
+  };
+
+  if (scrollEl) {
+    scrollEl.addEventListener("scroll", () => {
+      const dist = scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight;
+      userScrolledUp = dist > 72;
+      if (scrollBtn) scrollBtn.hidden = !userScrolledUp;
+    }, { passive: true });
+  }
+  if (scrollBtn) {
+    scrollBtn.addEventListener("click", () => {
+      userScrolledUp = false;
+      scrollBottom(true);
+      scrollBtn.hidden = true;
+    });
+  }
+
+  const startEditUserMessage = (chat, idx, wrapEl) => {
+    if (generating) return;
+    const orig = chat.messages[idx]?.content || "";
+    wrapEl.innerHTML = "";
+    const box = document.createElement("div");
+    box.className = "ai-edit-box";
+    const ta = document.createElement("textarea");
+    ta.className = "ai-edit-ta";
+    ta.value = orig;
+    const foot = document.createElement("div");
+    foot.className = "ai-edit-foot";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "ai-act-btn";
+    cancel.textContent = "Cancel";
+    cancel.addEventListener("click", () => renderMessages());
+    const save = document.createElement("button");
+    save.type = "button";
+    save.className = "ai-send-btn";
+    save.textContent = "Send";
+    save.addEventListener("click", async () => {
+      const nextText = ta.value.trim();
+      if (!nextText) return;
+      chat.messages = chat.messages.slice(0, idx);
+      chat.messages.push({ role: "user", content: nextText });
+      if (idx === 0) chat.title = nextText.slice(0, 42);
+      saveChats();
+      renderThreads();
+      await runAssistantTurn(chat, nextText, mode === "image");
+    });
+    ta.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); save.click(); }
+      else if (e.key === "Escape") { e.preventDefault(); renderMessages(); }
+    });
+    foot.append(cancel, save);
+    box.append(ta, foot);
+    wrapEl.appendChild(box);
+    ta.focus();
   };
 
   const makeAssistantNode = (msg, msgIdx) => {
@@ -13539,7 +13932,7 @@ if (document.readyState === "loading") {
       im.referrerPolicy = "no-referrer";
       prose.appendChild(im);
     } else if (msg.pending) {
-      prose.innerHTML = '<span class="ai-thinking">Thinking...</span>';
+      prose.innerHTML = '<span class="ai-thinking"><i></i><i></i><i></i></span>';
     } else {
       prose.innerHTML = renderMarkdown(msg.content);
     }
@@ -13547,7 +13940,14 @@ if (document.readyState === "loading") {
     if (!msg.pending) {
       const acts = document.createElement("div");
       acts.className = "ai-msg-actions";
-      if (!msg.imageUrl && msg.content) {
+      if (msg.imageUrl) {
+        const op = document.createElement("button");
+        op.type = "button";
+        op.className = "ai-act-btn";
+        op.textContent = "Open image";
+        op.addEventListener("click", () => window.open(msg.imageUrl, "_blank", "noopener"));
+        acts.appendChild(op);
+      } else if (msg.content) {
         const cp = document.createElement("button");
         cp.type = "button";
         cp.className = "ai-act-btn";
@@ -13576,7 +13976,11 @@ if (document.readyState === "loading") {
   const renderMessages = () => {
     const chat = getChat();
     const list = chat ? chat.messages : [];
-    if (emptyEl) emptyEl.hidden = list.length > 0;
+    const isEmpty = list.length === 0;
+    if (mainEl) mainEl.classList.toggle("is-empty", isEmpty);
+    if (emptyEl) emptyEl.hidden = !isEmpty;
+    if (scrollBtn && isEmpty) scrollBtn.hidden = true;
+    updateTopTitle();
     msgsEl.innerHTML = "";
     list.forEach((msg, idx) => {
       if (msg.role === "user") {
@@ -13586,6 +13990,17 @@ if (document.readyState === "loading") {
         bub.className = "ai-bubble";
         bub.textContent = msg.content;
         wrap.appendChild(bub);
+        if (!generating) {
+          const acts = document.createElement("div");
+          acts.className = "ai-msg-actions";
+          const ed = document.createElement("button");
+          ed.type = "button";
+          ed.className = "ai-act-btn";
+          ed.textContent = "Edit";
+          ed.addEventListener("click", () => startEditUserMessage(chat, idx, wrap));
+          acts.appendChild(ed);
+          wrap.appendChild(acts);
+        }
         msgsEl.appendChild(wrap);
       } else {
         msgsEl.appendChild(makeAssistantNode(msg, idx).wrap);
@@ -13618,10 +14033,14 @@ if (document.readyState === "loading") {
   };
 
   const streamCherriText = async (history, onDelta, signal) => {
+    const sys = VIBES[vibe] || VIBES.chill;
     const payload = {
       model: "openai",
       stream: true,
-      messages: history.slice(-MAX_CTX).map((m) => ({ role: m.role, content: m.content }))
+      messages: [
+        { role: "system", content: sys },
+        ...history.slice(-MAX_CTX).map((m) => ({ role: m.role, content: m.content }))
+      ]
     };
     try {
       const res = await fetch("https://text.pollinations.ai/openai", {
@@ -13682,6 +14101,7 @@ if (document.readyState === "loading") {
 
   const runAssistantTurn = async (chat, promptText, useImageMode) => {
     setGenerating(true);
+    userScrolledUp = false;
     abortCtrl = new AbortController();
     const assistantMsg = { role: "assistant", content: "", pending: true };
     chat.messages.push(assistantMsg);
@@ -13732,7 +14152,7 @@ if (document.readyState === "loading") {
       if (err?.name === "AbortError") {
         if (!assistantMsg.content) assistantMsg.content = "Stopped.";
       } else {
-        assistantMsg.content = "Failed to get a response. Try again.";
+        assistantMsg.content = "Couldn't reach the AI right now. Hit Retry to try again.";
       }
     } finally {
       abortCtrl = null;
@@ -13772,14 +14192,24 @@ if (document.readyState === "loading") {
     await runAssistantTurn(chat, prevUser.content, wasImg);
   };
 
-  if (newBtn) {
-    newBtn.addEventListener("click", () => {
-      if (generating) stopGen();
-      createChat("New chat");
-      renderThreads();
-      renderMessages();
+  const startFreshChat = () => {
+    if (generating) stopGen();
+    const cur = getChat();
+    if (cur && !cur.messages.length) {
       inputEl.focus();
-    });
+      return;
+    }
+    createChat("New chat");
+    userScrolledUp = false;
+    renderThreads();
+    renderMessages();
+    inputEl.focus();
+  };
+
+  if (newBtn) newBtn.addEventListener("click", startFreshChat);
+  if (topNewBtn) topNewBtn.addEventListener("click", startFreshChat);
+  if (railToggle && railEl) {
+    railToggle.addEventListener("click", () => railEl.classList.toggle("collapsed"));
   }
 
   if (modeSeg) {
@@ -13787,14 +14217,22 @@ if (document.readyState === "loading") {
       b.addEventListener("click", () => {
         mode = b.dataset.aimode === "image" ? "image" : "text";
         modeSeg.querySelectorAll(".ai-mode-btn").forEach((x) => x.classList.toggle("active", x === b));
-        inputEl.placeholder = mode === "image" ? "Describe an image..." : "Message...";
+        if (vibeSel) vibeSel.hidden = mode === "image";
+        inputEl.placeholder = mode === "image" ? "Describe an image..." : "Ask anything...";
       });
+    });
+  }
+
+  if (vibeSel) {
+    vibeSel.addEventListener("change", () => {
+      vibe = VIBES[vibeSel.value] ? vibeSel.value : "chill";
+      try { localStorage.setItem(VIBE_KEY, vibe); } catch {}
     });
   }
 
   inputEl.addEventListener("input", () => {
     inputEl.style.height = "auto";
-    inputEl.style.height = Math.min(160, inputEl.scrollHeight) + "px";
+    inputEl.style.height = Math.min(170, inputEl.scrollHeight) + "px";
   });
 
   inputEl.addEventListener("keydown", (e) => {
