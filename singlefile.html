@@ -5762,6 +5762,12 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
   return {
     async wait() { return true; },
     createFrame(frameEl, frameOptions = {}) {
+      const runExts = () => {
+        if (typeof window.applyExtensionsToFrame === "function") {
+          window.applyExtensionsToFrame(frameEl);
+          setTimeout(() => window.applyExtensionsToFrame(frameEl), 650);
+        }
+      };
       const frameObj = {
         element: frameEl,
         plugins: frameOptions.plugins || [],
@@ -5769,6 +5775,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           if (typeof window.startProgress === "function") window.startProgress();
           try {
             await renderStandaloneProxyPage(frameEl, url);
+            runExts();
           } catch(err) {
             console.warn("[wisp-standalone] go error:", err);
           }
@@ -5788,7 +5795,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             const target = st.history[st.getHistIdx()];
             const addrEl = document.getElementById("address");
             if (addrEl) addrEl.value = target;
-            renderStandaloneProxyPage(frameEl, target, false);
+            Promise.resolve(renderStandaloneProxyPage(frameEl, target, false)).then(runExts).catch(() => {});
             return;
           }
           if (typeof window.finishProgress === "function") window.finishProgress();
@@ -5800,7 +5807,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             const target = st.history[st.getHistIdx()];
             const addrEl = document.getElementById("address");
             if (addrEl) addrEl.value = target;
-            renderStandaloneProxyPage(frameEl, target, false);
+            Promise.resolve(renderStandaloneProxyPage(frameEl, target, false)).then(runExts).catch(() => {});
             return;
           }
           if (typeof window.finishProgress === "function") window.finishProgress();
@@ -5808,7 +5815,7 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         reload() {
           const st = window.__wavedStandalone;
           if (st && st.getHistIdx() >= 0 && st.history[st.getHistIdx()]) {
-            renderStandaloneProxyPage(frameEl, st.history[st.getHistIdx()], false);
+            Promise.resolve(renderStandaloneProxyPage(frameEl, st.history[st.getHistIdx()], false)).then(runExts).catch(() => {});
             return;
           }
           try { frameEl.contentWindow?.location.reload(); } catch(e) {}
@@ -5867,9 +5874,6 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
 
       <header id="toolbar">
         <div class="nav-controls">
-          <button type="button" id="btn-extensions" class="nav-btn" title="Extensions" aria-label="Extensions">
-            <img src="https://minecraft.wiki/images/Enchanted_Book.gif?b21c4" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />
-          </button>
           <button type="button" id="btn-back" class="nav-btn" title="Back">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="15 18 9 12 15 6"></polyline>
@@ -5899,6 +5903,9 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         <div class="window-controls">
           <button type="button" id="btn-wisp-pill" title="Wisp Server" aria-label="Wisp Server" hidden>
             <span id="wisp-pill-text">Wisp</span>
+          </button>
+          <button type="button" id="btn-extensions" class="nav-btn" title="Extensions" aria-label="Extensions">
+            <img src="https://minecraft.wiki/images/Enchanted_Book.gif?b21c4" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />
           </button>
           <button type="button" id="btn-split-view" class="nav-btn" title="Split View" aria-label="Split View">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -8935,7 +8942,10 @@ window.__WAVED_GET_ACTIVE_EXTS = () => getAllExtensions()
 function applyExtensionsToFrame(f) {
   if (!f || (f.dataset && f.dataset.wavedGame)) return;
   const tabObj = browserTabs.find((t) => t.frameEl === f);
-  const pageUrl = (tabObj && tabObj.url) || "";
+  let pageUrl = (tabObj && tabObj.url) || (f.dataset && f.dataset.wavedUrl) || "";
+  if (!pageUrl) {
+    try { pageUrl = f.contentWindow?.__WAVED_REAL_URL || ""; } catch {}
+  }
   const activeExts = window.__WAVED_GET_ACTIVE_EXTS(pageUrl);
   try {
     f.contentWindow?.postMessage({ type: "waved-ext-sync", extensions: activeExts }, "*");
@@ -8987,6 +8997,7 @@ function applyExtensionsToAllFrames() {
     if (t && !t.isGame && t.frameEl) applyExtensionsToFrame(t.frameEl);
   }
 }
+window.applyExtensionsToFrame = applyExtensionsToFrame;
 
 function renderExtensionsList() {
   if (!extensionsListEl) return;
@@ -11598,14 +11609,9 @@ function applyWavedSidebar(patch) {
           if (el && el.parentElement !== sbHead) sbHead.appendChild(el);
         });
       }
-      if (navControls) {
-        const extBtn = $("btn-extensions");
-        const backBtn = $("btn-back");
-        if (extBtn && extBtn.parentElement !== navControls) navControls.insertBefore(extBtn, backBtn || navControls.firstChild);
-      }
       if (winControls) {
         const fsBtn = $("btn-fullscreen");
-        ["btn-split-view", "btn-toolbar-settings", "btn-cloak-window"].forEach((id) => {
+        ["btn-extensions", "btn-split-view", "btn-toolbar-settings", "btn-cloak-window"].forEach((id) => {
           const el = $(id);
           if (el && el.parentElement !== winControls) winControls.insertBefore(el, fsBtn || null);
         });
