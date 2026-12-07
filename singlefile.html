@@ -6229,17 +6229,6 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           <button type="button" id="btn-split-view" class="nav-btn" title="Split View" aria-label="Split View">
             <img src="https://minecraft.wiki/images/Shears_JE2_BE2.png" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />
           </button>
-          <button type="button" id="btn-toolbar-settings" class="nav-btn" title="Settings" aria-label="Settings">
-            <img src="https://minecraft.wiki/images/Lodestone_Compass_JE2_BE2.gif?bf28b" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />
-          </button>
-          <button type="button" id="btn-cloak-window" class="nav-btn cloak-win-btn" title="Open in about:blank" aria-label="Open in about:blank">
-            <img src="https://minecraft.wiki/images/Paper_JE2_BE2.png" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />
-          </button>
-          <button type="button" id="btn-fullscreen" class="nav-btn" title="Toggle Fullscreen">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
-            </svg>
-          </button>
         </div>
 
         <form id="toolbar-form" class="address-form" autocomplete="off" onsubmit="event.preventDefault();">
@@ -6254,6 +6243,17 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
         <div class="window-controls">
           <button type="button" id="btn-wisp-pill" title="Wisp Server" aria-label="Wisp Server" hidden>
             <span id="wisp-pill-text">Wisp</span>
+          </button>
+          <button type="button" id="btn-toolbar-settings" class="nav-btn" title="Settings" aria-label="Settings">
+            <img src="https://minecraft.wiki/images/Lodestone_Compass_JE2_BE2.gif?bf28b" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />
+          </button>
+          <button type="button" id="btn-cloak-window" class="nav-btn cloak-win-btn" title="Open in about:blank" aria-label="Open in about:blank">
+            <img src="https://minecraft.wiki/images/Paper_JE2_BE2.png" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />
+          </button>
+          <button type="button" id="btn-fullscreen" class="nav-btn" title="Toggle Fullscreen">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+            </svg>
           </button>
         </div>
       </header>
@@ -12235,10 +12235,16 @@ function applyWavedSidebar(patch) {
         });
       }
       if (navControls) {
-        const fsBtn = $("btn-fullscreen");
-        ["btn-extensions", "btn-split-view", "btn-toolbar-settings", "btn-cloak-window"].forEach((id) => {
+        ["btn-extensions", "btn-split-view"].forEach((id) => {
           const el = $(id);
-          if (el && el.parentElement !== navControls) navControls.insertBefore(el, fsBtn || null);
+          if (el && el.parentElement !== navControls) navControls.appendChild(el);
+        });
+      }
+      if (winControls) {
+        const fsBtn = $("btn-fullscreen");
+        ["btn-toolbar-settings", "btn-cloak-window"].forEach((id) => {
+          const el = $(id);
+          if (el && el.parentElement !== winControls) winControls.insertBefore(el, fsBtn || null);
         });
       }
       if (sb.parentElement !== ws) ws.insertBefore(sb, dock ? dock.nextSibling : ws.firstChild);
