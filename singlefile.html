@@ -5720,6 +5720,24 @@ body,
   width: 18px;
   height: 18px;
 }
+
+#browser.sb-top #tab-sidebar > #btn-fullscreen {
+  order: 99;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  margin-left: auto;
+}
+
+#browser.sb-top #tab-sidebar > #btn-fullscreen svg {
+  width: 15px;
+  height: 15px;
+}
+
+#browser.sb-top #toolbar .window-controls:not(:has(> :not([hidden]))) {
+  display: none;
+}
 </style>
     <meta name="robots" content="noindex" />
 <script>
@@ -12229,6 +12247,8 @@ function applyWavedSidebar(patch) {
         dock.appendChild(sep);
         toolIds.forEach((id) => { const el = $(id); if (el) dock.appendChild(el); });
       }
+      const fsTop = $("btn-fullscreen");
+      if (fsTop && fsTop.parentElement !== sb) sb.appendChild(fsTop);
     } else {
       if (dock) dock.hidden = true;
       if (sbHead) {
@@ -12245,6 +12265,7 @@ function applyWavedSidebar(patch) {
       }
       if (winControls) {
         const fsBtn = $("btn-fullscreen");
+        if (fsBtn && fsBtn.parentElement !== winControls) winControls.appendChild(fsBtn);
         ["btn-toolbar-settings", "btn-cloak-window"].forEach((id) => {
           const el = $(id);
           if (el && el.parentElement !== winControls) winControls.insertBefore(el, fsBtn || null);
