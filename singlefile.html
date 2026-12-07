@@ -3955,6 +3955,21 @@ body {
   gap: 2px;
 }
 
+.ai-rail-label {
+  padding: 4px 8px 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--w-mut);
+  opacity: 0.72;
+}
+
+.ai-rail-empty {
+  padding: 16px 8px;
+  font-size: 12.5px;
+  color: var(--w-mut);
+  opacity: 0.6;
+}
+
 .ai-thread-item {
   display: flex;
   align-items: center;
@@ -4103,23 +4118,23 @@ body {
 }
 
 .ai-messages {
-  width: min(740px, 100%);
+  width: min(720px, 100%);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 24px;
 }
 
 .ai-empty {
-  width: min(740px, 100%);
+  width: min(680px, 100%);
   margin: 0 auto;
   text-align: center;
 }
 
 .ai-empty-title {
-  font-size: clamp(24px, 3.2vw, 30px);
+  font-size: clamp(26px, 3.4vw, 32px);
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
   color: var(--w-tx);
   line-height: 1.2;
 }
@@ -4128,6 +4143,12 @@ body {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  animation: aiMsgIn 0.16s ease;
+}
+
+@keyframes aiMsgIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .ai-msg.user {
@@ -4139,13 +4160,12 @@ body {
 }
 
 .ai-bubble {
-  max-width: min(82%, 620px);
-  padding: 10px 14px;
-  border-radius: 12px;
+  max-width: min(80%, 580px);
+  padding: 10px 15px;
+  border-radius: 16px;
   background: var(--w-soft);
-  border: 1px solid var(--w-bd);
   color: var(--w-tx);
-  font-size: 14px;
+  font-size: 14.5px;
   line-height: 1.55;
   white-space: pre-wrap;
   word-break: break-word;
@@ -4183,8 +4203,8 @@ body {
 .ai-prose {
   width: 100%;
   color: var(--w-tx);
-  font-size: 14.5px;
-  line-height: 1.68;
+  font-size: 15px;
+  line-height: 1.72;
   word-break: break-word;
 }
 
@@ -4376,7 +4396,7 @@ body {
 .ai-scroll-btn {
   position: absolute;
   left: 50%;
-  bottom: 112px;
+  bottom: 92px;
   transform: translateX(-50%);
   width: 32px;
   height: 32px;
@@ -4396,118 +4416,82 @@ body {
 }
 
 .ai-composer-wrap {
-  padding: 10px 22px 20px;
+  position: relative;
+  padding: 10px 22px 22px;
   background: var(--w-bg);
 }
 
+.ai-main:not(.is-empty) .ai-composer-wrap::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -28px;
+  height: 28px;
+  background: linear-gradient(to bottom, transparent, var(--w-bg));
+  pointer-events: none;
+}
+
 .ai-composer {
-  width: min(740px, 100%);
+  width: min(680px, 100%);
   margin: 0 auto;
   background: var(--w-surf);
   border: 1px solid var(--w-bd);
-  border-radius: 13px;
-  padding: 10px 12px 9px;
+  border-radius: 16px;
+  padding: 9px 10px 9px 16px;
   display: flex;
-  flex-direction: column;
+  align-items: flex-end;
   gap: 8px;
   transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .ai-composer:focus-within {
   border-color: var(--w-bd-hi);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
 }
 
 .ai-input {
-  width: 100%;
-  min-height: 24px;
+  flex: 1;
+  min-width: 0;
+  min-height: 26px;
   max-height: 170px;
   resize: none;
   border: 0;
   outline: 0;
   background: transparent;
   color: var(--w-tx);
-  font: 14.5px/1.5 inherit;
-  padding: 2px 4px;
+  font: 14.5px/1.55 inherit;
+  padding: 4px 0;
 }
 
 .ai-input::placeholder {
   color: var(--w-mut);
 }
 
-.ai-composer-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.ai-composer-left {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.ai-mode-seg {
-  display: inline-flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 8px;
-  background: var(--w-bg);
-  border: 1px solid var(--w-bd);
-}
-
-.ai-mode-btn {
-  border: 0;
-  background: transparent;
-  color: var(--w-mut);
-  font: 500 11.5px inherit;
-  padding: 4px 10px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.ai-mode-btn.active {
-  background: var(--w-soft);
-  color: var(--w-tx);
-}
-
-.ai-vibe-sel {
-  height: 26px;
-  padding: 0 8px;
-  border-radius: 8px;
-  border: 1px solid var(--w-bd);
-  background: var(--w-bg);
-  color: var(--w-mut);
-  font: 500 11.5px inherit;
-  outline: 0;
-  cursor: pointer;
-}
-
-.ai-vibe-sel:hover,
-.ai-vibe-sel:focus {
-  color: var(--w-tx);
-  border-color: var(--w-bd-hi);
-}
-
 .ai-send-btn {
-  height: 30px;
-  padding: 0 14px;
-  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
   border: 0;
   background: var(--w-tx);
   color: var(--w-bg);
-  font: 600 12.5px inherit;
   cursor: pointer;
-  transition: opacity 0.12s ease;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: opacity 0.12s ease, transform 0.12s ease, background-color 0.12s ease;
 }
 
 .ai-send-btn:hover:not(:disabled) {
-  opacity: 0.86;
+  opacity: 0.88;
+}
+
+.ai-send-btn:active:not(:disabled) {
+  transform: scale(0.95);
 }
 
 .ai-send-btn:disabled {
-  opacity: 0.35;
+  opacity: 0.25;
   cursor: default;
 }
 
@@ -4515,6 +4499,21 @@ body {
   background: var(--w-soft);
   color: var(--w-tx);
   border: 1px solid var(--w-bd-hi);
+}
+
+.ai-edit-save {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 0;
+  background: var(--w-tx);
+  color: var(--w-bg);
+  font: 600 12px inherit;
+  cursor: pointer;
+}
+
+.ai-edit-save:hover {
+  opacity: 0.88;
 }
 
 @media (max-width: 720px) {
@@ -5444,8 +5443,12 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           <div id="ai-page-panel" hidden>
             <aside id="ai-rail" class="ai-rail">
               <div class="ai-rail-head">
-                <button type="button" id="ai-new-btn" class="ai-new-btn">+ New chat</button>
+                <button type="button" id="ai-new-btn" class="ai-new-btn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>New chat</span>
+                </button>
               </div>
+              <div class="ai-rail-label">Chats</div>
               <div id="ai-threads" class="ai-threads"></div>
             </aside>
             <div id="ai-main" class="ai-main is-empty">
@@ -5472,21 +5475,9 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
               <div class="ai-composer-wrap">
                 <div class="ai-composer">
                   <textarea id="ai-input" class="ai-input" rows="1" placeholder="Ask anything..."></textarea>
-                  <div class="ai-composer-foot">
-                    <div class="ai-composer-left">
-                      <div id="ai-mode-seg" class="ai-mode-seg">
-                        <button type="button" class="ai-mode-btn active" data-aimode="text">Text</button>
-                        <button type="button" class="ai-mode-btn" data-aimode="image">Image</button>
-                      </div>
-                      <select id="ai-vibe-sel" class="ai-vibe-sel" title="Tone">
-                        <option value="chill">Chill</option>
-                        <option value="direct">Direct</option>
-                        <option value="tutor">Tutor</option>
-                        <option value="coder">Coder</option>
-                      </select>
-                    </div>
-                    <button type="button" id="ai-send-btn" class="ai-send-btn">Send</button>
-                  </div>
+                  <button type="button" id="ai-send-btn" class="ai-send-btn" title="Send" aria-label="Send" disabled>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+                  </button>
                 </div>
               </div>
             </div>
@@ -13620,33 +13611,19 @@ if (document.readyState === "loading") {
   const msgsEl = document.getElementById("ai-messages");
   const inputEl = document.getElementById("ai-input");
   const sendBtn = document.getElementById("ai-send-btn");
-  const modeSeg = document.getElementById("ai-mode-seg");
-  const vibeSel = document.getElementById("ai-vibe-sel");
   if (!threadsEl || !msgsEl || !inputEl || !sendBtn) return;
 
   const STORE_KEY = "waved_ai_chats_v1";
-  const VIBE_KEY = "waved_ai_vibe_v1";
   const MAX_CTX = 15;
-  const VIBES = {
-    chill: "You are a sharp, natural, laid-back assistant. Talk like a smart friend, not a corporate chatbot. Never open with filler like 'Certainly!', 'Great question!', or 'As an AI'. Keep answers clear, concise, and genuinely helpful, matching the user's energy. Use clean Markdown and code blocks only when useful.",
-    direct: "Be direct and ultra-concise. Give the exact answer immediately with zero fluff, no preamble, and no sign-off.",
-    tutor: "Explain things clearly step by step like a great tutor. Use simple examples, break hard ideas down cleanly, and check understanding without sounding robotic.",
-    coder: "You are a pragmatic senior software engineer. Give clean, working, idiomatic code with brief, sharp explanations. Skip unnecessary boilerplate and filler."
-  };
+  const SYSTEM_PROMPT = "You are a sharp, natural, laid-back assistant. Talk like a smart friend, not a corporate chatbot. Never open with filler like 'Certainly!', 'Great question!', or 'As an AI'. Keep answers clear, concise, and genuinely helpful, matching the user's energy. Use clean Markdown and code blocks only when useful.";
+  const SEND_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>';
+  const STOP_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"></rect></svg>';
 
   let chats = [];
   let activeId = null;
-  let mode = "text";
-  let vibe = "chill";
   let generating = false;
   let abortCtrl = null;
   let userScrolledUp = false;
-
-  try {
-    const sv = localStorage.getItem(VIBE_KEY);
-    if (sv && VIBES[sv]) vibe = sv;
-  } catch {}
-  if (vibeSel) vibeSel.value = vibe;
 
   const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -13811,6 +13788,10 @@ if (document.readyState === "loading") {
 
   const renderThreads = () => {
     threadsEl.innerHTML = "";
+    if (!chats.length) {
+      threadsEl.innerHTML = '<div class="ai-rail-empty">No chats yet</div>';
+      return;
+    }
     for (const c of chats) {
       const row = document.createElement("div");
       row.className = "ai-thread-item" + (c.id === activeId ? " active" : "");
@@ -13898,7 +13879,7 @@ if (document.readyState === "loading") {
     cancel.addEventListener("click", () => renderMessages());
     const save = document.createElement("button");
     save.type = "button";
-    save.className = "ai-send-btn";
+    save.className = "ai-edit-save";
     save.textContent = "Send";
     save.addEventListener("click", async () => {
       const nextText = ta.value.trim();
@@ -13908,7 +13889,7 @@ if (document.readyState === "loading") {
       if (idx === 0) chat.title = nextText.slice(0, 42);
       saveChats();
       renderThreads();
-      await runAssistantTurn(chat, nextText, mode === "image");
+      await runAssistantTurn(chat);
     });
     ta.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); save.click(); }
@@ -14018,10 +13999,17 @@ if (document.readyState === "loading") {
     setTimeout(() => { btn.textContent = "Copy"; }, 1200);
   });
 
+  const syncSendState = () => {
+    sendBtn.disabled = !generating && !inputEl.value.trim();
+  };
+
   const setGenerating = (on) => {
     generating = on;
-    sendBtn.textContent = on ? "Stop" : "Send";
+    sendBtn.innerHTML = on ? STOP_SVG : SEND_SVG;
+    sendBtn.title = on ? "Stop" : "Send";
+    sendBtn.setAttribute("aria-label", on ? "Stop" : "Send");
     sendBtn.classList.toggle("stop", on);
+    syncSendState();
   };
 
   const stopGen = () => {
@@ -14033,12 +14021,11 @@ if (document.readyState === "loading") {
   };
 
   const streamCherriText = async (history, onDelta, signal) => {
-    const sys = VIBES[vibe] || VIBES.chill;
     const payload = {
       model: "openai",
       stream: true,
       messages: [
-        { role: "system", content: sys },
+        { role: "system", content: SYSTEM_PROMPT },
         ...history.slice(-MAX_CTX).map((m) => ({ role: m.role, content: m.content }))
       ]
     };
@@ -14099,7 +14086,7 @@ if (document.readyState === "loading") {
     return txt;
   };
 
-  const runAssistantTurn = async (chat, promptText, useImageMode) => {
+  const runAssistantTurn = async (chat) => {
     setGenerating(true);
     userScrolledUp = false;
     abortCtrl = new AbortController();
@@ -14110,43 +14097,26 @@ if (document.readyState === "loading") {
     const liveProse = proseNodes[proseNodes.length - 1];
 
     try {
-      if (useImageMode) {
-        const imgUrl = "https://image.pollinations.ai/prompt/" + encodeURIComponent(promptText) + "?nologo=true&seed=" + Math.floor(Math.random() * 999999);
-        await new Promise((resolve, reject) => {
-          const im = new Image();
-          im.referrerPolicy = "no-referrer";
-          const onAbort = () => reject(new DOMException("Aborted", "AbortError"));
-          abortCtrl.signal.addEventListener("abort", onAbort, { once: true });
-          im.onload = () => { abortCtrl?.signal?.removeEventListener("abort", onAbort); resolve(); };
-          im.onerror = () => { abortCtrl?.signal?.removeEventListener("abort", onAbort); reject(new Error("Image generation failed")); };
-          im.src = imgUrl;
-        });
-        assistantMsg.pending = false;
-        assistantMsg.imageUrl = imgUrl;
-        assistantMsg.prompt = promptText;
-        assistantMsg.content = "[Image: " + promptText + "]";
-      } else {
-        const history = chat.messages.filter((m) => !m.pending && !m.imageUrl);
-        let rafPending = false;
-        let latest = "";
-        const flush = () => {
-          rafPending = false;
-          if (liveProse && latest) {
-            liveProse.innerHTML = renderMarkdown(latest);
-            scrollBottom();
-          }
-        };
-        const finalTxt = await streamCherriText(history, (acc) => {
-          latest = acc;
-          assistantMsg.content = acc;
-          if (!rafPending) {
-            rafPending = true;
-            requestAnimationFrame(flush);
-          }
-        }, abortCtrl.signal);
-        assistantMsg.pending = false;
-        assistantMsg.content = finalTxt;
-      }
+      const history = chat.messages.filter((m) => !m.pending && !m.imageUrl);
+      let rafPending = false;
+      let latest = "";
+      const flush = () => {
+        rafPending = false;
+        if (liveProse && latest) {
+          liveProse.innerHTML = renderMarkdown(latest);
+          scrollBottom();
+        }
+      };
+      const finalTxt = await streamCherriText(history, (acc) => {
+        latest = acc;
+        assistantMsg.content = acc;
+        if (!rafPending) {
+          rafPending = true;
+          requestAnimationFrame(flush);
+        }
+      }, abortCtrl.signal);
+      assistantMsg.pending = false;
+      assistantMsg.content = finalTxt;
     } catch (err) {
       assistantMsg.pending = false;
       if (err?.name === "AbortError") {
@@ -14175,9 +14145,10 @@ if (document.readyState === "loading") {
     chat.messages.push({ role: "user", content: text });
     inputEl.value = "";
     inputEl.style.height = "auto";
+    syncSendState();
     saveChats();
     renderThreads();
-    await runAssistantTurn(chat, text, mode === "image");
+    await runAssistantTurn(chat);
   };
 
   const regenerateLast = async () => {
@@ -14185,11 +14156,10 @@ if (document.readyState === "loading") {
     const chat = getChat();
     if (!chat || chat.messages.length < 2) return;
     const last = chat.messages[chat.messages.length - 1];
-    const wasImg = Boolean(last.imageUrl);
     if (last.role === "assistant") chat.messages.pop();
     const prevUser = [...chat.messages].reverse().find((m) => m.role === "user");
     if (!prevUser) return;
-    await runAssistantTurn(chat, prevUser.content, wasImg);
+    await runAssistantTurn(chat);
   };
 
   const startFreshChat = () => {
@@ -14212,27 +14182,10 @@ if (document.readyState === "loading") {
     railToggle.addEventListener("click", () => railEl.classList.toggle("collapsed"));
   }
 
-  if (modeSeg) {
-    modeSeg.querySelectorAll(".ai-mode-btn").forEach((b) => {
-      b.addEventListener("click", () => {
-        mode = b.dataset.aimode === "image" ? "image" : "text";
-        modeSeg.querySelectorAll(".ai-mode-btn").forEach((x) => x.classList.toggle("active", x === b));
-        if (vibeSel) vibeSel.hidden = mode === "image";
-        inputEl.placeholder = mode === "image" ? "Describe an image..." : "Ask anything...";
-      });
-    });
-  }
-
-  if (vibeSel) {
-    vibeSel.addEventListener("change", () => {
-      vibe = VIBES[vibeSel.value] ? vibeSel.value : "chill";
-      try { localStorage.setItem(VIBE_KEY, vibe); } catch {}
-    });
-  }
-
   inputEl.addEventListener("input", () => {
     inputEl.style.height = "auto";
     inputEl.style.height = Math.min(170, inputEl.scrollHeight) + "px";
+    syncSendState();
   });
 
   inputEl.addEventListener("keydown", (e) => {
@@ -14247,6 +14200,7 @@ if (document.readyState === "loading") {
   loadChats();
   renderThreads();
   renderMessages();
+  syncSendState();
 })();
 </script>
   </body>
