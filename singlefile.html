@@ -10517,18 +10517,59 @@ function renderExtPopover() {
   }
 }
 
+function positionWavedPopover(pop, anchor, mode) {
+  if (!pop || !anchor) return;
+  const r = anchor.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const pw = pop.offsetWidth || 320;
+  const ph = pop.offsetHeight || 360;
+  const pos = typeof window.getWavedSidebar === "function" ? window.getWavedSidebar().pos : "left";
+  let left = 10;
+  let top = Math.round(r.bottom + 8);
+  let origin = "top left";
+  if (mode === "music") {
+    if (pos === "top") {
+      top = Math.round(r.bottom + 8);
+      left = Math.round(r.right - pw);
+      origin = "top right";
+    } else if (pos === "right") {
+      top = Math.round(r.top);
+      left = Math.round(r.left - pw - 10);
+      origin = "top right";
+    } else {
+      top = Math.round(r.top);
+      left = Math.round(r.right + 10);
+      origin = "top left";
+    }
+  } else {
+    top = Math.round(r.bottom + 8);
+    left = Math.round(r.left);
+    origin = r.left > vw / 2 ? "top right" : "top left";
+  }
+  left = Math.max(10, Math.min(vw - pw - 10, left));
+  top = Math.max(10, Math.min(vh - ph - 10, top));
+  pop.style.left = left + "px";
+  pop.style.right = "auto";
+  pop.style.top = top + "px";
+  pop.style.transformOrigin = origin;
+}
+
 function toggleExtPopover(ev) {
   if (ev) ev.stopPropagation();
   const pop = $("ext-popover");
   if (!pop) return openExtensionsTab();
   const wpop = $("wisp-popover");
   if (wpop) wpop.hidden = true;
+  const mpop = $("music-popover");
+  if (mpop) mpop.hidden = true;
   if (!pop.hidden) {
     pop.hidden = true;
     return;
   }
   renderExtPopover();
   pop.hidden = false;
+  positionWavedPopover(pop, btnExtensions, "ext");
 }
 
 const btnExtpopManage = $("btn-extpop-manage");
@@ -13957,9 +13998,12 @@ renderNewTabShortcuts();
       if (ep) ep.hidden = true;
       if (wp) wp.hidden = true;
       pop.hidden = !pop.hidden;
-      if (!pop.hidden && !loadedInitial) {
-        loadedInitial = true;
-        searchTracks("");
+      if (!pop.hidden) {
+        if (typeof positionWavedPopover === "function") positionWavedPopover(pop, btnMusic, "music");
+        if (!loadedInitial) {
+          loadedInitial = true;
+          searchTracks("");
+        }
       }
     });
     document.addEventListener("click", (e) => {
