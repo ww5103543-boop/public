@@ -424,7 +424,8 @@ body {
   border: none;
   outline: none;
   color: var(--w-tx);
-  font: 13.5px inherit;
+  font-family: inherit;
+  font-size: 13.5px;
 }
 
 #games-search::placeholder {
@@ -4324,6 +4325,193 @@ body {
   border: 0;
 }
 
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+#toolbar {
+  height: 46px;
+  padding: 0 10px;
+}
+
+.toolbar-input-wrapper {
+  height: 32px;
+  border-radius: 9px;
+  border-color: var(--w-bd);
+}
+
+.toolbar-input-wrapper:focus-within {
+  border-color: var(--w-bd-hi);
+  box-shadow: none;
+}
+
+.games-search-wrap {
+  border-radius: 9px;
+}
+
+.games-search-wrap:focus-within {
+  border-color: var(--w-bd-hi);
+  box-shadow: none;
+}
+
+.games-pill {
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.games-pill.active,
+.games-pill.on {
+  background: var(--w-tx);
+  color: var(--w-bg);
+  border-color: var(--w-tx);
+}
+
+.game-card {
+  border-radius: 10px;
+}
+
+.game-card:hover img {
+  transform: scale(1.035);
+}
+
+.game-card-title {
+  font-weight: 500;
+  padding: 9px 10px 10px;
+}
+
+.game-card:hover .game-card-title {
+  color: var(--w-tx);
+}
+
+#btn-split-view.active {
+  background: var(--w-soft);
+  color: var(--w-tx);
+}
+
+.tab-item.split-peer {
+  box-shadow: 0 0 0 1px var(--w-bd-hi);
+  background: color-mix(in srgb, var(--w-soft) 92%, transparent);
+  color: var(--w-tx);
+}
+
+#frame-stage.is-split {
+  --split-ratio: 0.5;
+}
+
+#frame-stage.is-split.split-dragging iframe {
+  pointer-events: none;
+}
+
+#frame-stage.is-split > .split-pane {
+  position: absolute !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  height: 100% !important;
+  inset: auto !important;
+}
+
+#frame-stage.is-split > .split-left {
+  left: 0 !important;
+  width: calc(var(--split-ratio) * 100% - 3px) !important;
+}
+
+#frame-stage.is-split > .split-right {
+  left: calc(var(--split-ratio) * 100% + 3px) !important;
+  width: calc((1 - var(--split-ratio)) * 100% - 3px) !important;
+}
+
+#frame-stage.is-split > .split-pane.split-focused {
+  box-shadow: inset 0 2px 0 var(--w-acc);
+}
+
+#split-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--split-ratio) * 100% - 3px);
+  width: 6px;
+  z-index: 25;
+  cursor: col-resize;
+  background: transparent;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+#split-divider::before {
+  content: "";
+  width: 1px;
+  height: 100%;
+  background: var(--w-bd-hi);
+  transition: width 0.12s ease, background-color 0.12s ease;
+}
+
+#split-divider:hover::before,
+#frame-stage.split-dragging #split-divider::before {
+  width: 2px;
+  background: var(--w-acc);
+}
+
+.split-bar-tools {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--w-surf);
+  border: 1px solid var(--w-bd-hi);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+}
+
+#split-divider:hover .split-bar-tools {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.split-tool-btn {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--w-mut);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.split-tool-btn:hover {
+  background: var(--w-soft);
+  color: var(--w-tx);
+}
+
 #ai-page-panel {
   position: absolute;
   inset: 0;
@@ -5495,6 +5683,12 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           <button type="button" id="btn-wisp-pill" title="Wisp Server" aria-label="Wisp Server" hidden>
             <span id="wisp-pill-text">Wisp</span>
           </button>
+          <button type="button" id="btn-split-view" class="nav-btn" title="Split View" aria-label="Split View">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <line x1="12" y1="4" x2="12" y2="20"></line>
+            </svg>
+          </button>
           <button type="button" id="btn-toolbar-settings" class="nav-btn" title="Settings" aria-label="Settings">
             <img src="https://minecraft.wiki/images/Lodestone_Compass_JE2_BE2.gif?bf28b" width="24" height="24" alt="" referrerpolicy="no-referrer" style="image-rendering:pixelated;display:block;object-fit:contain;" />
           </button>
@@ -5554,6 +5748,16 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
           <div id="tab-list" class="tab-list"></div>
         </aside>
         <div id="frame-stage">
+          <div id="split-divider" hidden>
+            <div class="split-bar-tools">
+              <button type="button" id="btn-split-swap" class="split-tool-btn" title="Swap panes" aria-label="Swap panes">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 2 21 6 17 10"></polyline><line x1="3" y1="6" x2="21" y2="6"></line><polyline points="7 22 3 18 7 14"></polyline><line x1="21" y1="18" x2="3" y2="18"></line></svg>
+              </button>
+              <button type="button" id="btn-split-close" class="split-tool-btn" title="Close split view" aria-label="Close split view">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+              </button>
+            </div>
+          </div>
           <iframe id="frame" title="Proxy Content" allow="accelerometer *; autoplay *; clipboard-read *; clipboard-write *; encrypted-media *; fullscreen *; gyroscope *; picture-in-picture *; web-share *; cross-origin-isolated"></iframe>
           <div id="newtab-panel" hidden>
             <canvas id="waved-bg-canvas" aria-hidden="true"></canvas>
@@ -8131,7 +8335,8 @@ function renderTabs() {
     const row = document.createElement("div");
     row.dataset.tabId = String(t.id);
     row.draggable = true;
-    row.className = "tab-item" + (t.id === activeTabId ? " active" : "") + (isNew ? " tab-enter" : "");
+    const isSplitPeer = Array.isArray(window.__wavedSplitPair) && window.__wavedSplitPair.includes(t.id) && t.id !== activeTabId;
+    row.className = "tab-item" + (t.id === activeTabId ? " active" : "") + (isSplitPeer ? " split-peer" : "") + (isNew ? " tab-enter" : "");
     row.title = t.title || formatTabTitle(t.url);
     row.addEventListener("dragstart", (ev) => {
       draggingTabId = t.id;
@@ -8284,6 +8489,7 @@ function renderTabs() {
   for (const oldId of Array.from(renderedTabIds)) {
     if (!liveIds.has(oldId)) renderedTabIds.delete(oldId);
   }
+  if (typeof window.syncWavedSplitView === "function") window.syncWavedSplitView();
 }
 
 function syncActiveTab(url) {
@@ -8327,11 +8533,13 @@ function syncActiveTab(url) {
 }
 
 function switchTab(id) {
+  const prevActive = activeTabId;
   const prevIdx = browserTabs.findIndex((t) => t.id === activeTabId);
   const nextIdx = browserTabs.findIndex((t) => t.id === id);
   const tab = browserTabs[nextIdx];
   if (!tab) return;
   lastTabSwitchDir = prevIdx === -1 || nextIdx >= prevIdx ? 1 : -1;
+  if (typeof window.onWavedTabSwitch === "function") window.onWavedTabSwitch(prevActive, tab.id);
   activeTabId = tab.id;
   if (tab.isExtPage) {
     showExtPagePanel();
@@ -8404,6 +8612,7 @@ function teardownClosedTabFrame(closed) {
 function closeTab(id) {
   const idx = browserTabs.findIndex((t) => t.id === id);
   if (idx === -1) return;
+  if (typeof window.onWavedTabClose === "function") window.onWavedTabClose(id);
   const [closed] = browserTabs.splice(idx, 1);
   if (closed && closed.frameEl) {
     closed.frameEl.hidden = true;
@@ -14131,7 +14340,9 @@ if (document.readyState === "loading") {
     { id: "sb-top", name: "Sidebar: Top", sub: "Orientation", group: "Sidebar", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line></svg>', run: () => { window.setWavedSidebar?.({ pos: "top" }); } },
     { id: "sb-hover", name: "Sidebar: Toggle Expand on Hover", sub: "Behavior", group: "Sidebar", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>', run: () => { const c = window.getWavedSidebar?.(); if (c) window.setWavedSidebar?.({ hoverExpand: !c.hoverExpand }); } },
     { id: "sb-pin", name: "Sidebar: Toggle Always Expanded", sub: "Behavior", group: "Sidebar", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="11" y1="3" x2="11" y2="21"></line></svg>', run: () => { const c = window.getWavedSidebar?.(); if (c) window.setWavedSidebar?.({ pinned: !c.pinned }); } },
-    { id: "sb-settings", name: "Sidebar Settings", sub: "waved://settings", group: "Sidebar", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>', run: () => { if (typeof openSettingsTab === "function") openSettingsTab("sidebar"); } }
+    { id: "sb-settings", name: "Sidebar Settings", sub: "waved://settings", group: "Sidebar", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>', run: () => { if (typeof openSettingsTab === "function") openSettingsTab("sidebar"); } },
+    { id: "split-toggle", name: "Toggle Split View", sub: "Side-by-side", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="12" y1="4" x2="12" y2="20"></line></svg>', run: () => { window.toggleWavedSplitView?.(); } },
+    { id: "split-swap", name: "Swap Split Panes", sub: "Side-by-side", group: "Waved", svg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 2 21 6 17 10"></polyline><line x1="3" y1="6" x2="21" y2="6"></line><polyline points="7 22 3 18 7 14"></polyline><line x1="21" y1="18" x2="3" y2="18"></line></svg>', run: () => { window.swapWavedSplitView?.(); } }
   ];
 
   const WEB_APPS = [
@@ -14942,6 +15153,223 @@ if (document.readyState === "loading") {
   renderThreads();
   renderMessages();
   syncSendState();
+})();
+
+(function initWavedSplitView() {
+  const stage = document.getElementById("frame-stage");
+  const divider = document.getElementById("split-divider");
+  const btnToggle = document.getElementById("btn-split-view");
+  const btnSwap = document.getElementById("btn-split-swap");
+  const btnClose = document.getElementById("btn-split-close");
+  if (!stage || !divider) return;
+
+  let splitPair = null;
+  let splitRatio = 0.5;
+  let syncing = false;
+
+  const getTabEl = (tab) => {
+    if (!tab) return null;
+    if (tab.isExtPage) return document.getElementById("ext-page-panel");
+    if (tab.isSettingsPage) return document.getElementById("settings-page-panel");
+    if (tab.isGamesPage) return document.getElementById("games-view");
+    if (tab.isAiPage) return document.getElementById("ai-page-panel");
+    if (!tab.url) return document.getElementById("newtab-panel");
+    return tab.frameEl || null;
+  };
+
+  const clearSplitClasses = () => {
+    stage.classList.remove("is-split", "split-dragging");
+    divider.hidden = true;
+    for (const ch of stage.children) {
+      if (ch === divider) continue;
+      ch.classList.remove("split-pane", "split-left", "split-right", "split-focused");
+    }
+    if (btnToggle) btnToggle.classList.remove("active");
+    window.__wavedSplitPair = null;
+  };
+
+  const exitSplit = (keepId) => {
+    splitPair = null;
+    clearSplitClasses();
+    const targetId = keepId || activeTabId;
+    if (targetId != null && browserTabs.some((t) => t.id === targetId)) {
+      switchTab(targetId);
+    } else if (typeof renderTabs === "function") {
+      renderTabs();
+    }
+  };
+
+  const syncSplit = () => {
+    if (syncing) return;
+    syncing = true;
+    try {
+      if (!splitPair) {
+        clearSplitClasses();
+        return;
+      }
+      const leftTab = browserTabs.find((t) => t.id === splitPair[0]);
+      const rightTab = browserTabs.find((t) => t.id === splitPair[1]);
+      const leftEl = getTabEl(leftTab);
+      const rightEl = getTabEl(rightTab);
+      if (!leftTab || !rightTab || leftTab.id === rightTab.id || !leftEl || !rightEl || leftEl === rightEl) {
+        splitPair = null;
+        clearSplitClasses();
+        return;
+      }
+      if (activeTabId !== leftTab.id && activeTabId !== rightTab.id) {
+        splitPair = [activeTabId, splitPair[1]];
+        const nLeft = browserTabs.find((t) => t.id === splitPair[0]);
+        const nLeftEl = getTabEl(nLeft);
+        if (!nLeftEl || nLeftEl === rightEl) {
+          splitPair = null;
+          clearSplitClasses();
+          return;
+        }
+      }
+      const lTab = browserTabs.find((t) => t.id === splitPair[0]);
+      const rTab = browserTabs.find((t) => t.id === splitPair[1]);
+      const lEl = getTabEl(lTab);
+      const rEl = getTabEl(rTab);
+      if (!lEl || !rEl || lEl === rEl) {
+        splitPair = null;
+        clearSplitClasses();
+        return;
+      }
+      window.__wavedSplitPair = splitPair.slice();
+      stage.classList.add("is-split");
+      stage.style.setProperty("--split-ratio", String(splitRatio));
+      divider.hidden = false;
+      if (btnToggle) btnToggle.classList.add("active");
+      for (const ch of stage.children) {
+        if (ch === divider) continue;
+        ch.classList.remove("split-pane", "split-left", "split-right", "split-focused");
+        if (ch !== lEl && ch !== rEl) ch.hidden = true;
+      }
+      lEl.hidden = false;
+      rEl.hidden = false;
+      lEl.classList.add("split-pane", "split-left");
+      rEl.classList.add("split-pane", "split-right");
+      if (activeTabId === lTab.id) lEl.classList.add("split-focused");
+      else rEl.classList.add("split-focused");
+    } finally {
+      syncing = false;
+    }
+  };
+
+  window.syncWavedSplitView = syncSplit;
+
+  window.onWavedTabSwitch = (prevId, nextId) => {
+    if (!splitPair) return;
+    if (splitPair.includes(nextId)) return;
+    const prevSlot = splitPair.indexOf(prevId);
+    const slot = prevSlot === 1 ? 1 : 0;
+    const otherSlot = slot === 0 ? 1 : 0;
+    const nextTab = browserTabs.find((t) => t.id === nextId);
+    const otherTab = browserTabs.find((t) => t.id === splitPair[otherSlot]);
+    if (getTabEl(nextTab) === getTabEl(otherTab)) {
+      splitPair = null;
+      clearSplitClasses();
+      return;
+    }
+    splitPair[slot] = nextId;
+  };
+
+  window.onWavedTabClose = (closedId) => {
+    if (!splitPair || !splitPair.includes(closedId)) return;
+    splitPair = null;
+    clearSplitClasses();
+  };
+
+  window.toggleWavedSplitView = () => {
+    if (splitPair) {
+      exitSplit(activeTabId);
+      return;
+    }
+    const cur = browserTabs.find((t) => t.id === activeTabId) || browserTabs[0];
+    if (!cur) return;
+    const curEl = getTabEl(cur);
+    let peer = null;
+    for (let i = browserTabs.length - 1; i >= 0; i--) {
+      const t = browserTabs[i];
+      if (t.id !== cur.id && getTabEl(t) && getTabEl(t) !== curEl) {
+        peer = t;
+        break;
+      }
+    }
+    if (!peer) {
+      if (!cur.url && !cur.isAiPage) {
+        if (typeof openAiTab === "function") openAiTab();
+        peer = browserTabs.find((t) => t.isAiPage) || null;
+      } else {
+        const f = createTabFrame();
+        peer = { id: tabSeq++, url: "", title: "New Tab", frameEl: f, loaded: false };
+        browserTabs.push(peer);
+      }
+    }
+    if (!peer || getTabEl(peer) === curEl) return;
+    splitPair = [cur.id, peer.id];
+    activeTabId = cur.id;
+    syncSplit();
+    if (typeof renderTabs === "function") renderTabs();
+    syncSplit();
+  };
+
+  window.swapWavedSplitView = () => {
+    if (!splitPair) return;
+    splitPair = [splitPair[1], splitPair[0]];
+    syncSplit();
+    if (typeof renderTabs === "function") renderTabs();
+    syncSplit();
+  };
+
+  const origRenderTabs = typeof renderTabs === "function" ? renderTabs : null;
+  if (origRenderTabs) {
+    window.renderTabs = function patchedRenderTabs() {
+      origRenderTabs.apply(this, arguments);
+      syncSplit();
+    };
+  }
+
+  stage.addEventListener("pointerdown", (e) => {
+    if (!splitPair || e.target === divider || divider.contains(e.target)) return;
+    const pane = e.target.closest?.(".split-pane");
+    if (!pane) return;
+    const targetId = pane.classList.contains("split-right") ? splitPair[1] : splitPair[0];
+    if (targetId != null && targetId !== activeTabId) {
+      switchTab(targetId);
+      syncSplit();
+    }
+  }, true);
+
+  divider.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".split-bar-tools")) return;
+    e.preventDefault();
+    stage.classList.add("split-dragging");
+    const onMove = (ev) => {
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width) return;
+      const r = (ev.clientX - rect.left) / rect.width;
+      splitRatio = Math.max(0.24, Math.min(0.76, r));
+      stage.style.setProperty("--split-ratio", String(splitRatio));
+    };
+    const onUp = () => {
+      stage.classList.remove("split-dragging");
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.dispatchEvent(new Event("resize"));
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  });
+
+  if (btnToggle) btnToggle.addEventListener("click", () => window.toggleWavedSplitView());
+  if (btnSwap) btnSwap.addEventListener("click", (e) => { e.stopPropagation(); window.swapWavedSplitView(); });
+  if (btnClose) btnClose.addEventListener("click", (e) => { e.stopPropagation(); exitSplit(activeTabId); });
+
+  const mo = new MutationObserver(() => {
+    if (splitPair && !syncing) syncSplit();
+  });
+  mo.observe(stage, { attributes: true, subtree: false, childList: true });
 })();
 </script>
   </body>
