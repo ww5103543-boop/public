@@ -5168,8 +5168,12 @@ window.__wavedOpenInAboutBlank = function openWavedInAboutBlank(initialUrl = "")
         }, 80);
       } catch {}
       setTimeout(() => {
-        try { window.opener = null; window.open("", "_self"); window.close(); } catch {}
-        try { location.replace("https://www.google.com"); } catch {}
+        let redir = "https://www.google.com";
+        try {
+          const raw = (localStorage.getItem("waved_blank_redirect_v1") || "").trim();
+          if (raw) redir = /^https?:\/\//i.test(raw) ? raw : "https://" + raw;
+        } catch {}
+        try { location.replace(redir); } catch {}
       }, 180);
     }
   } catch (e) {}
@@ -5671,6 +5675,24 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                     <span class="settings-row-sub">Prompt to launch in about:blank on load</span>
                   </div>
                   <button type="button" id="setp-autoblank-sw" class="settings-switch" role="switch" aria-checked="false"></button>
+                </div>
+                <div class="setp-card col">
+                  <div class="settings-row-text">
+                    <span class="settings-row-title">about:blank Redirect URL</span>
+                    <span class="settings-row-sub">Website to redirect the original tab to when opening about:blank</span>
+                  </div>
+                  <div class="setp-in-row">
+                    <input type="text" id="setp-blank-redir" class="setp-in" placeholder="https://www.google.com (or any domain)" autocomplete="off" spellcheck="false" />
+                    <button type="button" id="setp-blank-redir-save" class="extp-btn pri">Save</button>
+                    <button type="button" id="setp-blank-redir-reset" class="extp-btn">Reset</button>
+                  </div>
+                  <div id="setp-blank-redir-presets" class="settings-seg" style="display:flex;flex-wrap:wrap;gap:4px;">
+                    <button type="button" class="settings-seg-btn" data-redir="https://www.google.com">Google</button>
+                    <button type="button" class="settings-seg-btn" data-redir="https://classroom.google.com">Classroom</button>
+                    <button type="button" class="settings-seg-btn" data-redir="https://docs.google.com">Docs</button>
+                    <button type="button" class="settings-seg-btn" data-redir="https://drive.google.com">Drive</button>
+                    <button type="button" class="settings-seg-btn" data-redir="https://clever.com">Clever</button>
+                  </div>
                 </div>
               </div>
 
@@ -11320,6 +11342,69 @@ if (setpOpenBlank) {
 }
 
 const AUTOBLANK_KEY = "waved_autoblank_v1";
+const BLANK_REDIR_KEY = "waved_blank_redirect_v1";
+const BLANK_REDIR_DEFAULT = "https://www.google.com";
+
+function normalizeBlankRedirect(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return BLANK_REDIR_DEFAULT;
+  return /^https?:\/\//i.test(s) ? s : "https://" + s;
+}
+
+function getBlankRedirectUrl() {
+  try {
+    return normalizeBlankRedirect(localStorage.getItem(BLANK_REDIR_KEY) || "");
+  } catch {
+    return BLANK_REDIR_DEFAULT;
+  }
+}
+
+function setBlankRedirectUrl(raw) {
+  const url = normalizeBlankRedirect(raw);
+  try { localStorage.setItem(BLANK_REDIR_KEY, url); } catch {}
+  syncBlankRedirectUi();
+}
+
+function syncBlankRedirectUi() {
+  const cur = getBlankRedirectUrl();
+  const inp = $("setp-blank-redir");
+  if (inp) inp.value = cur;
+  const pre = $("setp-blank-redir-presets");
+  if (pre) {
+    pre.querySelectorAll(".settings-seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.redir === cur);
+    });
+  }
+}
+
+const setpBlankRedirIn = $("setp-blank-redir");
+const setpBlankRedirSave = $("setp-blank-redir-save");
+const setpBlankRedirReset = $("setp-blank-redir-reset");
+const setpBlankRedirPresets = $("setp-blank-redir-presets");
+if (setpBlankRedirSave && setpBlankRedirIn) {
+  setpBlankRedirSave.addEventListener("click", () => {
+    setBlankRedirectUrl(setpBlankRedirIn.value);
+    setpBlankRedirSave.textContent = "Saved";
+    setTimeout(() => { setpBlankRedirSave.textContent = "Save"; }, 1100);
+  });
+}
+if (setpBlankRedirIn) {
+  setpBlankRedirIn.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      setpBlankRedirSave?.click();
+    }
+  });
+}
+if (setpBlankRedirReset) {
+  setpBlankRedirReset.addEventListener("click", () => setBlankRedirectUrl(BLANK_REDIR_DEFAULT));
+}
+if (setpBlankRedirPresets) {
+  setpBlankRedirPresets.querySelectorAll(".settings-seg-btn").forEach((b) => {
+    b.addEventListener("click", () => setBlankRedirectUrl(b.dataset.redir));
+  });
+}
+syncBlankRedirectUi();
 const IDENTITY_KEY = "waved_identity_v1";
 const EXP_FLAGS_KEY = "waved_exp_flags_v1";
 
