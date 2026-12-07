@@ -4233,11 +4233,19 @@ body {
 }
 
 #browser-workspace.sb-left.sb-hover-expand:not(.sb-pinned) #tab-sidebar:hover {
-  box-shadow: 10px 0 32px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(90deg, var(--w-surf) 0, var(--w-surf) 44px, color-mix(in srgb, var(--w-surf) 54%, transparent) 44px, color-mix(in srgb, var(--w-surf) 54%, transparent) 100%);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border-right-color: var(--w-bd-hi);
+  box-shadow: 10px 0 32px rgba(0, 0, 0, 0.45);
 }
 
 #browser-workspace.sb-right.sb-hover-expand:not(.sb-pinned) #tab-sidebar:hover {
-  box-shadow: -10px 0 32px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(270deg, var(--w-surf) 0, var(--w-surf) 44px, color-mix(in srgb, var(--w-surf) 54%, transparent) 44px, color-mix(in srgb, var(--w-surf) 54%, transparent) 100%);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border-left-color: var(--w-bd-hi);
+  box-shadow: -10px 0 32px rgba(0, 0, 0, 0.45);
 }
 
 #browser-workspace.sb-hover-expand #tab-sidebar:hover,
@@ -5530,6 +5538,169 @@ body {
     z-index: 8;
     box-shadow: 12px 0 32px rgba(0, 0, 0, 0.45);
   }
+}
+
+body,
+#browser,
+#browser-workspace {
+  background: var(--w-surf);
+}
+
+#toolbar,
+#tab-sidebar,
+#top-app-dock,
+.tab-item,
+.nav-btn,
+.extp-head,
+.setp-tabs {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#toolbar {
+  height: 40px;
+  padding: 0 9px;
+  background: var(--w-surf);
+  border-bottom: 0;
+  gap: 8px;
+}
+
+#toolbar .nav-btn {
+  width: 29px;
+  height: 29px;
+  border-radius: 8px;
+  color: var(--w-mut);
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#toolbar .nav-btn:hover {
+  background: color-mix(in srgb, var(--w-hover) 72%, transparent);
+  color: var(--w-tx);
+  transform: none;
+}
+
+#toolbar .nav-btn:active {
+  transform: scale(0.92);
+}
+
+.toolbar-input-wrapper {
+  height: 29px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--w-bg) 55%, transparent);
+  border: 1px solid var(--w-bd);
+  padding: 0 10px;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.toolbar-input-wrapper:hover {
+  background: color-mix(in srgb, var(--w-bg) 72%, transparent);
+  border-color: var(--w-bd-hi);
+}
+
+.toolbar-input-wrapper:focus-within {
+  background: var(--w-bg);
+  border-color: var(--w-bd-hi);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--w-acc) 14%, transparent) !important;
+}
+
+#tab-sidebar,
+#top-app-dock {
+  background: var(--w-surf);
+  border: 0 !important;
+}
+
+#browser-workspace:not(.sb-top) .sidebar-head {
+  border-bottom: 1px solid var(--w-bd);
+  padding-bottom: 6px;
+}
+
+#browser-workspace.sb-left.sb-hover-expand:not(.sb-pinned) #tab-sidebar:hover {
+  background: linear-gradient(90deg, var(--w-surf) 0, var(--w-surf) 44px, color-mix(in srgb, var(--w-surf) 54%, transparent) 44px, color-mix(in srgb, var(--w-surf) 54%, transparent) 100%);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow: 12px 0 36px rgba(0, 0, 0, 0.45);
+  border-right: 1px solid var(--w-bd) !important;
+}
+
+#browser-workspace.sb-right.sb-hover-expand:not(.sb-pinned) #tab-sidebar:hover {
+  background: linear-gradient(270deg, var(--w-surf) 0, var(--w-surf) 44px, color-mix(in srgb, var(--w-surf) 54%, transparent) 44px, color-mix(in srgb, var(--w-surf) 54%, transparent) 100%);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border-right: 0 !important;
+  border-left: 1px solid var(--w-bd) !important;
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.45);
+}
+
+.tab-item {
+  border-radius: 8px !important;
+  border: 1px solid transparent;
+  transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease, padding 0.22s cubic-bezier(0.22, 1, 0.36, 1), gap 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tab-item:hover {
+  background: color-mix(in srgb, var(--w-hover) 58%, transparent);
+}
+
+.tab-item.active {
+  background: color-mix(in srgb, var(--w-soft) 92%, var(--w-tx) 8%) !important;
+  border-color: var(--w-bd);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 4px rgba(0, 0, 0, 0.24);
+  color: var(--w-tx);
+}
+
+#browser.sb-top #tab-sidebar {
+  background: var(--w-surf);
+  border-bottom: 0 !important;
+  padding: 4px 8px 0;
+}
+
+#frame-stage {
+  margin: 0 7px 7px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--w-bd);
+  background: var(--w-bg);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: margin 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#browser-workspace.sb-right #frame-stage {
+  margin: 0 0 7px 7px;
+}
+
+#browser.is-fullscreen #frame-stage {
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+#frame-stage.is-split {
+  background: var(--w-surf);
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+#frame-stage.is-split > .split-pane {
+  border-radius: 11px;
+  overflow: hidden;
+  border: 1px solid var(--w-bd);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+#frame-stage.is-split > .split-pane.split-focused {
+  border-color: var(--w-bd-hi);
+}
+
+#extensions-modal,
+#music-modal,
+.apps-card {
+  background: color-mix(in srgb, var(--w-surf) 82%, transparent) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border: 1px solid var(--w-bd) !important;
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.48) !important;
 }
 </style>
     <meta name="robots" content="noindex" />
