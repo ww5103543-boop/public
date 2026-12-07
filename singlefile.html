@@ -5738,6 +5738,325 @@ body,
 #browser.sb-top #toolbar .window-controls:not(:has(> :not([hidden]))) {
   display: none;
 }
+
+#settings-page-panel,
+#ext-page-panel {
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: var(--w-bg);
+}
+
+.app-view {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-rail {
+  width: 224px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 12px 14px;
+  background: color-mix(in srgb, var(--w-surf) 52%, var(--w-bg));
+  border-right: 1px solid var(--w-bd);
+  overflow-y: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.app-rail-title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--w-tx);
+  padding: 0 8px;
+}
+
+.app-rail-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--w-bg) 72%, transparent);
+  border: 1px solid var(--w-bd);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.app-rail-search:focus-within {
+  background: var(--w-bg);
+  border-color: var(--w-bd-hi);
+}
+
+.app-rail-search svg {
+  color: var(--w-mut);
+  flex: none;
+}
+
+.app-rail-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--w-tx);
+  font-family: inherit;
+  font-size: 12.5px;
+}
+
+.app-rail-search input::placeholder {
+  color: var(--w-mut);
+  opacity: 0.72;
+}
+
+.app-rail-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+
+.app-rail-nav .setp-tab {
+  width: 100%;
+  height: 33px;
+  padding: 0 10px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  justify-content: flex-start;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--w-mut);
+  background: transparent;
+  border: 1px solid transparent;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.app-rail-nav .setp-tab svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  opacity: 0.78;
+}
+
+.app-rail-nav .setp-tab:hover {
+  background: color-mix(in srgb, var(--w-hover) 58%, transparent);
+  color: var(--w-tx);
+}
+
+.app-rail-nav .setp-tab.on,
+#setp-tabs.app-rail-nav .setp-tab.on {
+  background: color-mix(in srgb, var(--w-soft) 92%, var(--w-tx) 8%) !important;
+  border-color: var(--w-bd);
+  color: var(--w-tx) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.app-rail-nav .setp-tab.on svg {
+  opacity: 1;
+}
+
+.app-rail-count {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--w-mut);
+  background: color-mix(in srgb, var(--w-bg) 68%, transparent);
+  border: 1px solid var(--w-bd);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.app-rail-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--w-bd);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.app-rail-foot .extp-btn {
+  width: 100%;
+  justify-content: flex-start;
+  height: 32px;
+  padding: 0 10px;
+  background: transparent;
+  border-color: transparent;
+  color: var(--w-mut);
+}
+
+.app-rail-foot .extp-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--w-hover) 58%, transparent);
+  border-color: transparent;
+  color: var(--w-tx);
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  padding: 26px 34px 56px;
+}
+
+.app-main-inner {
+  width: min(760px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+#ext-page-panel .app-main-inner {
+  width: min(860px, 100%);
+}
+
+.app-main-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--w-bd);
+}
+
+.app-main-title {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--w-tx);
+}
+
+#settings-page-panel .setp-section {
+  gap: 0;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--w-surf) 72%, var(--w-bg));
+  border: 1px solid var(--w-bd);
+  overflow: hidden;
+}
+
+#settings-page-panel .setp-card {
+  border-radius: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--w-bd) !important;
+  background: transparent !important;
+  padding: 13px 16px !important;
+}
+
+#settings-page-panel .setp-card:last-child {
+  border-bottom: 0 !important;
+}
+
+#settings-page-panel .setp-card.setp-search-hidden {
+  display: none !important;
+}
+
+#settings-page-panel .setp-section.is-searching {
+  margin-bottom: 12px;
+}
+
+.setp-search-empty {
+  text-align: center;
+  padding: 40px 16px;
+  color: var(--w-mut);
+  font-size: 13px;
+  border-radius: 13px;
+  border: 1px solid var(--w-bd);
+  background: color-mix(in srgb, var(--w-surf) 45%, var(--w-bg));
+}
+
+#settings-page-panel .settings-row-title {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--w-tx);
+}
+
+#settings-page-panel .settings-row-sub {
+  font-size: 12px;
+  color: var(--w-mut);
+}
+
+#settings-page-panel .setp-in,
+#settings-page-panel .setp-select {
+  background: color-mix(in srgb, var(--w-bg) 82%, transparent);
+  border: 1px solid var(--w-bd);
+  border-radius: 9px;
+  height: 34px;
+  font-size: 13px;
+}
+
+#settings-page-panel .setp-cloak-card,
+#settings-page-panel .setp-id-card,
+#settings-page-panel .setp-theme-btn {
+  background: color-mix(in srgb, var(--w-bg) 68%, transparent);
+  border-color: var(--w-bd);
+  border-radius: 10px;
+}
+
+#settings-page-panel .setp-cloak-card.active,
+#settings-page-panel .setp-id-card.active,
+#settings-page-panel .setp-theme-btn.on {
+  background: color-mix(in srgb, var(--w-soft) 88%, var(--w-tx) 8%);
+  border-color: var(--w-bd-hi);
+}
+
+#ext-page-panel .extp-install {
+  height: 40px;
+  border-radius: 11px;
+  padding: 0 6px 0 13px;
+  background: color-mix(in srgb, var(--w-surf) 72%, var(--w-bg));
+  border-color: var(--w-bd);
+}
+
+#ext-page-panel .extp-card {
+  background: color-mix(in srgb, var(--w-surf) 68%, var(--w-bg));
+  border-color: var(--w-bd);
+  border-radius: 13px;
+  padding: 14px;
+}
+
+#ext-page-panel .extp-card:hover {
+  background: color-mix(in srgb, var(--w-surf) 92%, var(--w-tx) 4%);
+  border-color: var(--w-bd-hi);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 700px) {
+  .app-view {
+    flex-direction: column;
+  }
+  .app-rail {
+    width: 100%;
+    border-right: 0;
+    border-bottom: 1px solid var(--w-bd);
+    padding: 12px;
+  }
+  .app-rail-nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .app-rail-nav .setp-tab {
+    width: auto;
+    flex: none;
+  }
+  .app-rail-foot {
+    display: none;
+  }
+  .app-main {
+    padding: 18px 16px 40px;
+  }
+}
 </style>
     <meta name="robots" content="noindex" />
 <script>
@@ -6380,40 +6699,59 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             <a id="newtab-credit" class="newtab-credit" target="_blank" rel="noopener" hidden></a>
           </div>
           <div id="ext-page-panel" hidden>
-            <div class="extp-shell">
-              <div class="extp-head">
-                <div class="extp-title-row">
-                  <div class="extp-title">Extensions</div>
+            <div class="app-view">
+              <aside class="app-rail">
+                <div class="app-rail-title">Extensions</div>
+                <div id="extp-tabs" class="app-rail-nav">
+                  <button type="button" class="setp-tab on" data-etab="installed">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+                    <span>Installed</span>
+                    <span id="extp-cnt" class="app-rail-count">0</span>
+                  </button>
+                  <button type="button" class="setp-tab" data-etab="search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+                    <span>Store</span>
+                  </button>
+                  <button type="button" class="setp-tab" data-etab="recommended">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                    <span>Featured</span>
+                  </button>
                 </div>
-                <div class="extp-head-btns">
-                  <button type="button" id="extp-upload-btn" class="extp-btn">Upload .crx</button>
+                <div class="app-rail-foot">
+                  <button type="button" id="extp-upload-btn" class="extp-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <span>Upload .crx</span>
+                  </button>
                   <input type="file" id="extp-file-input" accept=".crx,.zip,application/zip,application/x-chrome-extension" hidden />
-                  <button type="button" id="extp-json-btn" class="extp-btn">Custom JSON</button>
+                  <button type="button" id="extp-json-btn" class="extp-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                    <span>Custom JSON</span>
+                  </button>
                 </div>
-              </div>
-              <form id="extp-install-form" class="extp-install" autocomplete="off">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:#64748b;flex:none;" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7"></circle>
-                  <path d="m20 20-4-4"></path>
-                </svg>
-                <input id="extp-cws-input" type="text" placeholder="Search Chrome Web Store or paste URL / ID" spellcheck="false" />
-                <button type="submit" id="extp-install-btn" class="extp-btn pri">Search</button>
-                <div id="extp-loadbar" class="extp-loadbar" aria-hidden="true"></div>
-              </form>
-              <div class="extp-bar">
-                <div id="extp-tabs" class="setp-tabs">
-                  <button type="button" class="setp-tab on" data-etab="installed">Installed <span id="extp-cnt" style="opacity:.6;margin-left:3px;">0</span></button>
-                  <button type="button" class="setp-tab" data-etab="search">Store</button>
-                  <button type="button" class="setp-tab" data-etab="recommended">Featured</button>
+              </aside>
+              <main class="app-main">
+                <div class="app-main-inner">
+                  <div class="app-main-head">
+                    <div id="extp-main-title" class="app-main-title">Installed</div>
+                    <div id="extp-bulk" class="extp-head-btns" hidden>
+                      <button type="button" id="extp-act-all" class="extp-btn" style="height:28px;font-size:12px;">Enable All</button>
+                      <button type="button" id="extp-deact-all" class="extp-btn" style="height:28px;font-size:12px;">Disable All</button>
+                    </div>
+                  </div>
+                  <form id="extp-install-form" class="extp-install" autocomplete="off">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:var(--w-mut);flex:none;" aria-hidden="true">
+                      <circle cx="11" cy="11" r="7"></circle>
+                      <path d="m20 20-4-4"></path>
+                    </svg>
+                    <input id="extp-cws-input" type="text" placeholder="Search Chrome Web Store or paste URL / ID" spellcheck="false" />
+                    <button type="submit" id="extp-install-btn" class="extp-btn pri" style="height:28px;font-size:12px;">Search</button>
+                    <div id="extp-loadbar" class="extp-loadbar" aria-hidden="true"></div>
+                  </form>
+                  <div id="extp-installed-grid" class="extp-grid"></div>
+                  <div id="extp-search-grid" class="extp-grid" hidden></div>
+                  <div id="extp-featured-grid" class="extp-grid" hidden></div>
                 </div>
-                <div id="extp-bulk" class="extp-head-btns" hidden>
-                  <button type="button" id="extp-act-all" class="extp-btn" style="height:28px;font-size:12px;">Enable All</button>
-                  <button type="button" id="extp-deact-all" class="extp-btn" style="height:28px;font-size:12px;">Disable All</button>
-                </div>
-              </div>
-              <div id="extp-installed-grid" class="extp-grid"></div>
-              <div id="extp-search-grid" class="extp-grid" hidden></div>
-              <div id="extp-featured-grid" class="extp-grid" hidden></div>
+              </main>
             </div>
             <div id="extp-toast" class="extp-toast" role="status" aria-live="polite"></div>
           </div>
@@ -6431,21 +6769,46 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
             </div>
           </div>
           <div id="settings-page-panel" hidden>
-            <div class="extp-shell">
-              <div class="extp-head">
-                <div class="extp-title-row">
-                  <div class="extp-title">Settings</div>
+            <div class="app-view">
+              <aside class="app-rail">
+                <div class="app-rail-title">Settings</div>
+                <div class="app-rail-search">
+                  <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+                  <input id="setp-search" type="text" placeholder="Search settings" autocomplete="off" spellcheck="false" />
                 </div>
-                <div id="setp-tabs" class="setp-tabs">
-                  <div id="setp-tab-slider" class="setp-tab-slider" aria-hidden="true"></div>
-                  <button type="button" class="setp-tab on" data-stab="cloaking">Cloaking</button>
-                  <button type="button" class="setp-tab" data-stab="proxy">Proxy</button>
-                  <button type="button" class="setp-tab" data-stab="sidebar">Sidebar</button>
-                  <button type="button" class="setp-tab" data-stab="experimental">Experimental</button>
-                  <button type="button" class="setp-tab" data-stab="data">Data</button>
-                  <button type="button" class="setp-tab" data-stab="version">Version</button>
+                <div id="setp-tabs" class="app-rail-nav">
+                  <button type="button" class="setp-tab on" data-stab="cloaking">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                    <span>Cloaking</span>
+                  </button>
+                  <button type="button" class="setp-tab" data-stab="proxy">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                    <span>Proxy</span>
+                  </button>
+                  <button type="button" class="setp-tab" data-stab="sidebar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
+                    <span>Sidebar</span>
+                  </button>
+                  <button type="button" class="setp-tab" data-stab="experimental">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+                    <span>Experimental</span>
+                  </button>
+                  <button type="button" class="setp-tab" data-stab="data">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                    <span>Data</span>
+                  </button>
+                  <button type="button" class="setp-tab" data-stab="version">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    <span>About</span>
+                  </button>
                 </div>
-              </div>
+              </aside>
+              <main class="app-main">
+                <div class="app-main-inner">
+                  <div class="app-main-head">
+                    <div id="setp-main-title" class="app-main-title">Cloaking</div>
+                  </div>
+                  <div id="setp-search-empty" class="setp-search-empty" hidden>No matching settings</div>
 
               <div id="setp-pane-cloaking" class="setp-section">
                 <div class="setp-card col">
@@ -6632,9 +6995,6 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
               </div>
 
               <div id="setp-pane-experimental" class="setp-section" hidden>
-                <div class="setp-warn-banner">
-                  <span>Experimental — features here may break sites.</span>
-                </div>
                 <div class="setp-card">
                   <div class="settings-row-text">
                     <span class="settings-row-title">Riptide</span>
@@ -6717,6 +7077,8 @@ window.initBootstrap = async function initBootstrap(userConfig = {}) {
                 <div class="setp-card"><span class="setp-k">New Tab Shortcuts</span><span id="setp-ver-sc" class="setp-v">0</span></div>
                 <div class="setp-card"><span class="setp-k">Backend API</span><span class="setp-v">token.idont.study</span></div>
               </div>
+                </div>
+              </main>
             </div>
           </div>
           <div id="ai-page-panel" hidden>
@@ -10627,6 +10989,10 @@ function setExtSubTab(name) {
       b.classList.toggle("on", b.dataset.etab === activeExtTab);
     });
   }
+  const titleEl = $("extp-main-title");
+  if (titleEl) {
+    titleEl.textContent = activeExtTab === "search" ? "Store" : activeExtTab === "recommended" ? "Featured" : "Installed";
+  }
   const gInst = $("extp-installed-grid");
   const gSrch = $("extp-search-grid");
   const gFeat = $("extp-featured-grid");
@@ -12331,30 +12697,68 @@ function updateSettingsTabSlider() {
   slider.style.transform = "translateX(" + (activeBtn.offsetLeft - 3) + "px)";
 }
 
+const SETP_TAB_TITLES = {
+  cloaking: "Cloaking",
+  proxy: "Proxy",
+  sidebar: "Sidebar",
+  experimental: "Experimental",
+  data: "Data",
+  version: "About"
+};
+
+function applySettingsSearch(rawQuery) {
+  const q = String(rawQuery || "").trim().toLowerCase();
+  const titleEl = $("setp-main-title");
+  const emptyEl = $("setp-search-empty");
+  if (!q) {
+    SETP_TAB_ORDER.forEach((k) => {
+      const p = $("setp-pane-" + k);
+      if (!p) return;
+      p.classList.remove("is-searching");
+      p.hidden = k !== activeSettingsTab;
+      p.querySelectorAll(".setp-card").forEach((c) => c.classList.remove("setp-search-hidden"));
+    });
+    if (titleEl) titleEl.textContent = SETP_TAB_TITLES[activeSettingsTab] || "Settings";
+    if (emptyEl) emptyEl.hidden = true;
+    return;
+  }
+  let totalHits = 0;
+  SETP_TAB_ORDER.forEach((k) => {
+    const p = $("setp-pane-" + k);
+    if (!p) return;
+    let paneHits = 0;
+    p.querySelectorAll(".setp-card").forEach((c) => {
+      const hay = (c.textContent || "").toLowerCase() + " " + (SETP_TAB_TITLES[k] || "").toLowerCase();
+      const match = hay.includes(q);
+      c.classList.toggle("setp-search-hidden", !match);
+      if (match) paneHits++;
+    });
+    p.hidden = paneHits === 0;
+    p.classList.toggle("is-searching", paneHits > 0);
+    totalHits += paneHits;
+  });
+  if (titleEl) titleEl.textContent = "Search";
+  if (emptyEl) emptyEl.hidden = totalHits > 0;
+}
+
 function setSettingsSubTab(name) {
   const nextTab = name || "cloaking";
-  const prevIdx = SETP_TAB_ORDER.indexOf(activeSettingsTab);
-  const nextIdx = SETP_TAB_ORDER.indexOf(nextTab);
-  const dirClass = nextIdx !== prevIdx ? (nextIdx > prevIdx ? "slide-left" : "slide-right") : "";
   activeSettingsTab = nextTab;
+  const searchEl = $("setp-search");
+  if (searchEl && searchEl.value) searchEl.value = "";
   const tabsEl = $("setp-tabs");
   if (tabsEl) {
     tabsEl.querySelectorAll(".setp-tab").forEach((b) => {
       b.classList.toggle("on", b.dataset.stab === activeSettingsTab);
     });
   }
-  SETP_TAB_ORDER.forEach((k) => {
-    const p = $("setp-pane-" + k);
-    if (!p) return;
-    p.classList.remove("slide-left", "slide-right");
-    p.hidden = k !== activeSettingsTab;
-    if (k === activeSettingsTab && dirClass) {
-      void p.offsetWidth;
-      p.classList.add(dirClass);
-    }
-  });
-  requestAnimationFrame(updateSettingsTabSlider);
+  applySettingsSearch("");
   renderSettingsPage();
+}
+
+const setpSearchEl = $("setp-search");
+if (setpSearchEl) {
+  setpSearchEl.addEventListener("input", () => applySettingsSearch(setpSearchEl.value));
 }
 
 window.addEventListener("resize", updateSettingsTabSlider, { passive: true });
