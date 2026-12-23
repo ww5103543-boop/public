@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sodium</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;background:#07090e;color:#f1f3f5;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+    body{display:grid;place-items:center;padding:24px}
+    .s{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(312px,100%)}
+    .t{width:168px;height:2px;border-radius:2px;background:#ffffff1a;overflow:hidden}
+    .f{height:100%;width:100%;background:#ffffff;transform-origin:0 50%;transform:scaleX(.14);transition:transform .22s cubic-bezier(.2,0,0,1);will-change:transform}
+    .e{font-size:12.5px;color:#9aa0a6;min-height:1.1em;text-align:center}
+  </style>
+</head>
+<body>
+  <div class="s">
+    <div class="t"><div id="bf" class="f"></div></div>
+    <div id="be" class="e"></div>
+  </div>
+  <script>
+  (() => {
+    const REPO = "ww5103543-boop/public";
+    const be = document.getElementById("be");
+    const loadJs = (url) => new Promise((res, rej) => {
+      const s = document.createElement("script");
+      const tm = setTimeout(() => { s.remove(); rej(); }, 10000);
+      s.src = url;
+      s.crossOrigin = "anonymous";
+      s.onload = () => { clearTimeout(tm); res(); };
+      s.onerror = () => { clearTimeout(tm); s.remove(); rej(); };
+      document.head.appendChild(s);
+    });
+    const resolveRef = async () => {
+      try {
+        const ac = new AbortController();
+        const tm = setTimeout(() => ac.abort(), 2500);
+        const r = await fetch(`https://data.jsdelivr.com/v1/packages/gh/${REPO}/resolved?specifier=main`, { cache: "no-store", signal: ac.signal });
+        clearTimeout(tm);
+        const j = await r.json();
+        if (j && /^[0-9a-f]{40}$/i.test(j.version || "")) return j.version;
+      } catch {}
+      return "main";
+    };
+    const start = async () => {
+      const ref = await resolveRef();
+      const urls = [
+        `https://cdn.jsdelivr.net/gh/${REPO}@${ref}/boot.js`,
+        `https://fastly.jsdelivr.net/gh/${REPO}@${ref}/boot.js`,
+        `https://gcore.jsdelivr.net/gh/${REPO}@${ref}/boot.js`
+      ];
+      for (const u of urls) {
+        try { await loadJs(u); return; } catch {}
+      }
+      if (be) be.textContent = "Retrying…";
+      setTimeout(start, 2000);
+    };
+    start();
+  })();
+  </script>
+</body>
+</html>
